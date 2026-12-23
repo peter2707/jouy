@@ -1,0 +1,52 @@
+# Data model
+
+Stage 1 needs eight PostgreSQL tables, with tasks at the centre: offers, photos, messages and
+reviews all hang off a task.
+
+```mermaid
+erDiagram
+  users ||--o| worker_profiles : has
+  users ||--o{ tasks : posts
+  categories ||--o{ tasks : groups
+  tasks ||--o{ task_photos : has
+  tasks ||--o{ offers : receives
+  users ||--o{ offers : makes
+  tasks ||--o{ messages : has
+  tasks ||--o{ reviews : has
+```
+
+## Tables
+
+| Table           | Key columns                                                                                                                                                            | Notes                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| users           | id, auth_subject, email, name, role (poster, worker, both), language (km, en), created_at                                                                              | auth_subject is the Entra External ID user id. No password stored. Unique keys. |
+| worker_profiles | user_id, skills, bio, service_location (PostGIS point), service_radius_km                                                                                              | One per worker.                                                                 |
+| categories      | id, slug, name_en, name_km                                                                                                                                             | Seeded: cleaning, repairs, moving, delivery, tutoring and so on.                |
+| tasks           | id, poster_id, category_id, title, description, budget_amount, currency (USD, KHR), location (geography point), address_text, due_date, status, created_at, updated_at | GIST index on location. Index on status.                                        |
+| task_photos     | id, task_id, blob_path, created_at                                                                                                                                     | Up to 5 per task, checked in the API.                                           |
+| offers          | id, task_id, worker_id, amount, currency, message, status, created_at                                                                                                  | Unique on (task_id, worker_id).                                                 |
+| messages        | id, task_id, sender_id, body, created_at                                                                                                                               | Poster and accepted worker only. Index on (task_id, created_at).                |
+| reviews         | id, task_id, reviewer_id, reviewee_id, rating (1 to 5), comment, created_at                                                                                            | Unique on (task_id, reviewer_id).                                               |
+
+## Status flow
+
+```mermaid
+stateDiagram-v2
+  [*] --> open
+  open --> assigned: poster accepts an offer
+  open --> cancelled
+  assigned --> completed: poster marks it done
+  assigned --> cancelled
+  completed --> [*]
+```
+
+Offers move from pending to accepted, declined (when another offer is accepted) or withdrawn.
+Accepting an offer changes the offer, the other offers and the task in one database transaction,
+so two offers can never both be accepted.
+
+## Money, locations and ids
+
+- **Money:** a whole number plus a currency code. US dollars in cents, riel as whole riel.
+- **Locations:** a PostGIS geography point (longitude, latitude), searched with `ST_DWithin`.
+- **Ids:** UUIDs, so they can't be guessed from a URL.
+- **Seed data:** made-up users, tasks and offers only until the beta.

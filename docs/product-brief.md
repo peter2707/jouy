@@ -1,0 +1,64 @@
+# Product brief
+
+Stage 1 is a website where people in Cambodia post small jobs and nearby workers offer to do them.
+It is also a portfolio project, so every choice should be one I can explain to a cloud or security
+interviewer.
+
+## Who uses it
+
+- **Posters:** households and small businesses who need a job done, such as cleaning, repairs,
+  moving, delivery or tutoring.
+- **Workers:** local people who offer those services and want more customers nearby.
+- **Both:** one account can post tasks and make offers.
+
+No local app in Cambodia lets people post a small job and compare offers from nearby workers yet,
+which is the gap this fills.
+
+## The five core actions
+
+| #   | Action          | Who                        | What happens                                                                                   |
+| --- | --------------- | -------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1   | Post a task     | Poster                     | Title, description, category, budget in US dollars or riel, location and up to 5 photos. Open. |
+| 2   | Make an offer   | Worker                     | A price and a short message on an open task. The worker can withdraw it while it is pending.   |
+| 3   | Accept an offer | Poster                     | One offer is accepted, the rest are declined, and the task is assigned.                        |
+| 4   | Message         | Poster and accepted worker | Simple messages on the task page. The page refreshes to show new ones.                         |
+| 5   | Review          | Poster and accepted worker | After the poster marks the task complete, each rates the other 1 to 5 with a comment.          |
+
+Around these sit sign-up and sign-in with email, a worker profile (skills, bio, service area), and
+browsing open tasks near a location.
+
+## Rules the API enforces
+
+- Only the poster sees the offers on a task and accepts one.
+- Only the poster and the accepted worker can message each other.
+- A task can be cancelled while it is open or assigned.
+- Reviews unlock once a task is completed, one each way, between those two people only.
+- A worker can't make an offer on their own task.
+
+These checks live in the API, not only in the website, so the mobile app gets the same protection.
+
+## Out of scope for stage 1
+
+| Left out                            | When                                  |
+| ----------------------------------- | ------------------------------------- |
+| Phone number sign-in                | Stage 2                               |
+| iOS and Android apps                | Stage 2                               |
+| Online payments                     | After the beta                        |
+| Live chat                           | Later, once simple messages work      |
+| Disputes and refunds                | Later                                 |
+| Admin dashboard beyond a basic list | Later                                 |
+| AI features                         | Stage 4                               |
+| Real people's details               | Made-up seed data only until the beta |
+
+## Stage 1 is done when
+
+- [ ] Someone else can sign up, post a task, receive an offer, accept it, message, mark it
+      complete and leave a review on the live site.
+- [ ] Every merge to main deploys automatically, with tests passing first.
+- [ ] No secret appears in the code, the pipeline settings or the container settings.
+
+## Open questions
+
+- Product name: the repository is called service-marketplace until there is one.
+- Launch area: one city first, such as Phnom Penh, or the whole country.
+- Languages: Khmer and English from day one, or English first with Khmer before the beta.

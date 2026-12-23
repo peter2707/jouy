@@ -1,0 +1,77 @@
+name: Deploy
+
+# Deploys to Azure. It only runs when you start it by hand, until you finish the
+# one-time Azure setup in docs/deployment.md. Then you can add `push: branches: [main]`.
+#
+# It signs in to Azure with OpenID Connect, so there is no Azure password in GitHub.
+# Set these repository variables (Settings > Secrets and variables > Actions > Variables):
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+#   TF_STATE_RESOURCE_GROUP, TF_STATE_STORAGE_ACCOUNT, ALERT_EMAIL
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # needed for OpenID Connect sign-in
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      TF_IN_AUTOMATION: 'true'
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform apply
+        working-directory: infra/terraform
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=${{ vars.TF_STATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=dev.terraform.tfstate" \
+            -backend-config="use_azuread_auth=true"
+          terraform apply -input=false -auto-approve \
+            -var-file=environments/dev.tfvars \
+            -var="subscription_id=${{ vars.AZURE_SUBSCRIPTION_ID }}" \
+            -var="alert_email=${{ vars.ALERT_EMAIL }}"
+          echo "REGISTRY=$(terraform output -raw registry_login_server)" >> "$GITHUB_ENV"
+          echo "RESOURCE_GROUP=$(terraform output -raw resource_group)" >> "$GITHUB_ENV"
+          echo "API_APP=$(terraform output -raw api_app_name)" >> "$GITHUB_ENV"
+          echo "WEB_APP=$(terraform output -raw web_app_name)" >> "$GITHUB_ENV"
+
+      - name: Build and push images
+        run: |
+          az acr login --name "${REGISTRY%%.*}"
+          docker build -f apps/api/Dockerfile -t "$REGISTRY/marketplace-api:${{ github.sha }}" .
+          docker build -f apps/web/Dockerfile -t "$REGISTRY/marketplace-web:${{ github.sha }}" .
+          docker push "$REGISTRY/marketplace-api:${{ github.sha }}"
+          docker push "$REGISTRY/marketplace-web:${{ github.sha }}"
+
+      # TODO(feature): once Prisma is added, run database migrations here, before the new API
+      # goes live, for example with a Container Apps job that runs `prisma migrate deploy`.
+
+      - name: Roll out the new images
+        run: |
+          az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" --image "$REGISTRY/marketplace-api:${{ github.sha }}"
+          az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" --image "$REGISTRY/marketplace-web:${{ github.sha }}"
