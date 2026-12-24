@@ -17,3 +17,6 @@ next-env.d.ts
 crash.log
 backend.hcl
 *.auto.tfvars
+
+# Claude Code personal settings
+.claude/settings.local.json
