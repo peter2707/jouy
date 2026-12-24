@@ -13,9 +13,9 @@ each step's tests pass. CI must be green before you merge.
 pnpm install
 pnpm dev:db                                  # PostgreSQL + PostGIS in Docker
 cp .env.example apps/api/.env
-pnpm --filter @marketplace/shared build
-pnpm --filter @marketplace/api dev           # http://localhost:3001/health
-pnpm --filter @marketplace/web dev           # http://localhost:3000
+pnpm --filter @jouy/shared build
+pnpm --filter @jouy/api dev           # http://localhost:3001/health
+pnpm --filter @jouy/web dev           # http://localhost:3000
 ```
 
 Check that `/health` returns `{"status":"ok"}` and `POST /tasks` returns 501. That 501 is what you
@@ -23,8 +23,8 @@ replace.
 
 ## 1. Database: users, categories and tasks
 
-1. Add Prisma to the API: `pnpm --filter @marketplace/api add @prisma/client` and
-   `pnpm --filter @marketplace/api add -D prisma`, then `npx prisma init` inside `apps/api`.
+1. Add Prisma to the API: `pnpm --filter @jouy/api add @prisma/client` and
+   `pnpm --filter @jouy/api add -D prisma`, then `npx prisma init` inside `apps/api`.
 2. Write the `User`, `Category` and `Task` models from [data-model.md](data-model.md). Only these
    three for now. Prisma has no PostGIS type, so declare the location as
    `location Unsupported("geography(Point, 4326)")`.

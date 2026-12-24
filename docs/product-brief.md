@@ -59,6 +59,6 @@ These checks live in the API, not only in the website, so the mobile app gets th
 
 ## Open questions
 
-- Product name: the repository is called service-marketplace until there is one.
+- Product name: Jouy, from the Khmer word for "help".
 - Launch area: one city first, such as Phnom Penh, or the whole country.
 - Languages: Khmer and English from day one, or English first with Khmer before the beta.

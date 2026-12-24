@@ -1,5 +1,5 @@
 {
-  "name": "@marketplace/api",
+  "name": "@jouy/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,7 +11,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@marketplace/shared": "workspace:*",
+    "@jouy/shared": "workspace:*",
     "@nestjs/common": "^11.2.15",
     "@nestjs/core": "^11.2.15",
     "@nestjs/platform-express": "^11.2.15",

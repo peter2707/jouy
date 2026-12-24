@@ -1,6 +1,6 @@
 # Copy to backend.hcl (git ignores it) and fill in the storage account you created for state.
-resource_group_name  = "rg-marketplace-tfstate"
-storage_account_name = "stmarketplacetfstate"   # must be globally unique
+resource_group_name  = "rg-jouy-tfstate"
+storage_account_name = "stjouytfstate"   # must be globally unique
 container_name       = "tfstate"
 key                  = "dev.terraform.tfstate"
 use_azuread_auth     = true

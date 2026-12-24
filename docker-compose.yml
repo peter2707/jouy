@@ -3,15 +3,15 @@ services:
   db:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_USER: marketplace
-      POSTGRES_PASSWORD: marketplace # local only, never used in Azure
-      POSTGRES_DB: marketplace
+      POSTGRES_USER: jouy
+      POSTGRES_PASSWORD: jouy # local only, never used in Azure
+      POSTGRES_DB: jouy
     ports:
       - '5432:5432'
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U marketplace']
+      test: ['CMD-SHELL', 'pg_isready -U jouy']
       interval: 5s
       retries: 10
 

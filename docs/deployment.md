@@ -8,14 +8,14 @@ something that can cost money, so set the budget alert first.
 
 ```bash
 az login
-az group create -n rg-marketplace-tfstate -l southeastasia
-az storage account create -n <globally-unique-name> -g rg-marketplace-tfstate \
+az group create -n rg-jouy-tfstate -l southeastasia
+az storage account create -n <globally-unique-name> -g rg-jouy-tfstate \
   --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false
 az storage container create -n tfstate --account-name <that-name> --auth-mode login
 # Give yourself data access to the state container (use your own user's object id):
 az role assignment create --role "Storage Blob Data Contributor" \
   --assignee <your-object-id> \
-  --scope $(az storage account show -n <that-name> -g rg-marketplace-tfstate --query id -o tsv)
+  --scope $(az storage account show -n <that-name> -g rg-jouy-tfstate --query id -o tsv)
 ```
 
 ## 2. First apply from your computer
@@ -36,11 +36,11 @@ versions.
 ## 3. Let GitHub Actions deploy without a password
 
 1. Create an app registration for the pipeline:
-   `az ad app create --display-name github-service-marketplace`, then
+   `az ad app create --display-name github-jouy`, then
    `az ad sp create --id <appId>`.
 2. Add a federated credential so only this repository's `dev` environment can sign in as it:
    issuer `https://token.actions.githubusercontent.com`, subject
-   `repo:<your-github-user>/service-marketplace:environment:dev`, audience
+   `repo:<your-github-user>/jouy:environment:dev`, audience
    `api://AzureADTokenExchange`.
 3. Give it the roles Terraform needs: Contributor, plus Role Based Access Control Administrator
    (it creates role assignments for the managed identity), and Storage Blob Data Contributor on the

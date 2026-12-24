@@ -1,6 +1,6 @@
-# Service Marketplace
+# Jouy
 
-A marketplace for Cambodia where people post small jobs (cleaning, repairs, moving, delivery,
+Jouy (from the Khmer word for "help") is a marketplace for Cambodia where people post small jobs (cleaning, repairs, moving, delivery,
 tutoring) and nearby workers offer to do them. No local app does this yet, so stage 1 is a website
 and API on Azure, built and deployed entirely from code.
 
@@ -57,9 +57,9 @@ You need Node.js 22, pnpm 10 (`corepack enable`) and Docker.
 pnpm install
 pnpm dev:db
 cp .env.example apps/api/.env
-pnpm --filter @marketplace/shared build
-pnpm --filter @marketplace/api dev     # http://localhost:3001/health
-pnpm --filter @marketplace/web dev     # http://localhost:3000
+pnpm --filter @jouy/shared build
+pnpm --filter @jouy/api dev     # http://localhost:3001/health
+pnpm --filter @jouy/web dev     # http://localhost:3000
 ```
 
 Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.

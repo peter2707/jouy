@@ -20,7 +20,7 @@ resource "azurerm_application_insights" "main" {
 resource "azurerm_monitor_action_group" "email" {
   name                = "ag-${local.name}-email"
   resource_group_name = azurerm_resource_group.main.name
-  short_name          = "mktalerts"
+  short_name          = "jouyalerts"
   tags                = local.tags
 
   email_receiver {

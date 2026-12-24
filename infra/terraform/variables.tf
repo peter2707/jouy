@@ -18,7 +18,7 @@ variable "location" {
 variable "name_prefix" {
   description = "Prefix for resource names. Keep it short and lowercase."
   type        = string
-  default     = "mkt"
+  default     = "jouy"
 }
 
 variable "alert_email" {
@@ -60,6 +60,6 @@ variable "tags" {
   description = "Tags added to every resource."
   type        = map(string)
   default = {
-    project = "service-marketplace"
+    project = "jouy"
   }
 }

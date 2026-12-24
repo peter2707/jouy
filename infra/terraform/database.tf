@@ -11,7 +11,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   sku_name                      = var.postgres_sku
   storage_mb                    = 32768
   backup_retention_days         = 7
-  administrator_login           = "mktadmin"
+  administrator_login           = "jouyadmin"
   administrator_password        = random_password.postgres.result
   public_network_access_enabled = true # stage 1 simplicity; move to a private network later
   tags                          = local.tags
@@ -37,7 +37,7 @@ resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
 }
 
 resource "azurerm_postgresql_flexible_server_database" "app" {
-  name      = "marketplace"
+  name      = "jouy"
   server_id = azurerm_postgresql_flexible_server.main.id
   charset   = "UTF8"
   collation = "en_US.utf8"

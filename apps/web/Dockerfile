@@ -4,7 +4,7 @@ RUN corepack enable
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @marketplace/shared build && pnpm --filter @marketplace/web build
+RUN pnpm --filter @jouy/shared build && pnpm --filter @jouy/web build
 
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0

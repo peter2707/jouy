@@ -63,15 +63,15 @@ jobs:
       - name: Build and push images
         run: |
           az acr login --name "${REGISTRY%%.*}"
-          docker build -f apps/api/Dockerfile -t "$REGISTRY/marketplace-api:${{ github.sha }}" .
-          docker build -f apps/web/Dockerfile -t "$REGISTRY/marketplace-web:${{ github.sha }}" .
-          docker push "$REGISTRY/marketplace-api:${{ github.sha }}"
-          docker push "$REGISTRY/marketplace-web:${{ github.sha }}"
+          docker build -f apps/api/Dockerfile -t "$REGISTRY/jouy-api:${{ github.sha }}" .
+          docker build -f apps/web/Dockerfile -t "$REGISTRY/jouy-web:${{ github.sha }}" .
+          docker push "$REGISTRY/jouy-api:${{ github.sha }}"
+          docker push "$REGISTRY/jouy-web:${{ github.sha }}"
 
       # TODO(feature): once Prisma is added, run database migrations here, before the new API
       # goes live, for example with a Container Apps job that runs `prisma migrate deploy`.
 
       - name: Roll out the new images
         run: |
-          az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" --image "$REGISTRY/marketplace-api:${{ github.sha }}"
-          az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" --image "$REGISTRY/marketplace-web:${{ github.sha }}"
+          az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" --image "$REGISTRY/jouy-api:${{ github.sha }}"
+          az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" --image "$REGISTRY/jouy-web:${{ github.sha }}"
