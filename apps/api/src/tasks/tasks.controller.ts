@@ -1,29 +1,50 @@
-import { Controller, Get, NotImplementedException, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  createTaskSchema,
+  nearbyTasksSchema,
+  type CreateTaskInput,
+  type NearbyTasksQuery,
+} from '@jouy/shared';
+import { AuthGuard, CurrentUser } from '../auth/auth.guard';
+import type { TokenUser } from '../auth/token-verifier.service';
+import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { TasksService } from './tasks.service';
 
 /**
- * Tasks: post, browse, view, cancel and complete.
+ * Tasks. Browsing is public; posting needs a registered account.
  *
- * TODO(feature: post a task), see docs/first-feature.md:
- * - POST /tasks: signed-in users only, validate with the shared schema, save, return 201.
- * - GET /tasks?lat=&lng=&radiusKm=&category=: open tasks nearby (PostGIS ST_DWithin).
- * - GET /tasks/:id
  * Later: PATCH /tasks/:id, POST /tasks/:id/cancel, POST /tasks/:id/complete,
  * POST /tasks/:id/photos/upload-url (short-lived Blob Storage link).
  */
 @Controller('tasks')
 export class TasksController {
+  constructor(private readonly tasks: TasksService) {}
+
   @Post()
-  create() {
-    throw new NotImplementedException('TODO: post a task');
+  @UseGuards(AuthGuard)
+  create(
+    @CurrentUser() user: TokenUser,
+    @Body(new ZodValidationPipe(createTaskSchema)) body: CreateTaskInput,
+  ) {
+    return this.tasks.create(user.subject, body);
   }
 
   @Get()
-  list() {
-    throw new NotImplementedException('TODO: browse nearby tasks');
+  list(@Query(new ZodValidationPipe(nearbyTasksSchema)) query: NearbyTasksQuery) {
+    return this.tasks.findNearby(query);
   }
 
   @Get(':id')
-  get(@Param('id') id: string) {
-    throw new NotImplementedException(`TODO: get task ${id}`);
+  get(@Param('id', ParseUUIDPipe) id: string) {
+    return this.tasks.get(id);
   }
 }

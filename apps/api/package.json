@@ -9,6 +9,7 @@
     "lint": "eslint src",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "prisma generate && jest",
+    "test:db": "prisma generate && jest --config jest.db.config.cjs",
     "db:migrate": "prisma migrate dev",
     "db:seed": "pnpm build && node dist/database/seed.js"
   },
@@ -38,7 +39,7 @@
   "jest": {
     "testEnvironment": "node",
     "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
+    "testRegex": "(?<!\\.db)\\.spec\\.ts$",
     "transform": {
       "node_modules.+\\.js$": [
         "ts-jest",

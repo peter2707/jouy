@@ -17,6 +17,19 @@ jobs:
   apps:
     name: Lint, test and build
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: jouy
+          POSTGRES_PASSWORD: jouy # throwaway database, exists only during this job
+          POSTGRES_DB: jouy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jouy"
+          --health-interval 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -30,6 +43,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --filter @jouy/api test:db
+        env:
+          DATABASE_URL: postgresql://jouy:jouy@localhost:5432/jouy
       - run: pnpm build
 
   docker:

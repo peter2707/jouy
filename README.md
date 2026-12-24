@@ -65,7 +65,8 @@ pnpm --filter @jouy/api dev     # http://localhost:3001/health
 pnpm --filter @jouy/web dev     # http://localhost:3000
 ```
 
-Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. With the database running,
+`pnpm --filter @jouy/api test:db` tests the real queries in a separate `jouy_test` database.
 
 ## CI and deployment
 
