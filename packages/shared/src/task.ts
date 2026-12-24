@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CURRENCIES, type Currency, type TaskStatus } from './constants';
+import { amountSchema } from './money';
 
 // A rough box around Cambodia. It lets in a little of the neighbouring countries.
 export const CAMBODIA_BOUNDS = { south: 9.9, north: 14.7, west: 102.3, east: 107.7 };
@@ -20,10 +21,7 @@ export const createTaskSchema = z.object({
   description: z.string().trim().max(2000, 'Use 2,000 characters or fewer'),
   categoryId: z.uuid('Choose a category'),
   /** US dollars in cents, riel as whole riel. */
-  budgetAmount: z
-    .int('Enter a whole number')
-    .positive('Enter a budget above 0')
-    .max(2_147_483_647, 'Enter a smaller budget'), // the largest value the column holds
+  budgetAmount: amountSchema,
   currency: z.enum(CURRENCIES, 'Choose US dollars or riel'),
   latitude: z
     .number('Enter a latitude, or use your location')

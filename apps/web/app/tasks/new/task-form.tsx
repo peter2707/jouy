@@ -8,22 +8,26 @@ import {
   type TaskDetail,
 } from '@jouy/shared';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../../components/auth-provider';
+import { Field, fullWidth } from '../../../components/field';
 import { FieldError } from '../../../components/field-error';
 import { apiUrl } from '../../../lib/auth-config';
 import { getBrowserLocation } from '../../../lib/browser-location';
-
-type Errors = Partial<Record<string, string>>;
-
-const block = { display: 'block', width: '100%', boxSizing: 'border-box' } as const;
+import {
+  moneyHint,
+  toErrors,
+  toProblems,
+  type FieldProblem,
+  type FormErrors,
+} from '../../../lib/form-errors';
 
 export function TaskForm() {
   const { status, signIn, callApi } = useAuth();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -76,7 +80,8 @@ export function TaskForm() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
-    const budgetAmount = parseMoney(values.budget, values.currency as Currency);
+    const currency = values.currency as Currency;
+    const budgetAmount = parseMoney(values.budget, currency);
     const toNumber = (text: string) => (text.trim() ? Number(text) : undefined);
     const input = createTaskSchema.safeParse({
       ...values,
@@ -86,17 +91,9 @@ export function TaskForm() {
       dueDate: values.dueDate || undefined,
     });
     if (!input.success) {
-      const found = toErrors(
-        input.error.issues.map((issue) => ({
-          field: String(issue.path[0]),
-          message: issue.message,
-        })),
-      );
+      const found = toErrors(toProblems(input.error.issues));
       if (budgetAmount === null) {
-        found.budgetAmount =
-          values.currency === 'USD'
-            ? 'Enter an amount, such as 12.50'
-            : 'Enter whole riel, such as 50,000';
+        found.budgetAmount = moneyHint(currency);
       }
       setErrors(found);
       return;
@@ -136,13 +133,13 @@ export function TaskForm() {
       style={{ display: 'grid', gap: 16, maxWidth: 480 }}
     >
       <Field label="Title" name="title" error={errors.title}>
-        <input id="title" name="title" maxLength={100} style={block} />
+        <input id="title" name="title" maxLength={100} style={fullWidth} />
       </Field>
       <Field label="Description" name="description" error={errors.description}>
-        <textarea id="description" name="description" rows={5} maxLength={2000} style={block} />
+        <textarea id="description" name="description" rows={5} maxLength={2000} style={fullWidth} />
       </Field>
       <Field label="Category" name="categoryId" error={errors.categoryId}>
-        <select id="categoryId" name="categoryId" defaultValue="" style={block}>
+        <select id="categoryId" name="categoryId" defaultValue="" style={fullWidth}>
           <option value="" disabled>
             Choose a category
           </option>
@@ -154,10 +151,10 @@ export function TaskForm() {
         </select>
       </Field>
       <Field label="Budget" name="budget" error={errors.budgetAmount}>
-        <input id="budget" name="budget" inputMode="decimal" style={block} />
+        <input id="budget" name="budget" inputMode="decimal" style={fullWidth} />
       </Field>
       <Field label="Currency" name="currency" error={errors.currency}>
-        <select id="currency" name="currency" defaultValue="USD" style={block}>
+        <select id="currency" name="currency" defaultValue="USD" style={fullWidth}>
           <option value="USD">US dollars ($)</option>
           <option value="KHR">Riel (៛)</option>
         </select>
@@ -168,7 +165,7 @@ export function TaskForm() {
         hint="Everyone can see this, so leave out the house number."
         error={errors.addressText}
       >
-        <input id="addressText" name="addressText" maxLength={200} style={block} />
+        <input id="addressText" name="addressText" maxLength={200} style={fullWidth} />
       </Field>
       <fieldset style={{ display: 'grid', gap: 12 }}>
         <legend>Location</legend>
@@ -177,50 +174,19 @@ export function TaskForm() {
           Use my location
         </button>
         <Field label="Latitude" name="latitude" error={errors.latitude}>
-          <input id="latitude" name="latitude" inputMode="decimal" style={block} />
+          <input id="latitude" name="latitude" inputMode="decimal" style={fullWidth} />
         </Field>
         <Field label="Longitude" name="longitude" error={errors.longitude}>
-          <input id="longitude" name="longitude" inputMode="decimal" style={block} />
+          <input id="longitude" name="longitude" inputMode="decimal" style={fullWidth} />
         </Field>
       </fieldset>
       <Field label="Due date (optional)" name="dueDate" error={errors.dueDate}>
-        <input id="dueDate" name="dueDate" type="date" style={block} />
+        <input id="dueDate" name="dueDate" type="date" style={fullWidth} />
       </Field>
       <FieldError id="form-error" message={errors.form} />
       <button type="submit" disabled={saving}>
         {saving ? 'Posting…' : 'Post task'}
       </button>
     </form>
-  );
-}
-
-interface FieldProblem {
-  field: string;
-  message: string;
-}
-
-// Keeps the first problem for each field.
-function toErrors(problems: FieldProblem[]): Errors {
-  const errors: Errors = {};
-  for (const { field, message } of problems) {
-    errors[field] ??= message;
-  }
-  return errors;
-}
-
-function Field(props: {
-  label: string;
-  name: string;
-  hint?: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={props.name}>{props.label}</label>
-      {props.hint && <small style={{ display: 'block' }}>{props.hint}</small>}
-      {props.children}
-      <FieldError id={`${props.name}-error`} message={props.error} />
-    </div>
   );
 }

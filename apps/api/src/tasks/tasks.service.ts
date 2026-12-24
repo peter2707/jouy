@@ -1,10 +1,6 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { CreateTaskInput, NearbyTask, NearbyTasksQuery, TaskDetail } from '@jouy/shared';
+import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 
@@ -21,16 +17,13 @@ type Row<T extends { createdAt: string }> = Omit<T, 'createdAt'> & { createdAt: 
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly users: RegisteredUsers,
+  ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
-    const poster = await this.prisma.user.findUnique({
-      where: { authSubject },
-      select: { id: true },
-    });
-    if (!poster) {
-      throw new ForbiddenException('Finish setting up your account first');
-    }
+    const posterId = await this.users.requireId(authSubject);
     const category = await this.prisma.category.findUnique({ where: { id: input.categoryId } });
     if (!category) {
       throw new BadRequestException({
@@ -44,7 +37,7 @@ export class TasksService {
     const [task] = await this.prisma.$queryRaw<{ id: string }[]>`
       INSERT INTO tasks (poster_id, category_id, title, description, budget_amount, currency,
                          location, address_text, due_date, status)
-      VALUES (${poster.id}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
+      VALUES (${posterId}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
               ${input.budgetAmount}, ${input.currency}::currency,
               ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
               ${input.addressText}, ${input.dueDate ?? null}::date, 'open')

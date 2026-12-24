@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
+import { RegisteredUsers } from './registered-users.service';
 import { TokenVerifier } from './token-verifier.service';
 
 /**
@@ -9,7 +10,7 @@ import { TokenVerifier } from './token-verifier.service';
  */
 @Module({
   controllers: [AuthController],
-  providers: [TokenVerifier, AuthGuard],
-  exports: [TokenVerifier, AuthGuard],
+  providers: [TokenVerifier, AuthGuard, RegisteredUsers],
+  exports: [TokenVerifier, AuthGuard, RegisteredUsers],
 })
 export class AuthModule {}

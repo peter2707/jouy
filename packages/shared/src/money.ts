@@ -1,4 +1,11 @@
+import { z } from 'zod';
 import type { Currency } from './constants';
+
+/** An amount as stored: US dollars in cents, riel as whole riel. */
+export const amountSchema = z
+  .int('Enter a whole number')
+  .positive('Enter an amount above 0')
+  .max(2_147_483_647, 'Enter a smaller amount'); // the largest value the column holds
 
 /**
  * Turns typed text into a stored amount: US dollars in cents, riel as whole riel. Works on the

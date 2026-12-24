@@ -1,4 +1,4 @@
-// See docs/data-model.md. Offers, photos, messages and reviews come with their features.
+// See docs/data-model.md. Photos, messages and reviews come with their features.
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -41,6 +41,15 @@ enum TaskStatus {
   @@map("task_status")
 }
 
+enum OfferStatus {
+  pending
+  accepted
+  declined
+  withdrawn
+
+  @@map("offer_status")
+}
+
 model User {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The user's id in Entra External ID. Passwords are never stored here.
@@ -51,6 +60,7 @@ model User {
   language    Language
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks       Task[]
+  offers      Offer[]
 
   @@map("users")
 }
@@ -83,8 +93,28 @@ model Task {
   updatedAt    DateTime                              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   poster       User                                  @relation(fields: [posterId], references: [id])
   category     Category                              @relation(fields: [categoryId], references: [id])
+  offers       Offer[]
 
   @@index([location], type: Gist)
   @@index([status])
   @@map("tasks")
+}
+
+model Offer {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId    String      @map("task_id") @db.Uuid
+  workerId  String      @map("worker_id") @db.Uuid
+  /// US dollars in cents, riel as whole riel.
+  amount    Int
+  currency  Currency
+  message   String
+  status    OfferStatus @default(pending)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  task      Task        @relation(fields: [taskId], references: [id])
+  worker    User        @relation(fields: [workerId], references: [id])
+
+  /// One offer per worker on each task.
+  @@unique([taskId, workerId])
+  @@index([workerId])
+  @@map("offers")
 }

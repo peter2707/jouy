@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { TaskOffers } from '../../../components/task-offers';
 import { apiUrl } from '../../../lib/auth-config';
 import { formatDate } from '../../../lib/format-date';
 
@@ -42,6 +43,7 @@ export default async function TaskPage({ params }: Props) {
       <p>
         Posted by {task.poster.name} on {formatDate(task.createdAt)}
       </p>
+      <TaskOffers taskId={task.id} taskStatus={task.status} />
       <p>
         <Link href="/">Back to tasks</Link>
       </p>

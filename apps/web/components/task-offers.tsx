@@ -1,0 +1,190 @@
+'use client';
+
+import {
+  formatMoney,
+  type Offer,
+  type ReceivedOffer,
+  type TaskStatus,
+  type TaskViewer,
+} from '@jouy/shared';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from './auth-provider';
+import { OfferForm } from './offer-form';
+
+type Loaded = TaskViewer & { offers: ReceivedOffer[] };
+
+/**
+ * The offers part of a task page. The poster sees every offer and can accept one, and a worker
+ * sees only their own. The API enforces this too; here it only decides what to show.
+ */
+export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus: TaskStatus }) {
+  const { status, signIn, callApi } = useAuth();
+  const router = useRouter();
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async (): Promise<Loaded> => {
+    const getJson = async (path: string) => {
+      const response = await callApi(path);
+      if (!response.ok) {
+        throw new Error(`GET ${path} returned ${response.status}`);
+      }
+      return response.json();
+    };
+    const viewer = (await getJson(`/tasks/${taskId}/viewer`)) as TaskViewer;
+    const offers = viewer.isPoster
+      ? ((await getJson(`/tasks/${taskId}/offers`)) as ReceivedOffer[])
+      : [];
+    return { ...viewer, offers };
+  }, [callApi, taskId]);
+
+  const showLoadProblem = (error: unknown) => {
+    console.error(error);
+    setProblem("We couldn't load the offers. Please refresh the page.");
+  };
+
+  useEffect(() => {
+    if (status !== 'ready') {
+      return;
+    }
+    let current = true;
+    load().then(
+      (result) => current && setLoaded(result),
+      (error: unknown) => current && showLoadProblem(error),
+    );
+    return () => {
+      current = false;
+    };
+  }, [status, load]);
+
+  // Shows the latest offers, and the latest task status from the server.
+  async function reload() {
+    try {
+      setLoaded(await load());
+    } catch (error) {
+      showLoadProblem(error);
+    }
+    router.refresh();
+  }
+
+  async function act(offer: Offer, action: 'accept' | 'withdraw', question: string) {
+    if (!window.confirm(question)) {
+      return;
+    }
+    setBusy(true);
+    setProblem('');
+    try {
+      const response = await callApi(`/offers/${offer.id}/${action}`, { method: 'POST' });
+      if (response.status === 409) {
+        setProblem(((await response.json()) as { message: string }).message);
+      } else if (!response.ok) {
+        throw new Error(`POST /offers/:id/${action} returned ${response.status}`);
+      }
+      await reload();
+    } catch (error) {
+      console.error(error);
+      setProblem('Something went wrong. Please try again.');
+    }
+    setBusy(false);
+  }
+
+  if (status === 'signed-out' && taskStatus === 'open') {
+    return (
+      <section>
+        <h2>Make an offer</h2>
+        <button type="button" onClick={signIn}>
+          Sign in to make an offer
+        </button>
+      </section>
+    );
+  }
+  if (status !== 'ready') {
+    return null;
+  }
+
+  const alert = problem && (
+    <p role="alert" style={{ color: '#b00020' }}>
+      {problem}
+    </p>
+  );
+  if (!loaded) {
+    return alert || <p role="status">Loading offers…</p>;
+  }
+
+  const { isPoster, myOffer, offers } = loaded;
+  if (isPoster) {
+    return (
+      <section>
+        <h2>Offers</h2>
+        {alert}
+        {offers.length === 0 && <p>No offers yet.</p>}
+        <ul>
+          {offers.map((offer) => (
+            <li key={offer.id}>
+              <strong>{offer.worker.name}</strong> · <OfferSummary offer={offer} />{' '}
+              {taskStatus === 'open' && offer.status === 'pending' && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    act(
+                      offer,
+                      'accept',
+                      `Accept ${offer.worker.name}'s offer? The other offers will be declined.`,
+                    )
+                  }
+                >
+                  Accept
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  if (myOffer) {
+    return (
+      <section>
+        <h2>Your offer</h2>
+        {alert}
+        <p>
+          <OfferSummary offer={myOffer} />
+        </p>
+        {myOffer.status === 'pending' && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              act(myOffer, 'withdraw', "Withdraw your offer? You can't make another one here.")
+            }
+          >
+            Withdraw
+          </button>
+        )}
+      </section>
+    );
+  }
+
+  if (taskStatus !== 'open') {
+    return null;
+  }
+  return (
+    <section>
+      <h2>Make an offer</h2>
+      {alert}
+      <OfferForm taskId={taskId} onSent={reload} />
+    </section>
+  );
+}
+
+function OfferSummary({ offer }: { offer: Offer }) {
+  return (
+    <>
+      {formatMoney(offer.amount, offer.currency)} · {offer.message} · {offer.status}
+    </>
+  );
+}

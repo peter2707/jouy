@@ -1,0 +1,45 @@
+import { ExecutionContext, INestApplication, UnauthorizedException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { AppModule } from '../app.module';
+import { AuthenticatedRequest, AuthGuard } from '../auth/auth.guard';
+import { PrismaService } from '../database/prisma.service';
+
+/** The whole API on the jouy_test database. A fake guard signs in as the x-test-user header. */
+export async function startTestApp(): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideGuard(AuthGuard)
+    .useValue({
+      canActivate: (context: ExecutionContext) => {
+        const req = context.switchToHttp().getRequest<AuthenticatedRequest>();
+        const subject = req.headers['x-test-user'];
+        if (typeof subject !== 'string') {
+          throw new UnauthorizedException();
+        }
+        req.user = { subject };
+        return true;
+      },
+    })
+    .compile();
+  const app = moduleRef.createNestApplication();
+  await app.init();
+  return app;
+}
+
+export async function clearDatabase(prisma: PrismaService) {
+  const [{ name }] = await prisma.$queryRaw<{ name: string }[]>`SELECT current_database() AS name`;
+  if (name !== 'jouy_test') {
+    throw new Error(`Refusing to clear the ${name} database`);
+  }
+  await prisma.offer.deleteMany();
+  await prisma.task.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.category.deleteMany();
+}
+
+export const addUser = (prisma: PrismaService, authSubject: string, name: string) =>
+  prisma.user.create({
+    data: { authSubject, email: `${authSubject}@example.test`, name, role: 'both', language: 'km' },
+  });
+
+export const addCategory = (prisma: PrismaService) =>
+  prisma.category.create({ data: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' } });
