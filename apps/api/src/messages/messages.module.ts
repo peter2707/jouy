@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { MessagesController } from './messages.controller';
+import { MessagesService } from './messages.service';
 
-/**
- * Messages between the poster and the accepted worker.
- *
- * TODO(feature: messages):
- * - GET /tasks/:id/messages and POST /tasks/:id/messages
- * - Only the poster and the accepted worker may read or write. Return 403 for anyone else.
- */
-@Module({})
+/** Messages between a task's poster and its accepted worker. */
+@Module({
+  imports: [AuthModule],
+  controllers: [MessagesController],
+  providers: [MessagesService],
+})
 export class MessagesModule {}

@@ -1,4 +1,4 @@
-// See docs/data-model.md. Photos, messages and reviews come with their features.
+// See docs/data-model.md. Photos and reviews come with their features.
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -51,16 +51,17 @@ enum OfferStatus {
 }
 
 model User {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The user's id in Entra External ID. Passwords are never stored here.
-  authSubject String   @unique @map("auth_subject")
-  email       String   @unique
+  authSubject String    @unique @map("auth_subject")
+  email       String    @unique
   name        String
   role        UserRole
   language    Language
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks       Task[]
   offers      Offer[]
+  messages    Message[]
 
   @@map("users")
 }
@@ -94,6 +95,7 @@ model Task {
   poster       User                                  @relation(fields: [posterId], references: [id])
   category     Category                              @relation(fields: [categoryId], references: [id])
   offers       Offer[]
+  messages     Message[]
 
   @@index([location], type: Gist)
   @@index([status])
@@ -117,4 +119,18 @@ model Offer {
   @@unique([taskId, workerId])
   @@index([workerId])
   @@map("offers")
+}
+
+/// Between a task's poster and its accepted worker only.
+model Message {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  senderId  String   @map("sender_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  task      Task     @relation(fields: [taskId], references: [id])
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@map("messages")
 }

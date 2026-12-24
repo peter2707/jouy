@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
+import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
 import { TaskActions } from './task-actions';
 
@@ -144,6 +145,7 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
           ))}
         </ul>
         <TaskActions taskId={taskId} taskStatus={taskStatus} onChanged={reload} />
+        {offers.some((offer) => offer.status === 'accepted') && <Conversation taskId={taskId} />}
       </section>
     );
   }
@@ -167,6 +169,7 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
             Withdraw
           </button>
         )}
+        {myOffer.status === 'accepted' && <Conversation taskId={taskId} />}
       </section>
     );
   }

@@ -2,6 +2,7 @@
 
 export * from './constants';
 export { registerSchema, type RegisterInput } from './register';
+export * from './message';
 export * from './money';
 export * from './offer';
 export * from './task';
