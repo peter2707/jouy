@@ -25,8 +25,14 @@ export const createTaskSchema = z.object({
     .positive('Enter a budget above 0')
     .max(2_147_483_647, 'Enter a smaller budget'), // the largest value the column holds
   currency: z.enum(CURRENCIES, 'Choose US dollars or riel'),
-  latitude: z.number().min(CAMBODIA_BOUNDS.south, OUTSIDE).max(CAMBODIA_BOUNDS.north, OUTSIDE),
-  longitude: z.number().min(CAMBODIA_BOUNDS.west, OUTSIDE).max(CAMBODIA_BOUNDS.east, OUTSIDE),
+  latitude: z
+    .number('Enter a latitude, or use your location')
+    .min(CAMBODIA_BOUNDS.south, OUTSIDE)
+    .max(CAMBODIA_BOUNDS.north, OUTSIDE),
+  longitude: z
+    .number('Enter a longitude, or use your location')
+    .min(CAMBODIA_BOUNDS.west, OUTSIDE)
+    .max(CAMBODIA_BOUNDS.east, OUTSIDE),
   addressText: z.string().trim().min(1, 'Enter the area').max(200, 'Use 200 characters or fewer'),
   dueDate: z.iso
     .date('Enter a date')
@@ -49,6 +55,13 @@ export const nearbyTasksSchema = z.object({
 });
 export type NearbyTasksQuery = z.infer<typeof nearbyTasksSchema>;
 
+export interface Category {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameKm: string;
+}
+
 export interface TaskSummary {
   id: string;
   title: string;
@@ -57,7 +70,7 @@ export interface TaskSummary {
   status: TaskStatus;
   dueDate: string | null;
   createdAt: string;
-  category: { slug: string; nameEn: string; nameKm: string };
+  category: Omit<Category, 'id'>;
 }
 
 export interface NearbyTask extends TaskSummary {

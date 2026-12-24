@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { CategoriesController } from './categories.controller';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
 
 @Module({
   imports: [AuthModule],
-  controllers: [TasksController],
+  controllers: [TasksController, CategoriesController],
   providers: [TasksService],
 })
 export class TasksModule {}

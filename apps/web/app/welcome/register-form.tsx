@@ -4,6 +4,7 @@ import { registerSchema } from '@jouy/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
+import { FieldError } from '../../components/field-error';
 
 const ROLES = [
   { value: 'poster', label: 'I need help with tasks' },
@@ -105,13 +106,5 @@ function Choices(props: {
       ))}
       <FieldError id={`${props.name}-error`} message={props.error} />
     </fieldset>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  return (
-    <span id={id} role="alert" style={{ color: '#b00020' }}>
-      {message}
-    </span>
   );
 }

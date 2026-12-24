@@ -36,6 +36,7 @@ describe('createTaskSchema', () => {
     ['a third currency', { currency: 'THB' }, 'currency'],
     ['a latitude outside Cambodia', { latitude: 48.85 }, 'latitude'],
     ['a longitude outside Cambodia', { longitude: 2.35 }, 'longitude'],
+    ['a missing latitude', { latitude: undefined }, 'latitude'],
     ['a due date of today in Cambodia', { dueDate: '2027-01-02' }, 'dueDate'],
     ['a due date that does not exist', { dueDate: '2027-02-30' }, 'dueDate'],
   ])('refuses %s', (_name, changes, field) => {

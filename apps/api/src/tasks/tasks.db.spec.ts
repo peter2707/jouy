@@ -80,6 +80,14 @@ describe('Tasks API', () => {
 
   afterAll(() => app?.close());
 
+  it('lists the categories for anyone', async () => {
+    const res = await api().get('/categories');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      { id: good.categoryId, slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+    ]);
+  });
+
   it('refuses posting without a token, and by someone not registered', async () => {
     expect((await api().post('/tasks').send(good)).status).toBe(401);
     expect((await post({}, 'stranger')).status).toBe(403);
