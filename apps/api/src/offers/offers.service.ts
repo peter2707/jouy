@@ -8,6 +8,7 @@ import type { CreateOfferInput } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { lockTask } from '../tasks/lock-task';
 
 const OFFER = {
   id: true,
@@ -29,7 +30,7 @@ export class OffersService {
     const workerId = await this.users.requireId(authSubject);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const task = await this.lockTask(tx, taskId);
+        const task = await lockTask(tx, taskId);
         if (task.posterId === workerId) {
           throw new ForbiddenException("You can't make an offer on your own task");
         }
@@ -76,7 +77,7 @@ export class OffersService {
     const userId = await this.users.requireId(authSubject);
     const { taskId } = await this.find(offerId);
     await this.prisma.$transaction(async (tx) => {
-      const task = await this.lockTask(tx, taskId);
+      const task = await lockTask(tx, taskId);
       if (task.posterId !== userId) {
         throw new ForbiddenException('Only the person who posted this task can accept an offer');
       }
@@ -123,16 +124,5 @@ export class OffersService {
       throw new NotFoundException('Offer not found');
     }
     return offer;
-  }
-
-  // FOR UPDATE makes other changes to this task wait until the transaction ends, so two accepts
-  // can't both see it as open.
-  private async lockTask(tx: Prisma.TransactionClient, taskId: string) {
-    const [task] = await tx.$queryRaw<{ posterId: string; status: string }[]>`
-      SELECT poster_id AS "posterId", status::text FROM tasks WHERE id = ${taskId}::uuid FOR UPDATE`;
-    if (!task) {
-      throw new NotFoundException('Task not found');
-    }
-    return task;
   }
 }

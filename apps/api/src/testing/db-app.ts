@@ -1,5 +1,6 @@
 import { ExecutionContext, INestApplication, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { AppModule } from '../app.module';
 import { AuthenticatedRequest, AuthGuard } from '../auth/auth.guard';
 import { PrismaService } from '../database/prisma.service';
@@ -43,3 +44,18 @@ export const addUser = (prisma: PrismaService, authSubject: string, name: string
 
 export const addCategory = (prisma: PrismaService) =>
   prisma.category.create({ data: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' } });
+
+/** Posts a task as the given user and returns its id. */
+export async function addTask(app: INestApplication, categoryId: string, user = 'poster') {
+  const res = await request(app.getHttpServer()).post('/tasks').set('x-test-user', user).send({
+    title: 'Clean my apartment',
+    description: '',
+    categoryId,
+    budgetAmount: 1500,
+    currency: 'USD',
+    latitude: 11.5564,
+    longitude: 104.9282,
+    addressText: 'BKK1, Phnom Penh',
+  });
+  return res.body.id as string;
+}

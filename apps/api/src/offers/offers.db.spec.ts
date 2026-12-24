@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '../database/prisma.service';
-import { addCategory, addUser, clearDatabase, startTestApp } from '../testing/db-app';
+import { addCategory, addTask, addUser, clearDatabase, startTestApp } from '../testing/db-app';
 
 const UNKNOWN = '3f0e8c1e-7d7b-4c52-9a55-0d6f3a1c2b4d';
 const good = { amount: 1200, currency: 'USD', message: 'I can come tomorrow' };
@@ -36,17 +36,7 @@ describe('Offers API', () => {
       await addUser(prisma, name, `Test ${name}`);
     }
     const category = await addCategory(prisma);
-    const res = await post('/tasks', 'poster', {
-      title: 'Clean my apartment',
-      description: '',
-      categoryId: category.id,
-      budgetAmount: 1500,
-      currency: 'USD',
-      latitude: 11.5564,
-      longitude: 104.9282,
-      addressText: 'BKK1, Phnom Penh',
-    });
-    taskId = res.body.id;
+    taskId = await addTask(app, category.id);
   });
 
   afterAll(() => app?.close());
@@ -155,5 +145,34 @@ describe('Offers API', () => {
   it('returns 404 for an unknown offer', async () => {
     expect((await post(`/offers/${UNKNOWN}/accept`, 'poster')).status).toBe(404);
     expect((await post(`/offers/${UNKNOWN}/withdraw`, 'worker')).status).toBe(404);
+  });
+
+  it('lets only the poster complete a task, and only once it is assigned', async () => {
+    const id = await offer('worker');
+    expect((await post(`/tasks/${taskId}/complete`, 'poster')).status).toBe(409);
+    await post(`/offers/${id}/accept`, 'poster');
+    expect((await request(app.getHttpServer()).post(`/tasks/${taskId}/complete`)).status).toBe(401);
+    expect((await post(`/tasks/${taskId}/complete`, 'worker')).status).toBe(403);
+    expect((await post(`/tasks/${taskId}/complete`, 'poster')).status).toBe(204);
+    expect(await taskStatus()).toBe('completed');
+    expect((await post(`/tasks/${taskId}/cancel`, 'poster')).status).toBe(409);
+    expect((await post(`/tasks/${UNKNOWN}/complete`, 'poster')).status).toBe(404);
+  });
+
+  it('lets only the poster cancel, while open or assigned, declining pending offers', async () => {
+    const pending = await offer('worker');
+    expect((await request(app.getHttpServer()).post(`/tasks/${taskId}/cancel`)).status).toBe(401);
+    expect((await post(`/tasks/${taskId}/cancel`, 'worker')).status).toBe(403);
+    expect((await post(`/tasks/${taskId}/cancel`, 'poster')).status).toBe(204);
+    expect(await taskStatus()).toBe('cancelled');
+    expect(await offerStatus(pending)).toBe('declined');
+    expect((await post(`/tasks/${taskId}/offers`, 'rival', good)).status).toBe(409);
+    expect((await post(`/tasks/${taskId}/cancel`, 'poster')).status).toBe(409);
+
+    const [{ id: categoryId }] = await prisma.category.findMany();
+    taskId = await addTask(app, categoryId);
+    await post(`/offers/${await offer('worker')}/accept`, 'poster');
+    expect((await post(`/tasks/${taskId}/cancel`, 'poster')).status).toBe(204);
+    expect(await taskStatus()).toBe('cancelled');
   });
 });

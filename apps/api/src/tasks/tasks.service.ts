@@ -1,8 +1,21 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CreateTaskInput, NearbyTask, NearbyTasksQuery, TaskDetail } from '@jouy/shared';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type {
+  CreateTaskInput,
+  NearbyTask,
+  NearbyTasksQuery,
+  TaskDetail,
+  TaskStatus,
+} from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { lockTask } from './lock-task';
 
 const MAX_RESULTS = 50;
 
@@ -61,6 +74,39 @@ export class TasksService {
       throw new NotFoundException('Task not found');
     }
     return { ...task, createdAt: task.createdAt.toISOString() };
+  }
+
+  /** The poster says the work is done. */
+  complete(authSubject: string, id: string): Promise<void> {
+    return this.close(authSubject, id, 'completed', ['assigned']);
+  }
+
+  cancel(authSubject: string, id: string): Promise<void> {
+    return this.close(authSubject, id, 'cancelled', ['open', 'assigned']);
+  }
+
+  private async close(
+    authSubject: string,
+    id: string,
+    status: 'completed' | 'cancelled',
+    allowedFrom: TaskStatus[],
+  ): Promise<void> {
+    const userId = await this.users.requireId(authSubject);
+    await this.prisma.$transaction(async (tx) => {
+      const task = await lockTask(tx, id);
+      if (task.posterId !== userId) {
+        throw new ForbiddenException('Only the person who posted this task can do that');
+      }
+      if (!allowedFrom.includes(task.status)) {
+        throw new ConflictException(`This task is ${task.status}, so it can't be ${status}`);
+      }
+      await tx.task.update({ where: { id }, data: { status } });
+      // Nobody should be left waiting on a cancelled task.
+      await tx.offer.updateMany({
+        where: { taskId: id, status: 'pending' },
+        data: { status: 'declined' },
+      });
+    });
   }
 
   /** Open tasks within the radius, newest first. */

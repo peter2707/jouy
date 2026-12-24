@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
 import { OfferForm } from './offer-form';
+import { TaskActions } from './task-actions';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
 
@@ -142,6 +143,7 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
             </li>
           ))}
         </ul>
+        <TaskActions taskId={taskId} taskStatus={taskStatus} onChanged={reload} />
       </section>
     );
   }
