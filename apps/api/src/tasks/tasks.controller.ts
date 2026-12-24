@@ -22,8 +22,6 @@ import { TasksService } from './tasks.service';
 
 /**
  * Tasks. Browsing is public; posting needs a registered account.
- *
- * Later: POST /tasks/:id/photos/upload-url (short-lived Blob Storage link).
  */
 @Controller('tasks')
 export class TasksController {

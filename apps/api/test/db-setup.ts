@@ -12,5 +12,7 @@ export default function setup() {
   }
   url.pathname = '/jouy_test';
   process.env.DATABASE_URL = url.toString();
+  process.env.PHOTOS_CONNECTION_STRING = 'UseDevelopmentStorage=true'; // Azurite
+  process.env.PHOTOS_CONTAINER = 'test-photos';
   execSync('pnpm exec prisma migrate deploy', { stdio: 'pipe' });
 }

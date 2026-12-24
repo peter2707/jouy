@@ -1,5 +1,6 @@
 import { formatMoney, type TaskDetail } from '@jouy/shared';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -38,12 +39,28 @@ export default async function TaskPage({ params }: Props) {
         {task.category.nameKm} · {task.status}
       </p>
       {task.description && <p style={{ whiteSpace: 'pre-wrap' }}>{task.description}</p>}
+      {task.photos.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {task.photos.map((photo, index) => (
+            // Links expire after an hour, so Next.js can't optimise and cache these.
+            <Image
+              key={photo.id}
+              src={photo.url}
+              alt={`Photo ${index + 1} of the task`}
+              width={240}
+              height={180}
+              unoptimized
+              style={{ objectFit: 'cover' }}
+            />
+          ))}
+        </div>
+      )}
       <p>Area: {task.addressText}</p>
       {task.dueDate && <p>Due: {formatDate(task.dueDate)}</p>}
       <p>
         Posted by {task.poster.name} on {formatDate(task.createdAt)}
       </p>
-      <TaskOffers taskId={task.id} taskStatus={task.status} />
+      <TaskOffers taskId={task.id} taskStatus={task.status} photos={task.photos} />
       <p>
         <Link href="/">Back to tasks</Link>
       </p>

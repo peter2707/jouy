@@ -3,6 +3,7 @@
 import {
   formatMoney,
   type Offer,
+  type Photo,
   type ReceivedOffer,
   type TaskStatus,
   type TaskViewer,
@@ -12,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
+import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
 
@@ -21,7 +23,8 @@ type Loaded = TaskViewer & { offers: ReceivedOffer[] };
  * The offers part of a task page. The poster sees every offer and can accept one, and a worker
  * sees only their own. The API enforces this too; here it only decides what to show.
  */
-export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus: TaskStatus }) {
+export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; photos: Photo[] }) {
+  const { taskId, taskStatus, photos } = props;
   const { status, signIn, callApi } = useAuth();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -120,6 +123,9 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
   if (isPoster) {
     return (
       <section>
+        {taskStatus === 'open' && (
+          <PhotoEditor taskId={taskId} photos={photos} onChanged={reload} />
+        )}
         <h2>Offers</h2>
         {alert}
         {offers.length === 0 && <p>No offers yet.</p>}

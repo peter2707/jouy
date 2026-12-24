@@ -46,7 +46,7 @@ infra/
 .github/
   workflows/      ci.yml (every push) and deploy.yml (manual for now)
 docs/             Product brief, architecture, data model, feature guides
-docker-compose.yml  Local PostgreSQL with PostGIS
+docker-compose.yml  Local PostgreSQL with PostGIS, and photo storage (Azurite)
 ```
 
 ## Run it locally

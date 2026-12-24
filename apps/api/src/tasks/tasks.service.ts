@@ -15,6 +15,7 @@ import type {
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
 
 const MAX_RESULTS = 50;
@@ -33,6 +34,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
+    private readonly photos: PhotosService,
   ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
@@ -59,7 +61,7 @@ export class TasksService {
   }
 
   async get(id: string): Promise<TaskDetail> {
-    const [task] = await this.prisma.$queryRaw<Row<TaskDetail>[]>`
+    const [task] = await this.prisma.$queryRaw<Omit<Row<TaskDetail>, 'photos'>[]>`
       SELECT ${SUMMARY}, t.description, t.address_text AS "addressText",
              json_build_object(
                'latitude', round(ST_Y(t.location::geometry)::numeric, 2),
@@ -73,7 +75,8 @@ export class TasksService {
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return { ...task, createdAt: task.createdAt.toISOString() };
+    const photos = await this.photos.list(id);
+    return { ...task, createdAt: task.createdAt.toISOString(), photos };
   }
 
   /** The poster says the work is done. */

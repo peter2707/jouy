@@ -84,6 +84,7 @@ describe('Tasks API', () => {
       addressText: 'BKK1, Phnom Penh',
       approximateLocation: { latitude: 11.56, longitude: 104.93 },
       category: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+      photos: [],
       poster: { name: 'Test Poster' },
     });
   });

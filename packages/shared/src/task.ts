@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CURRENCIES, type Currency, type TaskStatus } from './constants';
 import { amountSchema } from './money';
+import type { Photo } from './photo';
 
 // A rough box around Cambodia. It lets in a little of the neighbouring countries.
 export const CAMBODIA_BOUNDS = { south: 9.9, north: 14.7, west: 102.3, east: 107.7 };
@@ -81,6 +82,7 @@ export interface TaskDetail extends TaskSummary {
   addressText: string;
   /** Rounded to about 1 km. Anyone can open a task, and it may be someone's home. */
   approximateLocation: { latitude: number; longitude: number };
+  photos: Photo[];
   /** Name only, never the email. */
   poster: { name: string };
 }

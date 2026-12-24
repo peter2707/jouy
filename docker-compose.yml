@@ -1,4 +1,4 @@
-# Local database for development. Start it with: pnpm dev:db
+# Local database and photo storage for development. Start it with: pnpm dev:db
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -15,5 +15,16 @@ services:
       interval: 5s
       retries: 10
 
+  # Azurite, Microsoft's stand-in for Azure Blob Storage. Nothing here reaches Azure.
+  storage:
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    # The library can be newer than Azurite, so don't refuse its version number.
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck
+    ports:
+      - '127.0.0.1:10000:10000'
+    volumes:
+      - storage-data:/data
+
 volumes:
   db-data:
+  storage-data:

@@ -183,6 +183,7 @@ export function TaskForm() {
       <Field label="Due date (optional)" name="dueDate" error={errors.dueDate}>
         <input id="dueDate" name="dueDate" type="date" style={fullWidth} />
       </Field>
+      <p>You can add photos after posting.</p>
       <FieldError id="form-error" message={errors.form} />
       <button type="submit" disabled={saving}>
         {saving ? 'Posting…' : 'Post task'}

@@ -31,6 +31,7 @@ export async function clearDatabase(prisma: PrismaService) {
   if (name !== 'jouy_test') {
     throw new Error(`Refusing to clear the ${name} database`);
   }
+  await prisma.taskPhoto.deleteMany();
   await prisma.review.deleteMany();
   await prisma.message.deleteMany();
   await prisma.offer.deleteMany();
