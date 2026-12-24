@@ -90,7 +90,11 @@ describe('Offers API', () => {
     const res = await get(`/tasks/${taskId}/offers`, 'poster');
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
-    expect(res.body[0].worker).toEqual({ name: 'Test worker' });
+    expect(res.body[0].worker).toEqual({
+      name: 'Test worker',
+      averageRating: null,
+      reviewCount: 0,
+    });
     expect(JSON.stringify(res.body)).not.toContain('@');
     expect((await get(`/tasks/${taskId}/viewer`, 'poster')).body).toEqual({
       isPoster: true,

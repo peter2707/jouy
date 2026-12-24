@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
+import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
@@ -125,7 +126,8 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
         <ul>
           {offers.map((offer) => (
             <li key={offer.id}>
-              <strong>{offer.worker.name}</strong> · <OfferSummary offer={offer} />{' '}
+              <strong>{offer.worker.name}</strong> ({ratingText(offer.worker)}) ·{' '}
+              <OfferSummary offer={offer} />{' '}
               {taskStatus === 'open' && offer.status === 'pending' && (
                 <button
                   type="button"
@@ -145,7 +147,9 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
           ))}
         </ul>
         <TaskActions taskId={taskId} taskStatus={taskStatus} onChanged={reload} />
-        {offers.some((offer) => offer.status === 'accepted') && <Conversation taskId={taskId} />}
+        {offers.some((offer) => offer.status === 'accepted') && (
+          <AfterAccepting taskId={taskId} taskStatus={taskStatus} />
+        )}
       </section>
     );
   }
@@ -169,7 +173,9 @@ export function TaskOffers({ taskId, taskStatus }: { taskId: string; taskStatus:
             Withdraw
           </button>
         )}
-        {myOffer.status === 'accepted' && <Conversation taskId={taskId} />}
+        {myOffer.status === 'accepted' && (
+          <AfterAccepting taskId={taskId} taskStatus={taskStatus} />
+        )}
       </section>
     );
   }
@@ -192,4 +198,21 @@ function OfferSummary({ offer }: { offer: Offer }) {
       {formatMoney(offer.amount, offer.currency)} · {offer.message} · {offer.status}
     </>
   );
+}
+
+/** What the poster and the accepted worker share. */
+function AfterAccepting(props: { taskId: string; taskStatus: TaskStatus }) {
+  return (
+    <>
+      {props.taskStatus === 'completed' && <Reviews taskId={props.taskId} />}
+      <Conversation taskId={props.taskId} />
+    </>
+  );
+}
+
+function ratingText({ averageRating, reviewCount }: ReceivedOffer['worker']) {
+  if (averageRating === null) {
+    return 'no reviews yet';
+  }
+  return `${averageRating.toFixed(1)} out of 5, ${reviewCount} review${reviewCount === 1 ? '' : 's'}`;
 }

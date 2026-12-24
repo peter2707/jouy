@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { ReviewsController } from './reviews.controller';
+import { ReviewsService } from './reviews.service';
 
-/**
- * Reviews.
- *
- * TODO(feature: reviews):
- * - POST /tasks/:id/reviews: only once the task is completed, only between the poster
- *   and the accepted worker, one review each way, rating 1 to 5.
- */
-@Module({})
+/** Reviews between a task's poster and accepted worker, once it is completed. */
+@Module({
+  imports: [AuthModule],
+  controllers: [ReviewsController],
+  providers: [ReviewsService],
+})
 export class ReviewsModule {}

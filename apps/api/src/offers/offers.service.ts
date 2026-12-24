@@ -53,10 +53,28 @@ export class OffersService {
     if (!isPoster) {
       throw new ForbiddenException('Only the person who posted this task can see its offers');
     }
-    return this.prisma.offer.findMany({
+    const offers = await this.prisma.offer.findMany({
       where: { taskId },
-      select: { ...OFFER, worker: { select: { name: true } } },
+      select: { ...OFFER, workerId: true, worker: { select: { name: true } } },
       orderBy: { createdAt: 'asc' },
+    });
+    const ratings = await this.prisma.review.groupBy({
+      by: ['revieweeId'],
+      where: { revieweeId: { in: offers.map((offer) => offer.workerId) } },
+      _avg: { rating: true },
+      _count: true,
+    });
+    const byWorker = new Map(ratings.map((rating) => [rating.revieweeId, rating]));
+    return offers.map(({ workerId, worker, ...offer }) => {
+      const rating = byWorker.get(workerId);
+      return {
+        ...offer,
+        worker: {
+          name: worker.name,
+          averageRating: rating?._avg.rating ?? null,
+          reviewCount: rating?._count ?? 0,
+        },
+      };
     });
   }
 

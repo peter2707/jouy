@@ -1,4 +1,4 @@
-// See docs/data-model.md. Photos and reviews come with their features.
+// See docs/data-model.md. Photos come with their feature.
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -51,17 +51,19 @@ enum OfferStatus {
 }
 
 model User {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The user's id in Entra External ID. Passwords are never stored here.
-  authSubject String    @unique @map("auth_subject")
-  email       String    @unique
-  name        String
-  role        UserRole
-  language    Language
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  tasks       Task[]
-  offers      Offer[]
-  messages    Message[]
+  authSubject     String    @unique @map("auth_subject")
+  email           String    @unique
+  name            String
+  role            UserRole
+  language        Language
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  tasks           Task[]
+  offers          Offer[]
+  messages        Message[]
+  reviewsWritten  Review[]  @relation("reviewer")
+  reviewsReceived Review[]  @relation("reviewee")
 
   @@map("users")
 }
@@ -96,6 +98,7 @@ model Task {
   category     Category                              @relation(fields: [categoryId], references: [id])
   offers       Offer[]
   messages     Message[]
+  reviews      Review[]
 
   @@index([location], type: Gist)
   @@index([status])
@@ -133,4 +136,23 @@ model Message {
 
   @@index([taskId, createdAt])
   @@map("messages")
+}
+
+/// After a task is completed, one each way between its poster and accepted worker.
+model Review {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId     String   @map("task_id") @db.Uuid
+  reviewerId String   @map("reviewer_id") @db.Uuid
+  revieweeId String   @map("reviewee_id") @db.Uuid
+  /// 1 to 5. The migration adds a check for this.
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  task       Task     @relation(fields: [taskId], references: [id])
+  reviewer   User     @relation("reviewer", fields: [reviewerId], references: [id])
+  reviewee   User     @relation("reviewee", fields: [revieweeId], references: [id])
+
+  @@unique([taskId, reviewerId])
+  @@index([revieweeId])
+  @@map("reviews")
 }

@@ -26,7 +26,7 @@ export interface Offer {
 
 /** An offer as the task's poster sees it. Name only, never the worker's email. */
 export interface ReceivedOffer extends Offer {
-  worker: { name: string };
+  worker: { name: string; averageRating: number | null; reviewCount: number };
 }
 
 /** What the signed-in person is to a task, so the website knows which controls to show. */
