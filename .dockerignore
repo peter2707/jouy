@@ -1,0 +1,18 @@
+# Keeps secrets and local files out of the Docker build (both images build from this folder).
+**/.env
+**/.env.*
+!**/.env.example
+
+# Installed and built again inside the image
+**/node_modules
+**/dist
+**/.next
+**/out
+**/coverage
+**/*.tsbuildinfo
+
+# Not needed to build the apps
+.git
+.github
+docs
+infra

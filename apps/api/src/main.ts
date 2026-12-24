@@ -1,3 +1,4 @@
+import './load-env'; // must stay first, so every other module sees the settings
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
