@@ -1,0 +1,22 @@
+import { BadRequestException, PipeTransform } from '@nestjs/common';
+import type { ZodType } from '@jouy/shared';
+
+// Checks a request body against a shared schema. Fields the schema doesn't know are dropped.
+export class ZodValidationPipe<T> implements PipeTransform<unknown, T> {
+  constructor(private readonly schema: ZodType<T>) {}
+
+  transform(value: unknown): T {
+    const result = this.schema.safeParse(value);
+    if (!result.success) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Validation failed',
+        errors: result.error.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+    }
+    return result.data;
+  }
+}

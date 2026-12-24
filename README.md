@@ -57,6 +57,7 @@ You need Node.js 22, pnpm 10 (`corepack enable`) and Docker.
 pnpm install
 pnpm dev:db
 cp .env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @jouy/shared build
 pnpm --filter @jouy/api db:migrate   # create the tables
 pnpm --filter @jouy/api db:seed      # add the task categories
