@@ -27,7 +27,7 @@ reasons for each choice are in [docs/architecture.md](docs/architecture.md).
 ## Tech stack
 
 - **Website:** Next.js 16, React 19, TypeScript
-- **API:** NestJS 11, TypeScript, Prisma (to be added), Jest and Supertest
+- **API:** NestJS 11, TypeScript, Prisma 7, Jest and Supertest
 - **Database:** PostgreSQL 16 with PostGIS for "tasks near me" searches
 - **Cloud:** Azure Container Apps, Container Registry, PostgreSQL Flexible Server, Blob Storage, Key
   Vault, Application Insights, all in Terraform
@@ -57,12 +57,16 @@ You need Node.js 22, pnpm 10 (`corepack enable`) and Docker.
 pnpm install
 pnpm dev:db
 cp .env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @jouy/shared build
+pnpm --filter @jouy/api db:migrate   # create the tables
+pnpm --filter @jouy/api db:seed      # add the task categories
 pnpm --filter @jouy/api dev     # http://localhost:3001/health
 pnpm --filter @jouy/web dev     # http://localhost:3000
 ```
 
-Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. With the database running,
+`pnpm --filter @jouy/api test:db` tests the real queries in a separate `jouy_test` database.
 
 ## CI and deployment
 

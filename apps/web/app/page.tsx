@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NearbyTasks } from '../components/nearby-tasks';
 
 export default function HomePage() {
   return (
@@ -8,7 +9,7 @@ export default function HomePage() {
       <p>
         <Link href="/tasks/new">Post a task</Link>
       </p>
-      {/* TODO(feature: browse tasks): list open tasks near the visitor. */}
+      <NearbyTasks />
     </main>
   );
 }

@@ -9,6 +9,7 @@
 **/.next
 **/out
 **/coverage
+apps/api/src/generated
 **/*.tsbuildinfo
 
 # Not needed to build the apps

@@ -1,11 +1,21 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
 
-// Used by the Azure availability test and the container health probe.
+// Used by the Azure availability test. Returns 503 when the database can't be reached.
 @Controller('health')
 export class HealthController {
+  private readonly logger = new Logger(HealthController.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get()
-  check() {
-    // TODO(feature): once Prisma is added, also check the database with `SELECT 1`.
+  async check() {
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+    } catch (error) {
+      this.logger.error('Database check failed', error);
+      throw new ServiceUnavailableException('Database unavailable');
+    }
     return { status: 'ok' };
   }
 }

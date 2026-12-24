@@ -3,6 +3,7 @@ dist/
 .next/
 out/
 coverage/
+apps/api/src/generated/
 *.tsbuildinfo
 next-env.d.ts
 .env

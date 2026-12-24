@@ -1,0 +1,90 @@
+// See docs/data-model.md. Offers, photos, messages and reviews come with their features.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  poster
+  worker
+  both
+
+  @@map("user_role")
+}
+
+enum Language {
+  km
+  en
+
+  @@map("language")
+}
+
+enum Currency {
+  USD
+  KHR
+
+  @@map("currency")
+}
+
+enum TaskStatus {
+  open
+  assigned
+  completed
+  cancelled
+
+  @@map("task_status")
+}
+
+model User {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The user's id in Entra External ID. Passwords are never stored here.
+  authSubject String   @unique @map("auth_subject")
+  email       String   @unique
+  name        String
+  role        UserRole
+  language    Language
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  tasks       Task[]
+
+  @@map("users")
+}
+
+model Category {
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug   String @unique
+  nameEn String @map("name_en")
+  nameKm String @map("name_km")
+  tasks  Task[]
+
+  @@map("categories")
+}
+
+model Task {
+  id           String                                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  posterId     String                                @map("poster_id") @db.Uuid
+  categoryId   String                                @map("category_id") @db.Uuid
+  title        String
+  description  String
+  /// US dollars in cents, riel as whole riel.
+  budgetAmount Int                                   @map("budget_amount")
+  currency     Currency
+  /// Longitude, latitude. Prisma has no PostGIS type, so read and write it with raw SQL.
+  location     Unsupported("geography(Point, 4326)")
+  addressText  String                                @map("address_text")
+  dueDate      DateTime?                             @map("due_date") @db.Date
+  status       TaskStatus                            @default(open)
+  createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  poster       User                                  @relation(fields: [posterId], references: [id])
+  category     Category                              @relation(fields: [categoryId], references: [id])
+
+  @@index([location], type: Gist)
+  @@index([status])
+  @@map("tasks")
+}

@@ -4,3 +4,4 @@ dist
 coverage
 pnpm-lock.yaml
 infra/terraform/.terraform
+apps/api/src/generated
