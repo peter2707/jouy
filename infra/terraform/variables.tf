@@ -38,6 +38,12 @@ variable "budget_start_date" {
   default     = "2027-01-01T00:00:00Z"
 }
 
+variable "health_check_enabled" {
+  description = "Check the API from outside and email when it is down. Turn on for a real launch."
+  type        = bool
+  default     = false
+}
+
 variable "api_image" {
   description = "Image for the API container app. The pipeline replaces this with images from the registry."
   type        = string

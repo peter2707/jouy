@@ -53,5 +53,7 @@ versions.
 ## 4. Check it
 
 - Open the `web_url` and `api_url` outputs. `/health` on the API returns ok.
-- Stop the API container app and wait for the health alert email.
+- The outside health check is off by default because it costs money and keeps the API awake. For a
+  real launch, set `health_check_enabled = true`, then stop the API container app and wait for the
+  alert email.
 - Record the real monthly cost in the README.

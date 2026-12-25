@@ -46,7 +46,7 @@ the browser short-lived upload links for photos.
 | Sign-in         | Microsoft Entra External ID                                  | No passwords stored by the app, and the story stays on Azure. Auth0 or Clerk are quicker swaps.  |
 | Secrets         | Key Vault, read through a user-assigned managed identity     | No password in code, pipeline settings or container settings.                                    |
 | Images          | Container Registry, Basic tier                               | Private home for the images, pulled by the apps with the managed identity.                       |
-| Monitoring      | Application Insights and Log Analytics                       | Traces, logs, an availability test on /health and alerts.                                        |
+| Monitoring      | Application Insights and Log Analytics                       | Traces, logs and alerts, plus an optional availability test on /health.                          |
 | Infrastructure  | Terraform, state in an Azure Storage account                 | The whole environment rebuilds from code, and staging is one variables file away.                |
 | Pipeline        | GitHub Actions with OpenID Connect                           | No long-lived Azure secret in GitHub.                                                            |
 | Region          | Southeast Asia (Singapore)                                   | Closest Azure region to users in Cambodia.                                                       |
