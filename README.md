@@ -21,7 +21,8 @@ flowchart LR
   web & api --> ai[Application Insights]
 ```
 
-Everything runs on Azure Container Apps in Southeast Asia, defined in Terraform. More detail and the
+Everything runs on Azure Container Apps in Southeast Asia, defined in Terraform. Until the launch, the
+same code runs on [one free server](docs/free-server.md). More detail and the
 reasons for each choice are in [docs/architecture.md](docs/architecture.md).
 
 ## Tech stack
@@ -44,6 +45,7 @@ packages/
 infra/
   terraform/      All Azure resources
   keycloak/       Sign-in rules for Keycloak
+  server/         Everything on one free server, for demos
 .github/
   workflows/      ci.yml (every push) and deploy.yml (manual for now)
 docs/             Product brief, architecture, data model, feature guides
@@ -102,6 +104,7 @@ deployed.
 - [Data model](docs/data-model.md)
 - [First feature: sign up and post a task](docs/first-feature.md)
 - [Sign-in](docs/sign-in.md)
+- [The free server](docs/free-server.md)
 - [Deploying to Azure](docs/deployment.md)
 
 ## Roadmap

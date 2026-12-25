@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useAuth } from './auth-provider';
 
 export function SiteHeader() {
-  const { status, profile, signIn, signOut, refresh } = useAuth();
+  const { status, profile, signIn, signInFailed, signOut, refresh } = useAuth();
 
   return (
     <header style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24 }}>
@@ -13,6 +13,9 @@ export function SiteHeader() {
       </Link>
       {status === 'not-configured' && <span>Sign-in isn&apos;t set up yet</span>}
       {status === 'loading' && <span role="status">Loading…</span>}
+      {signInFailed && (
+        <span role="alert">Sign-in isn&apos;t available right now. Try again soon.</span>
+      )}
       {status === 'signed-out' && (
         <button type="button" onClick={signIn}>
           Sign in or sign up

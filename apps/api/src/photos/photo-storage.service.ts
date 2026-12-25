@@ -27,7 +27,7 @@ export class PhotoStorage implements OnModuleInit {
   private readonly service = connect();
   private key?: { value: UserDelegationKey; expires: number };
 
-  /** Azurite starts empty. In Azure, Terraform creates the container and its CORS rule. */
+  /** Azurite, used locally and on the free server, starts empty. In Azure, Terraform creates the container and its CORS rule. */
   async onModuleInit() {
     if (!this.local || !this.service) {
       return;
@@ -36,7 +36,7 @@ export class PhotoStorage implements OnModuleInit {
       await this.service.setProperties({
         cors: [
           {
-            allowedOrigins: '*',
+            allowedOrigins: process.env.WEB_ORIGIN ?? '*',
             allowedMethods: 'GET,PUT',
             allowedHeaders: '*',
             exposedHeaders: '',
@@ -46,7 +46,7 @@ export class PhotoStorage implements OnModuleInit {
       });
       await this.container().createIfNotExists();
     } catch (error) {
-      this.logger.error('Local photo storage is not running. Start it with: pnpm dev:db', error);
+      this.logger.error('Photo storage is not running. Locally, start it with: pnpm dev:db', error);
     }
   }
 

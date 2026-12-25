@@ -29,6 +29,8 @@ interface Auth {
   /** The name from the sign-in account, to pre-fill the welcome form. */
   suggestedName: string;
   signIn: () => void;
+  /** The sign-in service didn't answer when we tried to go there. */
+  signInFailed: boolean;
   signOut: () => void;
   /** Calls our API as the signed-in user. */
   callApi: (path: string, init?: RequestInit) => Promise<Response>;
@@ -43,6 +45,7 @@ const AuthContext = createContext<Auth>({
   profile: null,
   suggestedName: '',
   signIn: nothing,
+  signInFailed: false,
   signOut: nothing,
   callApi: () => Promise.reject(new Error('Sign-in is not set up')),
   refresh: nothing,
@@ -66,6 +69,7 @@ function ProfileProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>();
   const accountId = user?.profile.sub;
 
+  const [signInFailed, setSignInFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{
     accountId: string;
@@ -140,12 +144,19 @@ function ProfileProvider({ children }: { children: ReactNode }) {
       status,
       profile: result?.profile ?? null,
       suggestedName: user?.profile.name ?? '',
-      signIn: () => void signIn(),
+      signIn: () => {
+        setSignInFailed(false);
+        signIn().catch((error: unknown) => {
+          console.error('Could not reach the sign-in service', error);
+          setSignInFailed(true);
+        });
+      },
+      signInFailed,
       signOut: () => void signOut(),
       callApi,
       refresh: () => setAttempt((n) => n + 1),
     }),
-    [status, result, user],
+    [status, result, user, signInFailed],
   );
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;

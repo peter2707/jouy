@@ -1,0 +1,30 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	reverse_proxy web:3000
+}
+
+api.{$DOMAIN} {
+	reverse_proxy api:3000
+}
+
+auth.{$DOMAIN} {
+	# Only what sign-in needs. The admin pages stay off the internet.
+	@public path /realms/jouy/* /resources/*
+	handle @public {
+		reverse_proxy auth:8080
+	}
+	handle {
+		respond 404
+	}
+}
+
+photos.{$DOMAIN} {
+	respond /healthz 200
+	reverse_proxy storage:10000 {
+		# Azure addresses start with the account name, and upload links are signed to match.
+		header_up Host jouy.blob.internal
+	}
+}

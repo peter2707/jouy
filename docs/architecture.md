@@ -34,6 +34,9 @@ flowchart TB
 The website never talks to the database or storage directly. It calls the API, and the API hands
 the browser short-lived upload links for photos.
 
+Until the launch, the same website and API run with Keycloak on [one free server](free-server.md). This
+page describes the Azure version.
+
 ## The pieces and why each was chosen
 
 | Piece           | Choice                                                       | Why                                                                                              |

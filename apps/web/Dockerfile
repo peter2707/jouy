@@ -4,6 +4,11 @@ RUN corepack enable
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
+# Next.js copies these into the pages at build time, so they must be known here. None are secret.
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_AUTH_AUTHORITY
+ARG NEXT_PUBLIC_AUTH_CLIENT_ID
+ARG NEXT_PUBLIC_AUTH_API_SCOPE
 RUN pnpm --filter @jouy/shared build && pnpm --filter @jouy/web build
 
 FROM node:22-alpine
