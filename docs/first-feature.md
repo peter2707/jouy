@@ -41,6 +41,9 @@ database.
 
 ## 2. Sign-in with Entra External ID
 
+> We now use Keycloak until the Azure launch, and `oidc-client-ts` instead of MSAL, because MSAL
+> refuses the plain `http://` address of a local Keycloak. See [sign-in](sign-in.md).
+
 1. In the Azure portal, create an external tenant (Entra External ID). It's free for small numbers
    of users. Register two apps in it: one for the website (single-page app, redirect
    `http://localhost:3000`) and one for the API (expose a scope such as `tasks.write`).

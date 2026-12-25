@@ -18,7 +18,7 @@ class WhoAmIController {
 
 const AUDIENCE = 'jouy-api';
 
-// Runs a small stand-in for Entra that publishes a real public key.
+// Runs a small stand-in for the sign-in provider that publishes a real public key.
 describe('AuthGuard', () => {
   let app: INestApplication;
   let provider: Server;
@@ -26,8 +26,10 @@ describe('AuthGuard', () => {
   let issuer: string;
   let privateKey: CryptoKey;
 
-  const sign = (changes: { issuer?: string; audience?: string; expires?: string } = {}) =>
-    new SignJWT({ email: 'Sokha@Example.com' })
+  const sign = (
+    changes: { issuer?: string; audience?: string; expires?: string; claims?: object } = {},
+  ) =>
+    new SignJWT({ email: 'Sokha@Example.com', ...changes.claims })
       .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
       .setSubject('user-1')
       .setIssuer(changes.issuer ?? issuer)
@@ -83,6 +85,13 @@ describe('AuthGuard', () => {
     const res = await call(await sign().sign(privateKey));
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ subject: 'user-1', email: 'sokha@example.com' });
+  });
+
+  it('ignores an email address the person has not verified', async () => {
+    const verified = await sign({ claims: { email_verified: true } }).sign(privateKey);
+    expect((await call(verified)).body.email).toBe('sokha@example.com');
+    const unverified = await sign({ claims: { email_verified: false } }).sign(privateKey);
+    expect((await call(unverified)).body).toEqual({ subject: 'user-1' });
   });
 
   it('refuses a missing or malformed token', async () => {

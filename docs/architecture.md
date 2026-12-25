@@ -43,7 +43,7 @@ the browser short-lived upload links for photos.
 | Database        | PostgreSQL Flexible Server, smallest burstable tier, PostGIS | Relational data fits users, tasks and offers. PostGIS answers "tasks near me" with an index.     |
 | Database access | Prisma, with raw SQL for location queries                    | Typed queries and versioned migrations that run in the pipeline.                                 |
 | Photos          | Blob Storage, private container                              | The browser uploads straight to storage with a short-lived link, so big files skip the API.      |
-| Sign-in         | Microsoft Entra External ID                                  | No passwords stored by the app, and the story stays on Azure. Auth0 or Clerk are quicker swaps.  |
+| Sign-in         | Microsoft Entra External ID                                  | No passwords stored by the app. Keycloak replaces it away from Azure, see [sign-in](sign-in.md). |
 | Secrets         | Key Vault, read through a user-assigned managed identity     | No password in code, pipeline settings or container settings.                                    |
 | Images          | Container Registry, Basic tier                               | Private home for the images, pulled by the apps with the managed identity.                       |
 | Monitoring      | Application Insights and Log Analytics                       | Traces, logs, an availability test on /health and alerts.                                        |

@@ -1,23 +1,11 @@
 'use client';
 
-import {
-  InteractionRequiredAuthError,
-  InteractionStatus,
-  PublicClientApplication,
-} from '@azure/msal-browser';
-import { MsalProvider, useMsal } from '@azure/msal-react';
 import type { Language, UserRole } from '@jouy/shared';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
-import { apiScopes, apiUrl, msalConfig } from '../lib/auth-config';
+import type { User } from 'oidc-client-ts';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { apiUrl, authConfig } from '../lib/auth-config';
+import { getAccessToken, getManager, signIn, signOut, start } from '../lib/sign-in';
 
 export interface Profile {
   id: string;
@@ -62,26 +50,21 @@ const AuthContext = createContext<Auth>({
 
 export const useAuth = () => useContext(AuthContext);
 
-const msal = msalConfig ? new PublicClientApplication(msalConfig) : null;
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  if (!msal) {
-    return children;
-  }
-  return (
-    <MsalProvider instance={msal}>
-      <ProfileProvider>{children}</ProfileProvider>
-    </MsalProvider>
-  );
+  return authConfig ? <ProfileProvider>{children}</ProfileProvider> : children;
+}
+
+async function callApi(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `Bearer ${await getAccessToken()}`);
+  return fetch(`${apiUrl}${path}`, { ...init, headers });
 }
 
 function ProfileProvider({ children }: { children: ReactNode }) {
-  const { instance, accounts, inProgress } = useMsal();
   const router = useRouter();
   const pathname = usePathname();
-  const account = accounts[0];
-  const accountId = account?.homeAccountId;
-  const idle = inProgress === InteractionStatus.None;
+  const [user, setUser] = useState<User | null>();
+  const accountId = user?.profile.sub;
 
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{
@@ -90,27 +73,26 @@ function ProfileProvider({ children }: { children: ReactNode }) {
     profile: Profile | null;
   } | null>(null);
 
-  const callApi = useCallback(
-    async (path: string, init: RequestInit = {}) => {
-      const request = { scopes: apiScopes, account: instance.getAllAccounts()[0] };
-      let accessToken: string;
-      try {
-        ({ accessToken } = await instance.acquireTokenSilent(request));
-      } catch (error) {
-        if (error instanceof InteractionRequiredAuthError) {
-          await instance.acquireTokenRedirect(request); // leaves the page to sign in again
-        }
-        throw error;
+  useEffect(() => {
+    let current = true;
+    void start().then((result) => {
+      if (!current) {
+        return;
       }
-      const headers = new Headers(init.headers);
-      headers.set('Authorization', `Bearer ${accessToken}`);
-      return fetch(`${apiUrl}${path}`, { ...init, headers });
-    },
-    [instance],
-  );
+      setUser(result.user);
+      if (result.returnTo) {
+        router.replace(result.returnTo); // also takes the sign-in code out of the address bar
+      }
+    });
+    const stopListening = getManager().events.addUserUnloaded(() => setUser(null));
+    return () => {
+      current = false;
+      stopListening();
+    };
+  }, [router]);
 
   useEffect(() => {
-    if (!idle || !accountId) {
+    if (!accountId) {
       return;
     }
     let current = true;
@@ -137,12 +119,14 @@ function ProfileProvider({ children }: { children: ReactNode }) {
     return () => {
       current = false;
     };
-  }, [idle, accountId, callApi, attempt]);
+  }, [accountId, attempt]);
 
   const result = loaded?.accountId === accountId ? loaded : null;
   let status: AuthStatus = 'loading';
-  if (idle) {
-    status = accountId ? (result?.status ?? 'loading') : 'signed-out';
+  if (user === null) {
+    status = 'signed-out';
+  } else if (result) {
+    status = result.status;
   }
 
   useEffect(() => {
@@ -155,13 +139,13 @@ function ProfileProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       profile: result?.profile ?? null,
-      suggestedName: account?.name ?? '',
-      signIn: () => void instance.loginRedirect({ scopes: apiScopes }),
-      signOut: () => void instance.logoutRedirect({ account }),
+      suggestedName: user?.profile.name ?? '',
+      signIn: () => void signIn(),
+      signOut: () => void signOut(),
       callApi,
       refresh: () => setAttempt((n) => n + 1),
     }),
-    [status, result, account, instance, callApi],
+    [status, result, user],
   );
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;

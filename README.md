@@ -13,7 +13,7 @@ and API on Azure, built and deployed entirely from code.
 ```mermaid
 flowchart LR
   user[People in Cambodia] --> web[Website<br/>Next.js]
-  user -- sign in --> entra[Entra External ID]
+  user -- sign in --> idp[Keycloak, or Entra External ID on Azure]
   web --> api[API<br/>NestJS]
   api --> db[(PostgreSQL + PostGIS)]
   api --> blob[(Blob Storage)]
@@ -43,10 +43,11 @@ packages/
   shared/         Types and validation shared by the API and the website
 infra/
   terraform/      All Azure resources
+  keycloak/       Sign-in rules for Keycloak
 .github/
   workflows/      ci.yml (every push) and deploy.yml (manual for now)
 docs/             Product brief, architecture, data model, feature guides
-docker-compose.yml  Local PostgreSQL with PostGIS, and photo storage (Azurite)
+docker-compose.yml  Local PostgreSQL with PostGIS, photo storage (Azurite) and sign-in (Keycloak)
 ```
 
 ## Run it locally
@@ -56,6 +57,7 @@ You need Node.js 22, pnpm 10 (`corepack enable`) and Docker.
 ```bash
 pnpm install
 pnpm dev:db
+pnpm dev:auth                        # sign-in, settings in docs/sign-in.md
 cp .env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @jouy/shared build
@@ -79,7 +81,8 @@ Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. With t
 
 ## Security decisions
 
-- Passwords are handled by Entra External ID, never stored by the app.
+- Passwords are handled by the sign-in provider (Keycloak, or Entra External ID on Azure), never
+  stored by the app. See [docs/sign-in.md](docs/sign-in.md).
 - The apps reach Key Vault, the registry and storage through a managed identity. Storage account
   keys and the registry admin user are switched off.
 - Every API endpoint checks who the caller is and what they may do, not only the website.
@@ -98,6 +101,7 @@ deployed.
 - [Architecture](docs/architecture.md)
 - [Data model](docs/data-model.md)
 - [First feature: sign up and post a task](docs/first-feature.md)
+- [Sign-in](docs/sign-in.md)
 - [Deploying to Azure](docs/deployment.md)
 
 ## Roadmap

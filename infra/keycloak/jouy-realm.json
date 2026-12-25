@@ -1,0 +1,54 @@
+{
+  "realm": "jouy",
+  "displayName": "Jouy",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "smtpServer": {
+    "host": "${JOUY_SMTP_HOST}",
+    "port": "${JOUY_SMTP_PORT}",
+    "from": "${JOUY_SMTP_FROM}",
+    "fromDisplayName": "Jouy",
+    "auth": "${JOUY_SMTP_AUTH}",
+    "user": "${JOUY_SMTP_USER}",
+    "password": "${JOUY_SMTP_PASSWORD}",
+    "starttls": "${JOUY_SMTP_STARTTLS}"
+  },
+  "clients": [
+    {
+      "clientId": "jouy-web",
+      "name": "Jouy website",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${JOUY_WEB_URL}/"],
+      "webOrigins": ["${JOUY_WEB_URL}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${JOUY_WEB_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "jouy-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "jouy-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}
