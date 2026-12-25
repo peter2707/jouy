@@ -47,6 +47,7 @@ services:
       - '127.0.0.1:8080:8080'
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
+      - ./infra/keycloak/themes:/opt/keycloak/themes:ro
       - auth-data:/opt/keycloak/data
     depends_on: [mail]
     healthcheck:

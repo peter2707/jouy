@@ -6,7 +6,7 @@ import { useText } from './choices-provider';
 export function FieldError({ id, message }: { id: string; message?: string }) {
   const { tMessage } = useText();
   return (
-    <span id={id} role="alert" style={{ color: '#b00020' }}>
+    <span id={id} role="alert" className="problem">
       {message && tMessage(message)}
     </span>
   );

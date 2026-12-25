@@ -14,9 +14,6 @@ import { getTranslator, type Text } from '../lib/i18n/translate';
 
 const COUNTRY_NAMES: Record<Country, Text> = { KH: 'Cambodia' };
 
-const list = { display: 'grid', gap: 12, maxWidth: 360 } as const;
-const bigButton = { padding: 16, fontSize: 20 } as const;
-
 /** Asks for language, then country, before anything else. The page they opened follows after. */
 export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
   const router = useRouter();
@@ -24,19 +21,20 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
 
   if (!language) {
     return (
-      <main>
+      <main className="first-visit">
+        <div className="krama" />
         {/* In every language, because we don't know yet which one they read. */}
         <h1>
           <span lang="km">ភាសា</span> · <span lang="en">Language</span> ·{' '}
           <span lang="zh-CN">语言</span>
         </h1>
-        <div style={list}>
+        <div className="stack">
           {LANGUAGES.map((option) => (
             <button
               key={option}
               type="button"
               lang={LANGUAGE_TAGS[option]}
-              style={bigButton}
+              className="big"
               onClick={() => {
                 saveChoice(LANGUAGE_COOKIE, option);
                 setLanguage(option);
@@ -52,14 +50,15 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
 
   const { t } = getTranslator(language);
   return (
-    <main lang={LANGUAGE_TAGS[language]}>
+    <main className="first-visit" lang={LANGUAGE_TAGS[language]}>
+      <div className="krama" />
       <h1>{t('Which country are you in?')}</h1>
-      <div style={list}>
+      <div className="stack">
         {COUNTRIES.map((option) => (
           <button
             key={option}
             type="button"
-            style={bigButton}
+            className="big"
             onClick={() => {
               saveChoice(COUNTRY_COOKIE, option);
               router.refresh(); // the server now sends the page they came for
@@ -68,8 +67,8 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
             {t(COUNTRY_NAMES[option])}
           </button>
         ))}
-        <p>{t('Jouy works only in Cambodia for now.')}</p>
-        <button type="button" onClick={() => setLanguage(undefined)}>
+        <p className="muted">{t('Jouy works only in Cambodia for now.')}</p>
+        <button type="button" className="quiet" onClick={() => setLanguage(undefined)}>
           {t('Back')}
         </button>
       </div>

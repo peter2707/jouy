@@ -114,6 +114,7 @@ services:
       - '127.0.0.1:8080:8080' # admin pages, reached through an SSH tunnel only
     volumes:
       - ../keycloak:/opt/keycloak/data/import:ro
+      - ../keycloak/themes:/opt/keycloak/themes:ro
     depends_on:
       db: { condition: service_healthy }
     healthcheck:

@@ -51,6 +51,12 @@ it. Keycloak has English and Chinese built in but no Khmer, so ours is in `local
 realm file. The website's own texts are in `apps/web/lib/i18n`. Add a text to `km.ts`, and TypeScript
 asks for it in `zh.ts` too.
 
+## Look
+
+The sign-in pages use our own theme in [infra/keycloak/themes/jouy](../infra/keycloak/themes/jouy). It
+adds only CSS to Keycloak's pages. The colours and fonts repeat those in `apps/web/app/globals.css`, so
+change both together.
+
 ## Good to know
 
 - **Accounts don't move between providers.** Each provider gives a person a different id, and

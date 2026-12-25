@@ -77,6 +77,8 @@ export const zh: Record<Text, string> = {
   'Due: {date}': '截止日期：{date}',
   'Posted by {name} on {date}': '{name} 发布于 {date}',
   'Photo {number} of the task': '任务照片 {number}',
+  "We couldn't find this page": '找不到此页面',
+  'The task may have been removed, or the link is wrong.': '任务可能已被删除，或链接有误。',
   'Back to tasks': '返回任务列表',
   open: '招募中',
   assigned: '已有人接单',

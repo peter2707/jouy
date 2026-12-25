@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
 import { useChoices, useText } from '../../components/choices-provider';
+import { Field } from '../../components/field';
 import { FieldError } from '../../components/field-error';
 import type { Text } from '../../lib/i18n/translate';
 
@@ -70,30 +71,21 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 16, maxWidth: 360 }}>
-      <label>
-        {t('Your name')}
-        <input
-          name="name"
-          autoComplete="name"
-          defaultValue={suggestedName}
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby="name-error"
-          style={{ display: 'block', width: '100%' }}
-        />
-      </label>
-      <FieldError id="name-error" message={errors.name} />
+    <form onSubmit={submit} noValidate className="stack">
+      <Field label={t('Your name')} name="name" error={errors.name}>
+        <input id="name" name="name" autoComplete="name" defaultValue={suggestedName} />
+      </Field>
       <fieldset aria-describedby="role-error">
         <legend>{t('How will you use Jouy?')}</legend>
         {ROLES.map((role) => (
-          <label key={role.value} style={{ display: 'block' }}>
+          <label key={role.value} className="choice">
             <input type="radio" name="role" value={role.value} /> {t(role.label)}
           </label>
         ))}
         <FieldError id="role-error" message={errors.role} />
       </fieldset>
       <FieldError id="form-error" message={errors.form} />
-      <button type="submit" disabled={saving}>
+      <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Creating…') : t('Create account')}
       </button>
     </form>

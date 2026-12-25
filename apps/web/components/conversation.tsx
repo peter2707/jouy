@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { formatDateTime } from '../lib/format-date';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
-import { Field, fullWidth } from './field';
+import { Field } from './field';
 
 const REFRESH_MS = 10_000;
 
@@ -78,25 +78,33 @@ export function Conversation({ taskId }: { taskId: string }) {
   }
 
   return (
-    <section>
+    <section className="panel">
       <h2>{t('Messages')}</h2>
-      {loadFailed && <p role="alert">{t("We couldn't load new messages. Trying again soon.")}</p>}
-      {!messages && !loadFailed && <p role="status">{t('Loading messages…')}</p>}
-      {messages?.length === 0 && <p>{t('No messages yet.')}</p>}
-      <ul aria-label={t('Messages')} aria-live="polite">
+      {loadFailed && (
+        <p role="alert" className="problem">
+          {t("We couldn't load new messages. Trying again soon.")}
+        </p>
+      )}
+      {!messages && !loadFailed && (
+        <p role="status" className="muted">
+          {t('Loading messages…')}
+        </p>
+      )}
+      {messages?.length === 0 && <p className="muted">{t('No messages yet.')}</p>}
+      <ul className="chat" aria-label={t('Messages')} aria-live="polite">
         {messages?.map((message) => (
-          <li key={message.id}>
+          <li key={message.id} className={message.mine ? 'bubble bubble-mine' : 'bubble'}>
             <strong>{message.mine ? t('You') : message.sender.name}</strong>{' '}
-            <small>{formatDateTime(message.createdAt, language)}</small>
-            <div style={{ whiteSpace: 'pre-wrap' }}>{message.body}</div>
+            <small className="muted">{formatDateTime(message.createdAt, language)}</small>
+            <div className="typed">{message.body}</div>
           </li>
         ))}
       </ul>
-      <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 8, maxWidth: 480 }}>
+      <form onSubmit={submit} noValidate className="stack">
         <Field label={t('New message')} name="body" error={error}>
-          <textarea id="body" name="body" rows={2} maxLength={1000} style={fullWidth} />
+          <textarea id="body" name="body" rows={2} maxLength={1000} />
         </Field>
-        <button type="submit" disabled={sending}>
+        <button type="submit" className="primary" disabled={sending}>
           {sending ? t('Sending…') : t('Send')}
         </button>
       </form>

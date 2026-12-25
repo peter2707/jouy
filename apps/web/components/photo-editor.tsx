@@ -1,6 +1,7 @@
 'use client';
 
 import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
+import Image from 'next/image';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { shrinkPhoto } from '../lib/shrink-photo';
 import { useAuth } from './auth-provider';
@@ -86,11 +87,13 @@ export function PhotoEditor(props: {
   }
 
   return (
-    <section>
+    <section className="panel">
       <h2>{t('Your photos')}</h2>
       {room > 0 && (
         <>
-          <p>{t('Add photos (up to {room} more). Everyone can see them.', { room })}</p>
+          <p className="muted">
+            {t('Add photos (up to {room} more). Everyone can see them.', { room })}
+          </p>
           {/* The browser's own file button ignores our language, so ours opens it instead. */}
           <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
             {t('Choose photos')}
@@ -106,15 +109,26 @@ export function PhotoEditor(props: {
           />
         </>
       )}
-      {busy && <p role="status">{t('Saving…')}</p>}
+      {busy && (
+        <p role="status" className="muted">
+          {t('Saving…')}
+        </p>
+      )}
       {problem && (
-        <p role="alert" style={{ color: '#b00020' }}>
+        <p role="alert" className="problem">
           {tMessage(problem)}
         </p>
       )}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+      <div className="row">
         {photos.map((photo, index) => (
-          <button key={photo.id} type="button" disabled={busy} onClick={() => remove(photo)}>
+          <button
+            key={photo.id}
+            type="button"
+            className="quiet danger row"
+            disabled={busy}
+            onClick={() => remove(photo)}
+          >
+            <Image src={photo.url} alt="" width={40} height={40} unoptimized className="thumb" />
             {t('Remove photo {number}', { number: index + 1 })}
           </button>
         ))}

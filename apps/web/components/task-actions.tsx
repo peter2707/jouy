@@ -38,11 +38,15 @@ export function TaskActions(props: {
     setBusy(false);
   }
 
+  if (!problem && taskStatus !== 'open' && taskStatus !== 'assigned') {
+    return null;
+  }
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className="row">
       {taskStatus === 'assigned' && (
         <button
           type="button"
+          className="primary"
           disabled={busy}
           onClick={() => act('complete', t("Mark this task as done? You can't undo this."))}
         >
@@ -52,6 +56,7 @@ export function TaskActions(props: {
       {(taskStatus === 'open' || taskStatus === 'assigned') && (
         <button
           type="button"
+          className="danger"
           disabled={busy}
           onClick={() => act('cancel', t("Cancel this task? You can't undo this."))}
         >
@@ -59,7 +64,7 @@ export function TaskActions(props: {
         </button>
       )}
       {problem && (
-        <p role="alert" style={{ color: '#b00020' }}>
+        <p role="alert" className="problem">
           {tMessage(problem)}
         </p>
       )}

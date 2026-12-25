@@ -7,10 +7,12 @@ export default async function HomePage() {
   return (
     <main>
       <h1>{t('Get your task done by someone nearby')}</h1>
-      <p>{t('Post a task, compare offers from local workers, and pick the one you like.')}</p>
-      <p>
-        <Link href="/tasks/new">{t('Post a task')}</Link>
+      <p className="muted">
+        {t('Post a task, compare offers from local workers, and pick the one you like.')}
       </p>
+      <Link href="/tasks/new" className="button primary">
+        {t('Post a task')}
+      </Link>
       <NearbyTasks />
     </main>
   );

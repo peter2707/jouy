@@ -101,9 +101,9 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
 
   if (status === 'signed-out' && taskStatus === 'open') {
     return (
-      <section>
+      <section className="panel">
         <h2>{t('Make an offer')}</h2>
-        <button type="button" onClick={signIn}>
+        <button type="button" className="primary" onClick={signIn}>
           {t('Sign in to make an offer')}
         </button>
       </section>
@@ -114,80 +114,93 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   }
 
   const alert = problem && (
-    <p role="alert" style={{ color: '#b00020' }}>
+    <p role="alert" className="problem">
       {tMessage(problem)}
     </p>
   );
   if (!loaded) {
-    return alert || <p role="status">{t('Loading offers…')}</p>;
+    return (
+      alert || (
+        <p role="status" className="muted">
+          {t('Loading offers…')}
+        </p>
+      )
+    );
   }
 
   const { isPoster, myOffer, offers } = loaded;
   if (isPoster) {
     return (
-      <section>
+      <>
         {taskStatus === 'open' && (
           <PhotoEditor taskId={taskId} photos={photos} onChanged={reload} />
         )}
-        <h2>{t('Offers')}</h2>
-        {alert}
-        {offers.length === 0 && <p>{t('No offers yet.')}</p>}
-        <ul>
-          {offers.map((offer) => (
-            <li key={offer.id}>
-              <strong>{offer.worker.name}</strong> ({ratingText(offer.worker, t)}) ·{' '}
-              <OfferSummary offer={offer} />{' '}
-              {taskStatus === 'open' && offer.status === 'pending' && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    act(
-                      offer,
-                      'accept',
-                      t("Accept {name}'s offer? The other offers will be declined.", {
-                        name: offer.worker.name,
-                      }),
-                    )
-                  }
-                >
-                  {t('Accept')}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <section className="panel">
+          <h2>{t('Offers')}</h2>
+          {alert}
+          {offers.length === 0 && <p className="muted">{t('No offers yet.')}</p>}
+          <ul>
+            {offers.map((offer) => (
+              <li key={offer.id} className="item">
+                <div>
+                  <strong>{offer.worker.name}</strong>{' '}
+                  <span className="muted small">{ratingText(offer.worker, t)}</span>
+                </div>
+                <OfferSummary offer={offer} />
+                {taskStatus === 'open' && offer.status === 'pending' && (
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={busy}
+                    onClick={() =>
+                      act(
+                        offer,
+                        'accept',
+                        t("Accept {name}'s offer? The other offers will be declined.", {
+                          name: offer.worker.name,
+                        }),
+                      )
+                    }
+                  >
+                    {t('Accept')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
         <TaskActions taskId={taskId} taskStatus={taskStatus} onChanged={reload} />
         {offers.some((offer) => offer.status === 'accepted') && (
           <AfterAccepting taskId={taskId} taskStatus={taskStatus} />
         )}
-      </section>
+      </>
     );
   }
 
   if (myOffer) {
     return (
-      <section>
-        <h2>{t('Your offer')}</h2>
-        {alert}
-        <p>
+      <>
+        <section className="panel">
+          <h2>{t('Your offer')}</h2>
+          {alert}
           <OfferSummary offer={myOffer} />
-        </p>
-        {myOffer.status === 'pending' && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              act(myOffer, 'withdraw', t("Withdraw your offer? You can't make another one here."))
-            }
-          >
-            {t('Withdraw')}
-          </button>
-        )}
+          {myOffer.status === 'pending' && (
+            <button
+              type="button"
+              className="danger"
+              disabled={busy}
+              onClick={() =>
+                act(myOffer, 'withdraw', t("Withdraw your offer? You can't make another one here."))
+              }
+            >
+              {t('Withdraw')}
+            </button>
+          )}
+        </section>
         {myOffer.status === 'accepted' && (
           <AfterAccepting taskId={taskId} taskStatus={taskStatus} />
         )}
-      </section>
+      </>
     );
   }
 
@@ -195,7 +208,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
     return null;
   }
   return (
-    <section>
+    <section className="panel">
       <h2>{t('Make an offer')}</h2>
       {alert}
       <OfferForm taskId={taskId} onSent={reload} />
@@ -207,7 +220,11 @@ function OfferSummary({ offer }: { offer: Offer }) {
   const { t } = useText();
   return (
     <>
-      {formatMoney(offer.amount, offer.currency)} · {offer.message} · {t(offer.status)}
+      <div className="row">
+        <span className="price">{formatMoney(offer.amount, offer.currency)}</span>
+        <span className={`tag tag-${offer.status}`}>{t(offer.status)}</span>
+      </div>
+      <p className="typed">{offer.message}</p>
     </>
   );
 }

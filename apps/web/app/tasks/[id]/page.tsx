@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { CategoryIcon } from '../../../components/category-icon';
 import { TaskOffers } from '../../../components/task-offers';
 import { apiUrl } from '../../../lib/auth-config';
 import { formatDate } from '../../../lib/format-date';
@@ -36,40 +37,45 @@ export default async function TaskPage({ params }: Props) {
 
   return (
     <main>
+      <Link href="/">← {t('Back to tasks')}</Link>
       <h1>{task.title}</h1>
-      <p>
-        <strong>{formatMoney(task.budgetAmount, task.currency)}</strong> ·{' '}
-        {categoryName(task.category, language)} · {t(task.status)}
-      </p>
-      {task.description && <p style={{ whiteSpace: 'pre-wrap' }}>{task.description}</p>}
+      <div className="row">
+        <strong className="price task-price">
+          {formatMoney(task.budgetAmount, task.currency)}
+        </strong>
+        <span className={`tag tag-${task.status}`}>{t(task.status)}</span>
+      </div>
+      <div className="row">
+        <CategoryIcon slug={task.category.slug} />
+        <span>{categoryName(task.category, language)}</span>
+      </div>
       {task.photos.length > 0 && (
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="photos">
           {task.photos.map((photo, index) => (
             // Links expire after an hour, so Next.js can't optimise and cache these.
             <Image
               key={photo.id}
               src={photo.url}
               alt={t('Photo {number} of the task', { number: index + 1 })}
-              width={240}
-              height={180}
+              width={280}
+              height={210}
               unoptimized
-              style={{ objectFit: 'cover' }}
             />
           ))}
         </div>
       )}
-      <p>{t('Area: {area}', { area: task.addressText })}</p>
-      {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
-      <p>
-        {t('Posted by {name} on {date}', {
-          name: task.poster.name,
-          date: formatDate(task.createdAt, language),
-        })}
-      </p>
+      <section className="panel">
+        {task.description && <p className="typed">{task.description}</p>}
+        <p>{t('Area: {area}', { area: task.addressText })}</p>
+        {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
+        <p className="muted small">
+          {t('Posted by {name} on {date}', {
+            name: task.poster.name,
+            date: formatDate(task.createdAt, language),
+          })}
+        </p>
+      </section>
       <TaskOffers taskId={task.id} taskStatus={task.status} photos={task.photos} />
-      <p>
-        <Link href="/">{t('Back to tasks')}</Link>
-      </p>
     </main>
   );
 }

@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+import './globals.css';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '../components/auth-provider';
 import { ChoicesProvider } from '../components/choices-provider';
@@ -6,6 +7,9 @@ import { FirstVisit } from '../components/first-visit';
 import { SiteHeader } from '../components/site-header';
 import { LANGUAGE_TAGS } from '../lib/i18n/choices';
 import { getChoices, getText } from '../lib/i18n/server';
+
+// Colours the phone's address bar to match the top of the page.
+export const viewport: Viewport = { themeColor: '#0b6b4b' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getText();
@@ -17,7 +21,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang={LANGUAGE_TAGS[language ?? 'en']}>
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0, padding: 24 }}>
+      <body>
         {language && country ? (
           <ChoicesProvider value={{ language, country }}>
             <AuthProvider>

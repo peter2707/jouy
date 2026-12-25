@@ -11,7 +11,7 @@ import {
 } from '../lib/form-errors';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
-import { Field, fullWidth } from './field';
+import { Field } from './field';
 import { FieldError } from './field-error';
 
 export function OfferForm({ taskId, onSent }: { taskId: string; onSent: () => void }) {
@@ -61,21 +61,23 @@ export function OfferForm({ taskId, onSent }: { taskId: string; onSent: () => vo
   }
 
   return (
-    <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 16, maxWidth: 480 }}>
-      <Field label={t('Your price')} name="price" error={errors.amount}>
-        <input id="price" name="price" inputMode="decimal" style={fullWidth} />
-      </Field>
-      <Field label={t('Currency')} name="currency" error={errors.currency}>
-        <select id="currency" name="currency" defaultValue="USD" style={fullWidth}>
-          <option value="USD">{t('US dollars ($)')}</option>
-          <option value="KHR">{t('Riel (៛)')}</option>
-        </select>
-      </Field>
+    <form onSubmit={submit} noValidate className="stack">
+      <div className="pair">
+        <Field label={t('Your price')} name="price" error={errors.amount}>
+          <input id="price" name="price" inputMode="decimal" />
+        </Field>
+        <Field label={t('Currency')} name="currency" error={errors.currency}>
+          <select id="currency" name="currency" defaultValue="USD">
+            <option value="USD">{t('US dollars ($)')}</option>
+            <option value="KHR">{t('Riel (៛)')}</option>
+          </select>
+        </Field>
+      </div>
       <Field label={t('Message')} name="message" error={errors.message}>
-        <textarea id="message" name="message" rows={3} maxLength={500} style={fullWidth} />
+        <textarea id="message" name="message" rows={3} maxLength={500} />
       </Field>
       <FieldError id="offer-error" message={errors.form} />
-      <button type="submit" disabled={saving}>
+      <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Sending…') : t('Send offer')}
       </button>
     </form>

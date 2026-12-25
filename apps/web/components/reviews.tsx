@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { toErrors, toProblems, type FormErrors } from '../lib/form-errors';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
-import { Field, fullWidth } from './field';
+import { Field } from './field';
 import { FieldError } from './field-error';
 
 /** Reviews of a completed task, with a form until you have written yours. */
@@ -70,25 +70,35 @@ export function Reviews({ taskId }: { taskId: string }) {
   }
 
   return (
-    <section>
+    <section className="panel">
       <h2>{t('Reviews')}</h2>
       {loadFailed && (
-        <p role="alert">{t("We couldn't load the reviews. Please refresh the page.")}</p>
+        <p role="alert" className="problem">
+          {t("We couldn't load the reviews. Please refresh the page.")}
+        </p>
       )}
-      {!reviews && !loadFailed && <p role="status">{t('Loading reviews…')}</p>}
+      {!reviews && !loadFailed && (
+        <p role="status" className="muted">
+          {t('Loading reviews…')}
+        </p>
+      )}
       <ul aria-label={t('Reviews')}>
         {reviews?.map((review) => (
-          <li key={review.id}>
-            <strong>{review.mine ? t('You') : review.reviewer.name}</strong> ·{' '}
-            {t('{rating} out of 5', { rating: review.rating })}
-            <div style={{ whiteSpace: 'pre-wrap' }}>{review.comment}</div>
+          <li key={review.id} className="item">
+            <div>
+              <strong>{review.mine ? t('You') : review.reviewer.name}</strong>{' '}
+              <span className="muted small">
+                {t('{rating} out of 5', { rating: review.rating })}
+              </span>
+            </div>
+            <div className="typed">{review.comment}</div>
           </li>
         ))}
       </ul>
       {reviews && !reviews.some((review) => review.mine) && (
-        <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
+        <form onSubmit={submit} noValidate className="stack">
           <Field label={t('Rating')} name="rating" error={errors.rating}>
-            <select id="rating" name="rating" defaultValue="" style={fullWidth}>
+            <select id="rating" name="rating" defaultValue="">
               <option value="" disabled>
                 {t('Choose a rating')}
               </option>
@@ -100,10 +110,10 @@ export function Reviews({ taskId }: { taskId: string }) {
             </select>
           </Field>
           <Field label={t('Comment')} name="comment" error={errors.comment}>
-            <textarea id="comment" name="comment" rows={3} maxLength={1000} style={fullWidth} />
+            <textarea id="comment" name="comment" rows={3} maxLength={1000} />
           </Field>
           <FieldError id="review-error" message={errors.form} />
-          <button type="submit" disabled={saving}>
+          <button type="submit" className="primary" disabled={saving}>
             {saving ? t('Saving…') : t('Leave review')}
           </button>
         </form>

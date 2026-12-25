@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../../components/auth-provider';
 import { useText } from '../../../components/choices-provider';
-import { Field, fullWidth } from '../../../components/field';
+import { Field } from '../../../components/field';
 import { FieldError } from '../../../components/field-error';
 import { apiUrl } from '../../../lib/auth-config';
 import { getBrowserLocation } from '../../../lib/browser-location';
@@ -51,7 +51,7 @@ export function TaskForm() {
     return (
       <>
         <p>{t("Sign in to post a task. You'll come straight back here.")}</p>
-        <button type="button" onClick={signIn}>
+        <button type="button" className="primary" onClick={signIn}>
           {t('Sign in or sign up')}
         </button>
       </>
@@ -129,20 +129,15 @@ export function TaskForm() {
   }
 
   return (
-    <form
-      ref={form}
-      onSubmit={submit}
-      noValidate
-      style={{ display: 'grid', gap: 16, maxWidth: 480 }}
-    >
+    <form ref={form} onSubmit={submit} noValidate className="stack">
       <Field label={t('Title')} name="title" error={errors.title}>
-        <input id="title" name="title" maxLength={100} style={fullWidth} />
+        <input id="title" name="title" maxLength={100} />
       </Field>
       <Field label={t('Description')} name="description" error={errors.description}>
-        <textarea id="description" name="description" rows={5} maxLength={2000} style={fullWidth} />
+        <textarea id="description" name="description" rows={5} maxLength={2000} />
       </Field>
       <Field label={t('Category')} name="categoryId" error={errors.categoryId}>
-        <select id="categoryId" name="categoryId" defaultValue="" style={fullWidth}>
+        <select id="categoryId" name="categoryId" defaultValue="">
           <option value="" disabled>
             {t('Choose a category')}
           </option>
@@ -153,42 +148,46 @@ export function TaskForm() {
           ))}
         </select>
       </Field>
-      <Field label={t('Budget')} name="budget" error={errors.budgetAmount}>
-        <input id="budget" name="budget" inputMode="decimal" style={fullWidth} />
-      </Field>
-      <Field label={t('Currency')} name="currency" error={errors.currency}>
-        <select id="currency" name="currency" defaultValue="USD" style={fullWidth}>
-          <option value="USD">{t('US dollars ($)')}</option>
-          <option value="KHR">{t('Riel (៛)')}</option>
-        </select>
-      </Field>
+      <div className="pair">
+        <Field label={t('Budget')} name="budget" error={errors.budgetAmount}>
+          <input id="budget" name="budget" inputMode="decimal" />
+        </Field>
+        <Field label={t('Currency')} name="currency" error={errors.currency}>
+          <select id="currency" name="currency" defaultValue="USD">
+            <option value="USD">{t('US dollars ($)')}</option>
+            <option value="KHR">{t('Riel (៛)')}</option>
+          </select>
+        </Field>
+      </div>
       <Field
         label={t('Area')}
         name="addressText"
         hint={t('Everyone can see this, so leave out the house number.')}
         error={errors.addressText}
       >
-        <input id="addressText" name="addressText" maxLength={200} style={fullWidth} />
+        <input id="addressText" name="addressText" maxLength={200} />
       </Field>
-      <fieldset style={{ display: 'grid', gap: 12 }}>
+      <fieldset>
         <legend>{t('Location')}</legend>
-        <span>{t('Other people see it only to about 1 km.')}</span>
+        <span className="muted small">{t('Other people see it only to about 1 km.')}</span>
         <button type="button" onClick={fillMyLocation}>
           {t('Use my location')}
         </button>
-        <Field label={t('Latitude')} name="latitude" error={errors.latitude}>
-          <input id="latitude" name="latitude" inputMode="decimal" style={fullWidth} />
-        </Field>
-        <Field label={t('Longitude')} name="longitude" error={errors.longitude}>
-          <input id="longitude" name="longitude" inputMode="decimal" style={fullWidth} />
-        </Field>
+        <div className="pair">
+          <Field label={t('Latitude')} name="latitude" error={errors.latitude}>
+            <input id="latitude" name="latitude" inputMode="decimal" />
+          </Field>
+          <Field label={t('Longitude')} name="longitude" error={errors.longitude}>
+            <input id="longitude" name="longitude" inputMode="decimal" />
+          </Field>
+        </div>
       </fieldset>
       <Field label={t('Due date (optional)')} name="dueDate" error={errors.dueDate}>
-        <input id="dueDate" name="dueDate" type="date" style={fullWidth} />
+        <input id="dueDate" name="dueDate" type="date" />
       </Field>
-      <p>{t('You can add photos after posting.')}</p>
+      <p className="muted">{t('You can add photos after posting.')}</p>
       <FieldError id="form-error" message={errors.form} />
-      <button type="submit" disabled={saving}>
+      <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Posting…') : t('Post task')}
       </button>
     </form>

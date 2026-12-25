@@ -12,6 +12,7 @@ export function LanguageMenu() {
 
   return (
     <select
+      className="language-menu"
       aria-label={t('Language')}
       value={language}
       onChange={(event) => {

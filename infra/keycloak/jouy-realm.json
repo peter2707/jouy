@@ -2,6 +2,7 @@
   "realm": "jouy",
   "displayName": "Jouy",
   "enabled": true,
+  "loginTheme": "jouy",
   "sslRequired": "external",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
