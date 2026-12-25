@@ -39,7 +39,11 @@ export function SiteHeader() {
             </button>
           </>
         )}
-        {profile && <span className="person">{profile.name}</span>}
+        {profile && (
+          <Link href="/profile" className="person" title={t('Your worker profile')}>
+            {profile.name}
+          </Link>
+        )}
         {(status === 'ready' || status === 'unregistered' || status === 'error') && (
           <button type="button" className="quiet" onClick={signOut}>
             {t('Sign out')}

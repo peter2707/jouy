@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CURRENCIES, type Currency, type OfferStatus } from './constants';
 import { amountSchema } from './money';
+import type { RatingSummary } from './worker';
 
 export const createOfferSchema = z.object({
   /** US dollars in cents, riel as whole riel. */
@@ -26,7 +27,7 @@ export interface Offer {
 
 /** An offer as the task's poster sees it. Name only, never the worker's email. */
 export interface ReceivedOffer extends Offer {
-  worker: { name: string; averageRating: number | null; reviewCount: number };
+  worker: { id: string; name: string; hasProfile: boolean } & RatingSummary;
 }
 
 /** What the signed-in person is to a task, so the website knows which controls to show. */

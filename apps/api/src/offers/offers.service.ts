@@ -8,6 +8,7 @@ import type { CreateOfferInput } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { getRatings } from '../reviews/ratings';
 import { lockTask } from '../tasks/lock-task';
 
 const OFFER = {
@@ -55,27 +56,26 @@ export class OffersService {
     }
     const offers = await this.prisma.offer.findMany({
       where: { taskId },
-      select: { ...OFFER, workerId: true, worker: { select: { name: true } } },
+      select: {
+        ...OFFER,
+        workerId: true,
+        worker: { select: { name: true, workerProfile: { select: { userId: true } } } },
+      },
       orderBy: { createdAt: 'asc' },
     });
-    const ratings = await this.prisma.review.groupBy({
-      by: ['revieweeId'],
-      where: { revieweeId: { in: offers.map((offer) => offer.workerId) } },
-      _avg: { rating: true },
-      _count: true,
-    });
-    const byWorker = new Map(ratings.map((rating) => [rating.revieweeId, rating]));
-    return offers.map(({ workerId, worker, ...offer }) => {
-      const rating = byWorker.get(workerId);
-      return {
-        ...offer,
-        worker: {
-          name: worker.name,
-          averageRating: rating?._avg.rating ?? null,
-          reviewCount: rating?._count ?? 0,
-        },
-      };
-    });
+    const ratingOf = await getRatings(
+      this.prisma,
+      offers.map((offer) => offer.workerId),
+    );
+    return offers.map(({ workerId, worker, ...offer }) => ({
+      ...offer,
+      worker: {
+        id: workerId,
+        name: worker.name,
+        hasProfile: worker.workerProfile !== null,
+        ...ratingOf(workerId),
+      },
+    }));
   }
 
   async viewer(authSubject: string, taskId: string) {

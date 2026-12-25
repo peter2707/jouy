@@ -91,7 +91,9 @@ describe('Offers API', () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
     expect(res.body[0].worker).toEqual({
+      id: expect.any(String),
       name: 'Test worker',
+      hasProfile: false,
       averageRating: null,
       reviewCount: 0,
     });

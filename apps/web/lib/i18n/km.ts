@@ -30,7 +30,12 @@ export const km = {
   "We couldn't get your location.": 'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។',
   "We couldn't load tasks. Please refresh the page.":
     'យើងមិនអាចបង្ហាញការងារបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
-  'No open tasks within 10 km yet.': 'មិនទាន់មានការងារក្នុងរង្វង់ ១០ គីឡូម៉ែត្រទេ។',
+  'Open tasks in your work area': 'ការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
+  'Show my work area': 'បង្ហាញតំបន់ធ្វើការរបស់ខ្ញុំ',
+  'No open tasks within {distance} km yet.': 'មិនទាន់មានការងារក្នុងរង្វង់ {distance} គ.ម. ទេ។',
+  'Want more work? Tell people what you can do.':
+    'ចង់បានការងារច្រើនជាងនេះទេ? ប្រាប់គេថាអ្នកចេះធ្វើអ្វីខ្លះ។',
+  'Set up your worker profile': 'បង្កើតប្រវត្តិរូបអ្នកធ្វើការ',
   'under 1 km away': 'ចម្ងាយតិចជាង 1 គ.ម.',
   '{distance} km away': 'ចម្ងាយ {distance} គ.ម.',
 
@@ -50,7 +55,6 @@ export const km = {
   // Posting a task
   "Sign in to post a task. You'll come straight back here.":
     'សូមចូលគណនីដើម្បីប្រកាសការងារ។ បន្ទាប់មកអ្នកនឹងត្រឡប់មកទីនេះវិញ។',
-  'Posting opens once sign-in is set up.': 'អ្នកអាចប្រកាសការងារបាន ពេលការចូលគណនីរៀបចំរួច។',
   "We couldn't load your account. Try again from the top of the page.":
     'យើងមិនអាចបើកគណនីរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀតនៅខាងលើទំព័រ។',
   Title: 'ចំណងជើង',
@@ -164,6 +168,37 @@ export const km = {
     'យើងមិនអាចបង្ហាញការវាយតម្លៃបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't save your review. Please try again.":
     'យើងមិនអាចរក្សាទុកការវាយតម្លៃរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Worker profiles
+  'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
+  'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',
+  'People see this when you make an offer.': 'គេឃើញព័ត៌មាននេះ ពេលអ្នកដាក់សំណើ។',
+  'Sign in to set up your worker profile.': 'សូមចូលគណនី ដើម្បីបង្កើតប្រវត្តិរូបអ្នកធ្វើការ។',
+  "Sign in to see this worker's profile.": 'សូមចូលគណនី ដើម្បីមើលប្រវត្តិរូបអ្នកធ្វើការនេះ។',
+  "This person hasn't set up a worker profile": 'អ្នកនេះមិនទាន់មានប្រវត្តិរូបអ្នកធ្វើការទេ',
+  'What can you do?': 'តើអ្នកចេះធ្វើអ្វីខ្លះ?',
+  'About you (optional)': 'អំពីអ្នក (មិនបាច់បំពេញក៏បាន)',
+  'Your experience, tools and when you are free. Leave out your phone number.':
+    'បទពិសោធន៍ ឧបករណ៍ និងពេលទំនេររបស់អ្នក។ កុំដាក់លេខទូរស័ព្ទ។',
+  'Where do you work?': 'តើអ្នកធ្វើការនៅឯណា?',
+  'Nobody else sees this place. We keep it only to about 1 km.':
+    'អ្នកដទៃមើលមិនឃើញទីតាំងនេះទេ។ យើងរក្សាទុកតែទីតាំងប្រហាក់ប្រហែល ក្នុងរង្វង់ 1 គ.ម.។',
+  'How far will you travel?': 'តើអ្នកអាចធ្វើដំណើរឆ្ងាយប៉ុនណា?',
+  '{distance} km': '{distance} គ.ម.',
+  'Save profile': 'រក្សាទុក',
+  'Your profile is saved.': 'ប្រវត្តិរូបរបស់អ្នកបានរក្សាទុកហើយ។',
+  'See what other people see': 'មើលអ្វីដែលអ្នកដទៃឃើញ',
+  'Find tasks in your work area': 'រកការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
+  'Change your profile': 'កែប្រវត្តិរូបរបស់អ្នក',
+  Skills: 'ជំនាញ',
+  'Travels up to {distance} km': 'ធ្វើដំណើរបានដល់ {distance} គ.ម.',
+  "We couldn't load your profile. Please refresh the page.":
+    'យើងមិនអាចបើកប្រវត្តិរូបរបស់អ្នកបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  "We couldn't save your profile. Please try again.":
+    'យើងមិនអាចរក្សាទុកប្រវត្តិរូបរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'Choose at least one skill': 'សូមជ្រើសរើសជំនាញយ៉ាងតិចមួយ',
+  'Choose skills from the list': 'សូមជ្រើសរើសជំនាញពីបញ្ជី',
+  'Choose how far you will travel': 'សូមជ្រើសរើសចម្ងាយដែលអ្នកអាចធ្វើដំណើរ',
 
   // Form problems, from the shared rules
   'Enter your name': 'សូមបំពេញឈ្មោះរបស់អ្នក',

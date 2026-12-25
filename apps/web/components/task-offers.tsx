@@ -8,9 +8,10 @@ import {
   type TaskStatus,
   type TaskViewer,
 } from '@jouy/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import type { Translator } from '../lib/i18n/translate';
+import { ratingText } from '../lib/i18n/translate';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { Conversation } from './conversation';
@@ -143,7 +144,13 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
             {offers.map((offer) => (
               <li key={offer.id} className="item">
                 <div>
-                  <strong>{offer.worker.name}</strong>{' '}
+                  {offer.worker.hasProfile ? (
+                    <Link href={`/workers/${offer.worker.id}`}>
+                      <strong>{offer.worker.name}</strong>
+                    </Link>
+                  ) : (
+                    <strong>{offer.worker.name}</strong>
+                  )}{' '}
                   <span className="muted small">{ratingText(offer.worker, t)}</span>
                 </div>
                 <OfferSummary offer={offer} />
@@ -237,14 +244,4 @@ function AfterAccepting(props: { taskId: string; taskStatus: TaskStatus }) {
       <Conversation taskId={props.taskId} />
     </>
   );
-}
-
-function ratingText({ averageRating, reviewCount }: ReceivedOffer['worker'], t: Translator['t']) {
-  if (averageRating === null) {
-    return t('no reviews yet');
-  }
-  const rating = averageRating.toFixed(1);
-  return reviewCount === 1
-    ? t('{rating} out of 5, 1 review', { rating })
-    : t('{rating} out of 5, {count} reviews', { rating, count: reviewCount });
 }

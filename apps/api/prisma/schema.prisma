@@ -1,4 +1,4 @@
-// See docs/data-model.md. Worker profiles come with their feature.
+// See docs/data-model.md.
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -58,22 +58,37 @@ enum OfferStatus {
 }
 
 model User {
-  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   /// The user's id at the sign-in provider. Passwords are never stored here.
-  authSubject     String    @unique @map("auth_subject")
-  email           String    @unique
+  authSubject     String         @unique @map("auth_subject")
+  email           String         @unique
   name            String
   role            UserRole
   language        Language
   country         Country
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
   messages        Message[]
-  reviewsWritten  Review[]  @relation("reviewer")
-  reviewsReceived Review[]  @relation("reviewee")
+  reviewsWritten  Review[]       @relation("reviewer")
+  reviewsReceived Review[]       @relation("reviewee")
+  workerProfile   WorkerProfile?
 
   @@map("users")
+}
+
+/// What a person can do and where. Optional, one per person.
+model WorkerProfile {
+  userId          String                                @id @map("user_id") @db.Uuid
+  /// Category slugs.
+  skills          String[]
+  bio             String
+  /// Longitude, latitude, rounded to about 1 km. Read and write it with raw SQL.
+  serviceLocation Unsupported("geography(Point, 4326)") @map("service_location")
+  serviceRadiusKm Int                                   @map("service_radius_km")
+  user            User                                  @relation(fields: [userId], references: [id])
+
+  @@map("worker_profiles")
 }
 
 model Category {

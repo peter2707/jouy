@@ -187,6 +187,7 @@ main > *,
   max-width: fit-content;
   overflow: hidden;
   font-weight: 600;
+  line-height: 44px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

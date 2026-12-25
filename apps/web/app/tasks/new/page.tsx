@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { RequireAccount } from '../../../components/require-account';
 import { getText } from '../../../lib/i18n/server';
 import { TaskForm } from './task-form';
 
@@ -12,7 +13,9 @@ export default async function NewTaskPage() {
   return (
     <main>
       <h1>{t('Post a task')}</h1>
-      <TaskForm />
+      <RequireAccount why="Sign in to post a task. You'll come straight back here.">
+        <TaskForm />
+      </RequireAccount>
     </main>
   );
 }

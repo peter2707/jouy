@@ -103,7 +103,9 @@ describe('Reviews API', () => {
     });
     const res = await get(`/tasks/${id}/offers`, 'poster');
     expect(res.body[0].worker).toEqual({
+      id: expect.any(String),
       name: 'Test worker',
+      hasProfile: false,
       averageRating: 4.5,
       reviewCount: 2,
     });

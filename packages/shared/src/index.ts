@@ -2,10 +2,12 @@
 
 export * from './constants';
 export { registerSchema, type RegisterInput } from './register';
+export { CAMBODIA_BOUNDS } from './location';
 export * from './message';
 export * from './money';
 export * from './offer';
 export * from './photo';
 export * from './review';
 export * from './task';
+export * from './worker';
 export type { ZodType } from 'zod';

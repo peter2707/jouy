@@ -27,7 +27,11 @@ export const zh: Record<Text, string> = {
   'Use my location': '使用我的位置',
   "We couldn't get your location.": '无法获取您的位置。',
   "We couldn't load tasks. Please refresh the page.": '无法加载任务，请刷新页面。',
-  'No open tasks within 10 km yet.': '10 公里内暂无任务。',
+  'Open tasks in your work area': '您工作区域内的任务',
+  'Show my work area': '显示我的工作区域',
+  'No open tasks within {distance} km yet.': '{distance} 公里内暂无任务。',
+  'Want more work? Tell people what you can do.': '想接更多任务？告诉大家您会做什么。',
+  'Set up your worker profile': '设置您的接单资料',
   'under 1 km away': '距离不到 1 公里',
   '{distance} km away': '距离 {distance} 公里',
 
@@ -46,7 +50,6 @@ export const zh: Record<Text, string> = {
   // Posting a task
   "Sign in to post a task. You'll come straight back here.":
     '请先登录再发布任务，登录后会自动回到此页面。',
-  'Posting opens once sign-in is set up.': '登录功能设置完成后即可发布任务。',
   "We couldn't load your account. Try again from the top of the page.":
     '无法加载您的账户，请在页面顶部重试。',
   Title: '标题',
@@ -154,6 +157,35 @@ export const zh: Record<Text, string> = {
   'Leave review': '提交评价',
   "We couldn't load the reviews. Please refresh the page.": '无法加载评价，请刷新页面。',
   "We couldn't save your review. Please try again.": '无法保存您的评价，请重试。',
+
+  // Worker profiles
+  'Your worker profile': '您的接单资料',
+  'Worker profile': '接单人资料',
+  'People see this when you make an offer.': '您提交报价时，对方会看到这些信息。',
+  'Sign in to set up your worker profile.': '请先登录，再设置您的接单资料。',
+  "Sign in to see this worker's profile.": '请先登录，再查看此人的资料。',
+  "This person hasn't set up a worker profile": '此人尚未设置接单资料',
+  'What can you do?': '您会做什么？',
+  'About you (optional)': '关于您（选填）',
+  'Your experience, tools and when you are free. Leave out your phone number.':
+    '您的经验、工具和空闲时间。请不要填写电话号码。',
+  'Where do you work?': '您在哪里工作？',
+  'Nobody else sees this place. We keep it only to about 1 km.':
+    '其他人看不到此位置。我们只保存约 1 公里范围的大致位置。',
+  'How far will you travel?': '您愿意去多远的地方？',
+  '{distance} km': '{distance} 公里',
+  'Save profile': '保存资料',
+  'Your profile is saved.': '您的资料已保存。',
+  'See what other people see': '查看其他人看到的内容',
+  'Find tasks in your work area': '查找您工作区域内的任务',
+  'Change your profile': '修改您的资料',
+  Skills: '技能',
+  'Travels up to {distance} km': '最远可前往 {distance} 公里',
+  "We couldn't load your profile. Please refresh the page.": '无法加载您的资料，请刷新页面。',
+  "We couldn't save your profile. Please try again.": '无法保存您的资料，请重试。',
+  'Choose at least one skill': '请至少选择一项技能',
+  'Choose skills from the list': '请从列表中选择技能',
+  'Choose how far you will travel': '请选择您愿意前往的距离',
 
   // Form problems, from the shared rules
   'Enter your name': '请填写您的姓名',

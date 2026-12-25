@@ -32,6 +32,7 @@ browsing open tasks near a location.
 
 ## Rules the API enforces
 
+- Only signed-in people can open a worker's profile, and it never shows where they are or their email.
 - Only the poster sees the offers on a task and accepts one.
 - Only the poster and the accepted worker can message each other.
 - A task can be cancelled while it is open or assigned.
