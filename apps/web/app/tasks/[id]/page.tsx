@@ -7,6 +7,8 @@ import { cache } from 'react';
 import { TaskOffers } from '../../../components/task-offers';
 import { apiUrl } from '../../../lib/auth-config';
 import { formatDate } from '../../../lib/format-date';
+import { getText } from '../../../lib/i18n/server';
+import { categoryName } from '../../../lib/i18n/translate';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -30,13 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TaskPage({ params }: Props) {
   const task = await getTask((await params).id);
+  const { t, language } = await getText();
 
   return (
     <main>
       <h1>{task.title}</h1>
       <p>
-        <strong>{formatMoney(task.budgetAmount, task.currency)}</strong> · {task.category.nameEn} /{' '}
-        {task.category.nameKm} · {task.status}
+        <strong>{formatMoney(task.budgetAmount, task.currency)}</strong> ·{' '}
+        {categoryName(task.category, language)} · {t(task.status)}
       </p>
       {task.description && <p style={{ whiteSpace: 'pre-wrap' }}>{task.description}</p>}
       {task.photos.length > 0 && (
@@ -46,7 +49,7 @@ export default async function TaskPage({ params }: Props) {
             <Image
               key={photo.id}
               src={photo.url}
-              alt={`Photo ${index + 1} of the task`}
+              alt={t('Photo {number} of the task', { number: index + 1 })}
               width={240}
               height={180}
               unoptimized
@@ -55,14 +58,17 @@ export default async function TaskPage({ params }: Props) {
           ))}
         </div>
       )}
-      <p>Area: {task.addressText}</p>
-      {task.dueDate && <p>Due: {formatDate(task.dueDate)}</p>}
+      <p>{t('Area: {area}', { area: task.addressText })}</p>
+      {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
       <p>
-        Posted by {task.poster.name} on {formatDate(task.createdAt)}
+        {t('Posted by {name} on {date}', {
+          name: task.poster.name,
+          date: formatDate(task.createdAt, language),
+        })}
       </p>
       <TaskOffers taskId={task.id} taskStatus={task.status} photos={task.photos} />
       <p>
-        <Link href="/">Back to tasks</Link>
+        <Link href="/">{t('Back to tasks')}</Link>
       </p>
     </main>
   );

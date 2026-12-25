@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../../components/auth-provider';
+import { useText } from '../../../components/choices-provider';
 import { Field, fullWidth } from '../../../components/field';
 import { FieldError } from '../../../components/field-error';
 import { apiUrl } from '../../../lib/auth-config';
@@ -21,9 +22,11 @@ import {
   type FieldProblem,
   type FormErrors,
 } from '../../../lib/form-errors';
+import { categoryName } from '../../../lib/i18n/translate';
 
 export function TaskForm() {
   const { status, signIn, callApi } = useAuth();
+  const { t, language } = useText();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -47,21 +50,21 @@ export function TaskForm() {
   if (status === 'signed-out') {
     return (
       <>
-        <p>Sign in to post a task. You&apos;ll come straight back here.</p>
+        <p>{t("Sign in to post a task. You'll come straight back here.")}</p>
         <button type="button" onClick={signIn}>
-          Sign in or sign up
+          {t('Sign in or sign up')}
         </button>
       </>
     );
   }
   if (status === 'not-configured') {
-    return <p>Posting opens once sign-in is set up.</p>;
+    return <p>{t('Posting opens once sign-in is set up.')}</p>;
   }
   if (status === 'error') {
-    return <p>We couldn&apos;t load your account. Try again from the top of the page.</p>;
+    return <p>{t("We couldn't load your account. Try again from the top of the page.")}</p>;
   }
   if (status !== 'ready') {
-    return <p>Loading…</p>;
+    return <p>{t('Loading…')}</p>;
   }
 
   async function fillMyLocation() {
@@ -132,61 +135,61 @@ export function TaskForm() {
       noValidate
       style={{ display: 'grid', gap: 16, maxWidth: 480 }}
     >
-      <Field label="Title" name="title" error={errors.title}>
+      <Field label={t('Title')} name="title" error={errors.title}>
         <input id="title" name="title" maxLength={100} style={fullWidth} />
       </Field>
-      <Field label="Description" name="description" error={errors.description}>
+      <Field label={t('Description')} name="description" error={errors.description}>
         <textarea id="description" name="description" rows={5} maxLength={2000} style={fullWidth} />
       </Field>
-      <Field label="Category" name="categoryId" error={errors.categoryId}>
+      <Field label={t('Category')} name="categoryId" error={errors.categoryId}>
         <select id="categoryId" name="categoryId" defaultValue="" style={fullWidth}>
           <option value="" disabled>
-            Choose a category
+            {t('Choose a category')}
           </option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
-              {category.nameEn} / {category.nameKm}
+              {categoryName(category, language)}
             </option>
           ))}
         </select>
       </Field>
-      <Field label="Budget" name="budget" error={errors.budgetAmount}>
+      <Field label={t('Budget')} name="budget" error={errors.budgetAmount}>
         <input id="budget" name="budget" inputMode="decimal" style={fullWidth} />
       </Field>
-      <Field label="Currency" name="currency" error={errors.currency}>
+      <Field label={t('Currency')} name="currency" error={errors.currency}>
         <select id="currency" name="currency" defaultValue="USD" style={fullWidth}>
-          <option value="USD">US dollars ($)</option>
-          <option value="KHR">Riel (៛)</option>
+          <option value="USD">{t('US dollars ($)')}</option>
+          <option value="KHR">{t('Riel (៛)')}</option>
         </select>
       </Field>
       <Field
-        label="Area"
+        label={t('Area')}
         name="addressText"
-        hint="Everyone can see this, so leave out the house number."
+        hint={t('Everyone can see this, so leave out the house number.')}
         error={errors.addressText}
       >
         <input id="addressText" name="addressText" maxLength={200} style={fullWidth} />
       </Field>
       <fieldset style={{ display: 'grid', gap: 12 }}>
-        <legend>Location</legend>
-        <span>Other people see it only to about 1 km.</span>
+        <legend>{t('Location')}</legend>
+        <span>{t('Other people see it only to about 1 km.')}</span>
         <button type="button" onClick={fillMyLocation}>
-          Use my location
+          {t('Use my location')}
         </button>
-        <Field label="Latitude" name="latitude" error={errors.latitude}>
+        <Field label={t('Latitude')} name="latitude" error={errors.latitude}>
           <input id="latitude" name="latitude" inputMode="decimal" style={fullWidth} />
         </Field>
-        <Field label="Longitude" name="longitude" error={errors.longitude}>
+        <Field label={t('Longitude')} name="longitude" error={errors.longitude}>
           <input id="longitude" name="longitude" inputMode="decimal" style={fullWidth} />
         </Field>
       </fieldset>
-      <Field label="Due date (optional)" name="dueDate" error={errors.dueDate}>
+      <Field label={t('Due date (optional)')} name="dueDate" error={errors.dueDate}>
         <input id="dueDate" name="dueDate" type="date" style={fullWidth} />
       </Field>
-      <p>You can add photos after posting.</p>
+      <p>{t('You can add photos after posting.')}</p>
       <FieldError id="form-error" message={errors.form} />
       <button type="submit" disabled={saving}>
-        {saving ? 'Posting…' : 'Post task'}
+        {saving ? t('Posting…') : t('Post task')}
       </button>
     </form>
   );

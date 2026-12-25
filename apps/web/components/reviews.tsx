@@ -4,12 +4,14 @@ import { createReviewSchema, type Review } from '@jouy/shared';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { toErrors, toProblems, type FormErrors } from '../lib/form-errors';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 import { Field, fullWidth } from './field';
 import { FieldError } from './field-error';
 
 /** Reviews of a completed task, with a form until you have written yours. */
 export function Reviews({ taskId }: { taskId: string }) {
   const { callApi } = useAuth();
+  const { t } = useText();
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -69,39 +71,40 @@ export function Reviews({ taskId }: { taskId: string }) {
 
   return (
     <section>
-      <h2>Reviews</h2>
+      <h2>{t('Reviews')}</h2>
       {loadFailed && (
-        <p role="alert">We couldn&apos;t load the reviews. Please refresh the page.</p>
+        <p role="alert">{t("We couldn't load the reviews. Please refresh the page.")}</p>
       )}
-      {!reviews && !loadFailed && <p role="status">Loading reviews…</p>}
-      <ul aria-label="Reviews">
+      {!reviews && !loadFailed && <p role="status">{t('Loading reviews…')}</p>}
+      <ul aria-label={t('Reviews')}>
         {reviews?.map((review) => (
           <li key={review.id}>
-            <strong>{review.mine ? 'You' : review.reviewer.name}</strong> · {review.rating} out of 5
+            <strong>{review.mine ? t('You') : review.reviewer.name}</strong> ·{' '}
+            {t('{rating} out of 5', { rating: review.rating })}
             <div style={{ whiteSpace: 'pre-wrap' }}>{review.comment}</div>
           </li>
         ))}
       </ul>
       {reviews && !reviews.some((review) => review.mine) && (
         <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
-          <Field label="Rating" name="rating" error={errors.rating}>
+          <Field label={t('Rating')} name="rating" error={errors.rating}>
             <select id="rating" name="rating" defaultValue="" style={fullWidth}>
               <option value="" disabled>
-                Choose a rating
+                {t('Choose a rating')}
               </option>
-              <option value="5">5 – Excellent</option>
-              <option value="4">4 – Good</option>
-              <option value="3">3 – OK</option>
-              <option value="2">2 – Poor</option>
-              <option value="1">1 – Very poor</option>
+              <option value="5">{t('5 – Excellent')}</option>
+              <option value="4">{t('4 – Good')}</option>
+              <option value="3">{t('3 – OK')}</option>
+              <option value="2">{t('2 – Poor')}</option>
+              <option value="1">{t('1 – Very poor')}</option>
             </select>
           </Field>
-          <Field label="Comment" name="comment" error={errors.comment}>
+          <Field label={t('Comment')} name="comment" error={errors.comment}>
             <textarea id="comment" name="comment" rows={3} maxLength={1000} style={fullWidth} />
           </Field>
           <FieldError id="review-error" message={errors.form} />
           <button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Leave review'}
+            {saving ? t('Saving…') : t('Leave review')}
           </button>
         </form>
       )}

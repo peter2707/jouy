@@ -44,6 +44,13 @@ Website, in `apps/web/.env.local`:
 
 These are not secrets. The website is a public client: it proves itself with PKCE, not a password.
 
+## Languages
+
+The website sends the visitor's language with the sign-in request, so Keycloak's pages and emails match
+it. Keycloak has English and Chinese built in but no Khmer, so ours is in `localizationTexts` in the
+realm file. The website's own texts are in `apps/web/lib/i18n`. Add a text to `km.ts`, and TypeScript
+asks for it in `zh.ts` too.
+
 ## Good to know
 
 - **Accounts don't move between providers.** Each provider gives a person a different id, and

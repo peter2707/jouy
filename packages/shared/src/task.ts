@@ -59,6 +59,7 @@ export interface Category {
   slug: string;
   nameEn: string;
   nameKm: string;
+  nameZh: string;
 }
 
 export interface TaskSummary {

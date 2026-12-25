@@ -2,11 +2,11 @@ import '../load-env';
 import { PrismaService } from './prisma.service';
 
 const CATEGORIES = [
-  { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
-  { slug: 'repairs', nameEn: 'Repairs', nameKm: 'ជួសជុល' },
-  { slug: 'moving', nameEn: 'Moving', nameKm: 'រើផ្ទះ' },
-  { slug: 'delivery', nameEn: 'Delivery', nameKm: 'ដឹកជញ្ជូន' },
-  { slug: 'tutoring', nameEn: 'Tutoring', nameKm: 'បង្រៀនគួរ' },
+  { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' },
+  { slug: 'repairs', nameEn: 'Repairs', nameKm: 'ជួសជុល', nameZh: '维修' },
+  { slug: 'moving', nameEn: 'Moving', nameKm: 'រើផ្ទះ', nameZh: '搬家' },
+  { slug: 'delivery', nameEn: 'Delivery', nameKm: 'ដឹកជញ្ជូន', nameZh: '配送' },
+  { slug: 'tutoring', nameEn: 'Tutoring', nameKm: 'បង្រៀនគួរ', nameZh: '家教' },
 ];
 
 // Safe to run again: existing categories are updated, not duplicated.

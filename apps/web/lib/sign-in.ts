@@ -1,5 +1,7 @@
 import { ErrorResponse, UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
+import type { Language } from '@jouy/shared';
 import { authConfig } from './auth-config';
+import { LANGUAGE_TAGS } from './i18n/choices';
 
 // Refresh a little early, so a token can't run out on its way to the API.
 const REFRESH_BEFORE_SECONDS = 30;
@@ -54,9 +56,12 @@ async function finishSignIn(): Promise<Start> {
   }
 }
 
-/** Goes to the sign-in page, then back to this page. */
-export function signIn(): Promise<void> {
-  return getManager().signinRedirect({ state: window.location.pathname });
+/** Goes to the sign-in page in the visitor's language, then back to this page. */
+export function signIn(language: Language): Promise<void> {
+  return getManager().signinRedirect({
+    state: window.location.pathname,
+    ui_locales: LANGUAGE_TAGS[language],
+  });
 }
 
 export function signOut(): Promise<void> {

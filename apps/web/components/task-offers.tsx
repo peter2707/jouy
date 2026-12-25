@@ -10,7 +10,9 @@ import {
 } from '@jouy/shared';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import type { Translator } from '../lib/i18n/translate';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
 import { PhotoEditor } from './photo-editor';
@@ -26,6 +28,7 @@ type Loaded = TaskViewer & { offers: ReceivedOffer[] };
 export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; photos: Photo[] }) {
   const { taskId, taskStatus, photos } = props;
   const { status, signIn, callApi } = useAuth();
+  const { t, tMessage } = useText();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState('');
@@ -99,9 +102,9 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   if (status === 'signed-out' && taskStatus === 'open') {
     return (
       <section>
-        <h2>Make an offer</h2>
+        <h2>{t('Make an offer')}</h2>
         <button type="button" onClick={signIn}>
-          Sign in to make an offer
+          {t('Sign in to make an offer')}
         </button>
       </section>
     );
@@ -112,11 +115,11 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
 
   const alert = problem && (
     <p role="alert" style={{ color: '#b00020' }}>
-      {problem}
+      {tMessage(problem)}
     </p>
   );
   if (!loaded) {
-    return alert || <p role="status">Loading offers…</p>;
+    return alert || <p role="status">{t('Loading offers…')}</p>;
   }
 
   const { isPoster, myOffer, offers } = loaded;
@@ -126,13 +129,13 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
         {taskStatus === 'open' && (
           <PhotoEditor taskId={taskId} photos={photos} onChanged={reload} />
         )}
-        <h2>Offers</h2>
+        <h2>{t('Offers')}</h2>
         {alert}
-        {offers.length === 0 && <p>No offers yet.</p>}
+        {offers.length === 0 && <p>{t('No offers yet.')}</p>}
         <ul>
           {offers.map((offer) => (
             <li key={offer.id}>
-              <strong>{offer.worker.name}</strong> ({ratingText(offer.worker)}) ·{' '}
+              <strong>{offer.worker.name}</strong> ({ratingText(offer.worker, t)}) ·{' '}
               <OfferSummary offer={offer} />{' '}
               {taskStatus === 'open' && offer.status === 'pending' && (
                 <button
@@ -142,11 +145,13 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
                     act(
                       offer,
                       'accept',
-                      `Accept ${offer.worker.name}'s offer? The other offers will be declined.`,
+                      t("Accept {name}'s offer? The other offers will be declined.", {
+                        name: offer.worker.name,
+                      }),
                     )
                   }
                 >
-                  Accept
+                  {t('Accept')}
                 </button>
               )}
             </li>
@@ -163,7 +168,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   if (myOffer) {
     return (
       <section>
-        <h2>Your offer</h2>
+        <h2>{t('Your offer')}</h2>
         {alert}
         <p>
           <OfferSummary offer={myOffer} />
@@ -173,10 +178,10 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
             type="button"
             disabled={busy}
             onClick={() =>
-              act(myOffer, 'withdraw', "Withdraw your offer? You can't make another one here.")
+              act(myOffer, 'withdraw', t("Withdraw your offer? You can't make another one here."))
             }
           >
-            Withdraw
+            {t('Withdraw')}
           </button>
         )}
         {myOffer.status === 'accepted' && (
@@ -191,7 +196,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   }
   return (
     <section>
-      <h2>Make an offer</h2>
+      <h2>{t('Make an offer')}</h2>
       {alert}
       <OfferForm taskId={taskId} onSent={reload} />
     </section>
@@ -199,9 +204,10 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
 }
 
 function OfferSummary({ offer }: { offer: Offer }) {
+  const { t } = useText();
   return (
     <>
-      {formatMoney(offer.amount, offer.currency)} · {offer.message} · {offer.status}
+      {formatMoney(offer.amount, offer.currency)} · {offer.message} · {t(offer.status)}
     </>
   );
 }
@@ -216,9 +222,12 @@ function AfterAccepting(props: { taskId: string; taskStatus: TaskStatus }) {
   );
 }
 
-function ratingText({ averageRating, reviewCount }: ReceivedOffer['worker']) {
+function ratingText({ averageRating, reviewCount }: ReceivedOffer['worker'], t: Translator['t']) {
   if (averageRating === null) {
-    return 'no reviews yet';
+    return t('no reviews yet');
   }
-  return `${averageRating.toFixed(1)} out of 5, ${reviewCount} review${reviewCount === 1 ? '' : 's'}`;
+  const rating = averageRating.toFixed(1);
+  return reviewCount === 1
+    ? t('{rating} out of 5, 1 review', { rating })
+    : t('{rating} out of 5, {count} reviews', { rating, count: reviewCount });
 }

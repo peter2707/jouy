@@ -1,9 +1,10 @@
 'use client';
 
 import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
-import { useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { shrinkPhoto } from '../lib/shrink-photo';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 
 /** Lets the poster add and remove photos while their task is open. */
 export function PhotoEditor(props: {
@@ -13,6 +14,8 @@ export function PhotoEditor(props: {
 }) {
   const { taskId, photos, onChanged } = props;
   const { callApi } = useAuth();
+  const { t, tMessage } = useText();
+  const picker = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const room = MAX_PHOTOS - photos.length;
@@ -23,7 +26,9 @@ export function PhotoEditor(props: {
       photo = await shrinkPhoto(file);
     } catch (error) {
       console.error(error);
-      throw new PhotoProblem(`We couldn't read ${file.name}. Try a JPEG or PNG photo.`);
+      throw new PhotoProblem(
+        t("We couldn't read {file}. Try a JPEG or PNG photo.", { file: file.name }),
+      );
     }
     const started = await callApi(`/tasks/${taskId}/photos/upload-url`, { method: 'POST' });
     await check(started);
@@ -69,7 +74,7 @@ export function PhotoEditor(props: {
         await upload(file);
       }
       if (files.length > room) {
-        throw new PhotoProblem(`A task can have up to ${MAX_PHOTOS} photos.`);
+        throw new PhotoProblem(t('A task can have up to {max} photos.', { max: MAX_PHOTOS }));
       }
     });
   }
@@ -82,30 +87,35 @@ export function PhotoEditor(props: {
 
   return (
     <section>
-      <h2>Your photos</h2>
+      <h2>{t('Your photos')}</h2>
       {room > 0 && (
-        <label>
-          Add photos (up to {room} more). Everyone can see them.
+        <>
+          <p>{t('Add photos (up to {room} more). Everyone can see them.', { room })}</p>
+          {/* The browser's own file button ignores our language, so ours opens it instead. */}
+          <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
+            {t('Choose photos')}
+          </button>
           <input
+            ref={picker}
             type="file"
             accept="image/*"
             multiple
+            hidden
             disabled={busy}
             onChange={choose}
-            style={{ display: 'block' }}
           />
-        </label>
+        </>
       )}
-      {busy && <p role="status">Saving…</p>}
+      {busy && <p role="status">{t('Saving…')}</p>}
       {problem && (
         <p role="alert" style={{ color: '#b00020' }}>
-          {problem}
+          {tMessage(problem)}
         </p>
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
         {photos.map((photo, index) => (
           <button key={photo.id} type="button" disabled={busy} onClick={() => remove(photo)}>
-            Remove photo {index + 1}
+            {t('Remove photo {number}', { number: index + 1 })}
           </button>
         ))}
       </div>

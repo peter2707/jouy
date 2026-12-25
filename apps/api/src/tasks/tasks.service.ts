@@ -25,7 +25,8 @@ const MAX_RESULTS = 50;
 const SUMMARY = Prisma.sql`
   t.id, t.title, t.budget_amount AS "budgetAmount", t.currency::text, t.status::text,
   to_char(t.due_date, 'YYYY-MM-DD') AS "dueDate", t.created_at AS "createdAt",
-  json_build_object('slug', c.slug, 'nameEn', c.name_en, 'nameKm', c.name_km) AS category`;
+  json_build_object('slug', c.slug, 'nameEn', c.name_en, 'nameKm', c.name_km,
+    'nameZh', c.name_zh) AS category`;
 
 type Row<T extends { createdAt: string }> = Omit<T, 'createdAt'> & { createdAt: Date };
 

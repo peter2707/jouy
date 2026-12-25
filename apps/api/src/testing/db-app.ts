@@ -42,11 +42,20 @@ export async function clearDatabase(prisma: PrismaService) {
 
 export const addUser = (prisma: PrismaService, authSubject: string, name: string) =>
   prisma.user.create({
-    data: { authSubject, email: `${authSubject}@example.test`, name, role: 'both', language: 'km' },
+    data: {
+      authSubject,
+      email: `${authSubject}@example.test`,
+      name,
+      role: 'both',
+      language: 'km',
+      country: 'KH',
+    },
   });
 
 export const addCategory = (prisma: PrismaService) =>
-  prisma.category.create({ data: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' } });
+  prisma.category.create({
+    data: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' },
+  });
 
 /** Posts a task as the given user and returns its id. */
 export async function addTask(app: INestApplication, categoryId: string, user = 'poster') {

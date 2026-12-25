@@ -2,39 +2,45 @@
 
 import Link from 'next/link';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
+import { LanguageMenu } from './language-menu';
 
 export function SiteHeader() {
   const { status, profile, signIn, signInFailed, signOut, refresh } = useAuth();
+  const { t } = useText();
 
   return (
-    <header style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24 }}>
+    <header
+      style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginBottom: 24 }}
+    >
       <Link href="/" style={{ marginRight: 'auto', fontWeight: 700 }}>
         Jouy
       </Link>
-      {status === 'not-configured' && <span>Sign-in isn&apos;t set up yet</span>}
-      {status === 'loading' && <span role="status">Loading…</span>}
+      {status === 'not-configured' && <span>{t("Sign-in isn't set up yet")}</span>}
+      {status === 'loading' && <span role="status">{t('Loading…')}</span>}
       {signInFailed && (
-        <span role="alert">Sign-in isn&apos;t available right now. Try again soon.</span>
+        <span role="alert">{t("Sign-in isn't available right now. Try again soon.")}</span>
       )}
       {status === 'signed-out' && (
         <button type="button" onClick={signIn}>
-          Sign in or sign up
+          {t('Sign in or sign up')}
         </button>
       )}
       {status === 'error' && (
         <>
-          <span role="alert">We couldn&apos;t load your account.</span>
+          <span role="alert">{t("We couldn't load your account.")}</span>
           <button type="button" onClick={refresh}>
-            Try again
+            {t('Try again')}
           </button>
         </>
       )}
       {profile && <span>{profile.name}</span>}
       {(status === 'ready' || status === 'unregistered' || status === 'error') && (
         <button type="button" onClick={signOut}>
-          Sign out
+          {t('Sign out')}
         </button>
       )}
+      <LanguageMenu />
     </header>
   );
 }

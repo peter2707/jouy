@@ -16,7 +16,7 @@ const prisma = { user: { create: jest.fn(), findUnique: jest.fn() } };
 })
 class FakeDatabaseModule {}
 
-const body = { name: ' Sokha ', role: 'both', language: 'km' };
+const body = { name: ' Sokha ', role: 'both', language: 'km', country: 'KH' };
 
 describe('AuthController', () => {
   let app: INestApplication;
@@ -62,6 +62,7 @@ describe('AuthController', () => {
       name: 'Sokha',
       role: 'both',
       language: 'km',
+      country: 'KH',
       authSubject: 'user-1',
       email: 'sokha@example.com',
     });
@@ -69,12 +70,15 @@ describe('AuthController', () => {
 
   it('returns 400 naming each bad field', async () => {
     const api = await start(true);
-    const res = await api.post('/auth/register').send({ name: ' ', role: 'admin', language: 'fr' });
+    const res = await api
+      .post('/auth/register')
+      .send({ name: ' ', role: 'admin', language: 'fr', country: 'US' });
     expect(res.status).toBe(400);
     expect(res.body.errors.map((e: { field: string }) => e.field)).toEqual([
       'name',
       'role',
       'language',
+      'country',
     ]);
     expect((await api.post('/auth/register')).status).toBe(400);
   });

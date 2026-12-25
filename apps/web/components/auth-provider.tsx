@@ -1,11 +1,12 @@
 'use client';
 
-import type { Language, UserRole } from '@jouy/shared';
+import type { Country, Language, UserRole } from '@jouy/shared';
 import { usePathname, useRouter } from 'next/navigation';
 import type { User } from 'oidc-client-ts';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { apiUrl, authConfig } from '../lib/auth-config';
 import { getAccessToken, getManager, signIn, signOut, start } from '../lib/sign-in';
+import { useChoices } from './choices-provider';
 
 export interface Profile {
   id: string;
@@ -13,6 +14,7 @@ export interface Profile {
   name: string;
   role: UserRole;
   language: Language;
+  country: Country;
 }
 
 type AuthStatus =
@@ -66,6 +68,7 @@ async function callApi(path: string, init: RequestInit = {}): Promise<Response> 
 function ProfileProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { language } = useChoices();
   const [user, setUser] = useState<User | null>();
   const accountId = user?.profile.sub;
 
@@ -146,7 +149,7 @@ function ProfileProvider({ children }: { children: ReactNode }) {
       suggestedName: user?.profile.name ?? '',
       signIn: () => {
         setSignInFailed(false);
-        signIn().catch((error: unknown) => {
+        signIn(language).catch((error: unknown) => {
           console.error('Could not reach the sign-in service', error);
           setSignInFailed(true);
         });
@@ -156,7 +159,7 @@ function ProfileProvider({ children }: { children: ReactNode }) {
       callApi,
       refresh: () => setAttempt((n) => n + 1),
     }),
-    [status, result, user, signInFailed],
+    [status, result, user, signInFailed, language],
   );
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;

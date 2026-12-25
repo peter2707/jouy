@@ -10,11 +10,13 @@ import {
   type FormErrors,
 } from '../lib/form-errors';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 import { Field, fullWidth } from './field';
 import { FieldError } from './field-error';
 
 export function OfferForm({ taskId, onSent }: { taskId: string; onSent: () => void }) {
   const { callApi } = useAuth();
+  const { t } = useText();
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
 
@@ -60,21 +62,21 @@ export function OfferForm({ taskId, onSent }: { taskId: string; onSent: () => vo
 
   return (
     <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 16, maxWidth: 480 }}>
-      <Field label="Your price" name="price" error={errors.amount}>
+      <Field label={t('Your price')} name="price" error={errors.amount}>
         <input id="price" name="price" inputMode="decimal" style={fullWidth} />
       </Field>
-      <Field label="Currency" name="currency" error={errors.currency}>
+      <Field label={t('Currency')} name="currency" error={errors.currency}>
         <select id="currency" name="currency" defaultValue="USD" style={fullWidth}>
-          <option value="USD">US dollars ($)</option>
-          <option value="KHR">Riel (៛)</option>
+          <option value="USD">{t('US dollars ($)')}</option>
+          <option value="KHR">{t('Riel (៛)')}</option>
         </select>
       </Field>
-      <Field label="Message" name="message" error={errors.message}>
+      <Field label={t('Message')} name="message" error={errors.message}>
         <textarea id="message" name="message" rows={3} maxLength={500} style={fullWidth} />
       </Field>
       <FieldError id="offer-error" message={errors.form} />
       <button type="submit" disabled={saving}>
-        {saving ? 'Sending…' : 'Send offer'}
+        {saving ? t('Sending…') : t('Send offer')}
       </button>
     </form>
   );

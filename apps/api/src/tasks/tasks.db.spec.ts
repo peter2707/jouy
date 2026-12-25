@@ -48,7 +48,13 @@ describe('Tasks API', () => {
     const res = await api().get('/categories');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { id: good.categoryId, slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+      {
+        id: good.categoryId,
+        slug: 'cleaning',
+        nameEn: 'Cleaning',
+        nameKm: 'សម្អាត',
+        nameZh: '清洁',
+      },
     ]);
   });
 
@@ -83,7 +89,7 @@ describe('Tasks API', () => {
       createdAt: expect.stringMatching(/^\d{4}-.*Z$/),
       addressText: 'BKK1, Phnom Penh',
       approximateLocation: { latitude: 11.56, longitude: 104.93 },
-      category: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+      category: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' },
       photos: [],
       poster: { name: 'Test Poster' },
     });

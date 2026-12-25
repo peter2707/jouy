@@ -21,8 +21,15 @@ enum UserRole {
 enum Language {
   km
   en
+  zh
 
   @@map("language")
+}
+
+enum Country {
+  KH
+
+  @@map("country")
 }
 
 enum Currency {
@@ -52,12 +59,13 @@ enum OfferStatus {
 
 model User {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  /// The user's id in Entra External ID. Passwords are never stored here.
+  /// The user's id at the sign-in provider. Passwords are never stored here.
   authSubject     String    @unique @map("auth_subject")
   email           String    @unique
   name            String
   role            UserRole
   language        Language
+  country         Country
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
@@ -73,6 +81,7 @@ model Category {
   slug   String @unique
   nameEn String @map("name_en")
   nameKm String @map("name_km")
+  nameZh String @map("name_zh")
   tasks  Task[]
 
   @@map("categories")

@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiUrl } from '../lib/auth-config';
 import { getBrowserLocation } from '../lib/browser-location';
+import { categoryName } from '../lib/i18n/translate';
+import { useText } from './choices-provider';
 
-const PHNOM_PENH = { latitude: 11.56, longitude: 104.93, name: 'Phnom Penh' };
+const PHNOM_PENH = { latitude: 11.56, longitude: 104.93 };
 
 export function NearbyTasks() {
+  const { t, language } = useText();
   const [place, setPlace] = useState(PHNOM_PENH);
   const [locationFailed, setLocationFailed] = useState(false);
   const [result, setResult] = useState<{ place: object; tasks: NearbyTask[] | null } | null>(null);
@@ -49,7 +52,6 @@ export function NearbyTasks() {
       setPlace({
         latitude: Number(latitude.toFixed(2)),
         longitude: Number(longitude.toFixed(2)),
-        name: 'you',
       });
     } catch (error) {
       console.error(error);
@@ -62,23 +64,26 @@ export function NearbyTasks() {
 
   return (
     <section>
-      <h2>Open tasks near {place.name}</h2>
+      <h2>{place === PHNOM_PENH ? t('Open tasks near Phnom Penh') : t('Open tasks near you')}</h2>
       <button type="button" onClick={searchNearMe}>
-        Use my location
+        {t('Use my location')}
       </button>
-      {locationFailed && <p role="alert">We couldn&apos;t get your location.</p>}
-      {loading && <p role="status">Loading…</p>}
+      {locationFailed && <p role="alert">{t("We couldn't get your location.")}</p>}
+      {loading && <p role="status">{t('Loading…')}</p>}
       {!loading && !tasks && (
-        <p role="alert">We couldn&apos;t load tasks. Please refresh the page.</p>
+        <p role="alert">{t("We couldn't load tasks. Please refresh the page.")}</p>
       )}
-      {!loading && tasks?.length === 0 && <p>No open tasks within 10 km yet.</p>}
+      {!loading && tasks?.length === 0 && <p>{t('No open tasks within 10 km yet.')}</p>}
       {!loading && tasks && (
         <ul>
           {tasks.map((task) => (
             <li key={task.id}>
               <Link href={`/tasks/${task.id}`}>{task.title}</Link> ·{' '}
-              {formatMoney(task.budgetAmount, task.currency)} · {task.category.nameEn} ·{' '}
-              {task.distanceKm < 1 ? 'under 1 km' : `${task.distanceKm} km`} away
+              {formatMoney(task.budgetAmount, task.currency)} ·{' '}
+              {categoryName(task.category, language)} ·{' '}
+              {task.distanceKm < 1
+                ? t('under 1 km away')
+                : t('{distance} km away', { distance: task.distanceKm })}
             </li>
           ))}
         </ul>

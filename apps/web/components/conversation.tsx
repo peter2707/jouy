@@ -4,6 +4,7 @@ import { createMessageSchema, type Message } from '@jouy/shared';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { formatDateTime } from '../lib/format-date';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 import { Field, fullWidth } from './field';
 
 const REFRESH_MS = 10_000;
@@ -11,6 +12,7 @@ const REFRESH_MS = 10_000;
 /** Messages between the poster and the accepted worker. Checks for new ones every 10 seconds. */
 export function Conversation({ taskId }: { taskId: string }) {
   const { callApi } = useAuth();
+  const { t, language } = useText();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string>();
@@ -77,25 +79,25 @@ export function Conversation({ taskId }: { taskId: string }) {
 
   return (
     <section>
-      <h2>Messages</h2>
-      {loadFailed && <p role="alert">We couldn&apos;t load new messages. Trying again soon.</p>}
-      {!messages && !loadFailed && <p role="status">Loading messages…</p>}
-      {messages?.length === 0 && <p>No messages yet.</p>}
-      <ul aria-label="Messages" aria-live="polite">
+      <h2>{t('Messages')}</h2>
+      {loadFailed && <p role="alert">{t("We couldn't load new messages. Trying again soon.")}</p>}
+      {!messages && !loadFailed && <p role="status">{t('Loading messages…')}</p>}
+      {messages?.length === 0 && <p>{t('No messages yet.')}</p>}
+      <ul aria-label={t('Messages')} aria-live="polite">
         {messages?.map((message) => (
           <li key={message.id}>
-            <strong>{message.mine ? 'You' : message.sender.name}</strong>{' '}
-            <small>{formatDateTime(message.createdAt)}</small>
+            <strong>{message.mine ? t('You') : message.sender.name}</strong>{' '}
+            <small>{formatDateTime(message.createdAt, language)}</small>
             <div style={{ whiteSpace: 'pre-wrap' }}>{message.body}</div>
           </li>
         ))}
       </ul>
       <form onSubmit={submit} noValidate style={{ display: 'grid', gap: 8, maxWidth: 480 }}>
-        <Field label="New message" name="body" error={error}>
+        <Field label={t('New message')} name="body" error={error}>
           <textarea id="body" name="body" rows={2} maxLength={1000} style={fullWidth} />
         </Field>
         <button type="submit" disabled={sending}>
-          {sending ? 'Sending…' : 'Send'}
+          {sending ? t('Sending…') : t('Send')}
         </button>
       </form>
     </section>

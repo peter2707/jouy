@@ -3,6 +3,7 @@
 import type { TaskStatus } from '@jouy/shared';
 import { useState } from 'react';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
 
 /** The poster's buttons for finishing or cancelling a task. */
 export function TaskActions(props: {
@@ -12,6 +13,7 @@ export function TaskActions(props: {
 }) {
   const { taskId, taskStatus, onChanged } = props;
   const { callApi } = useAuth();
+  const { t, tMessage } = useText();
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -42,23 +44,23 @@ export function TaskActions(props: {
         <button
           type="button"
           disabled={busy}
-          onClick={() => act('complete', "Mark this task as done? You can't undo this.")}
+          onClick={() => act('complete', t("Mark this task as done? You can't undo this."))}
         >
-          Mark as done
+          {t('Mark as done')}
         </button>
       )}
       {(taskStatus === 'open' || taskStatus === 'assigned') && (
         <button
           type="button"
           disabled={busy}
-          onClick={() => act('cancel', "Cancel this task? You can't undo this.")}
+          onClick={() => act('cancel', t("Cancel this task? You can't undo this."))}
         >
-          Cancel task
+          {t('Cancel task')}
         </button>
       )}
       {problem && (
         <p role="alert" style={{ color: '#b00020' }}>
-          {problem}
+          {tMessage(problem)}
         </p>
       )}
     </div>

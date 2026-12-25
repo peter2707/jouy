@@ -16,7 +16,14 @@ import { AuthGuard, CurrentUser } from './auth.guard';
 import type { TokenUser } from './token-verifier.service';
 
 // Only what the person needs to see about themselves. auth_subject stays internal.
-const PROFILE = { id: true, email: true, name: true, role: true, language: true } as const;
+const PROFILE = {
+  id: true,
+  email: true,
+  name: true,
+  role: true,
+  language: true,
+  country: true,
+} as const;
 
 @Controller()
 @UseGuards(AuthGuard)
