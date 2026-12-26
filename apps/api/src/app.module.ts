@@ -6,9 +6,18 @@ import { TasksModule } from './tasks/tasks.module';
 import { OffersModule } from './offers/offers.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { WorkersModule } from './workers/workers.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, TasksModule, OffersModule, MessagesModule, ReviewsModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    TasksModule,
+    OffersModule,
+    MessagesModule,
+    ReviewsModule,
+    WorkersModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

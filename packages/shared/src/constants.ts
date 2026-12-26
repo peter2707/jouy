@@ -10,5 +10,10 @@ export type OfferStatus = (typeof OFFER_STATUSES)[number];
 export const USER_ROLES = ['poster', 'worker', 'both'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export const LANGUAGES = ['km', 'en'] as const;
+/** Khmer, English and Simplified Chinese. */
+export const LANGUAGES = ['km', 'en', 'zh'] as const;
 export type Language = (typeof LANGUAGES)[number];
+
+/** Where Jouy works. Adding one also needs its map limits, currency and time zone. */
+export const COUNTRIES = ['KH'] as const;
+export type Country = (typeof COUNTRIES)[number];

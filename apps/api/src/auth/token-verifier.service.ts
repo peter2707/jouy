@@ -7,7 +7,7 @@ import {
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
 
 export interface TokenUser {
-  /** The user's id in Entra External ID. */
+  /** The user's id at the sign-in provider (Entra External ID or Keycloak). */
   subject: string;
   email?: string;
 }
@@ -15,7 +15,7 @@ export interface TokenUser {
 // These mean we couldn't get the provider's keys, not that the token is bad.
 const KEY_FETCH_ERRORS = ['ERR_JOSE_GENERIC', 'ERR_JWKS_TIMEOUT', 'ERR_JWKS_INVALID'];
 
-/** Checks access tokens from Entra External ID: signature, issuer, audience and expiry. */
+/** Checks access tokens from the sign-in provider: signature, issuer, audience and expiry. */
 @Injectable()
 export class TokenVerifier {
   private readonly logger = new Logger(TokenVerifier.name);
@@ -49,7 +49,11 @@ export class TokenVerifier {
 
     return {
       subject: payload.sub as string,
-      email: typeof payload.email === 'string' ? payload.email.toLowerCase() : undefined,
+      // An address nobody has proved they own is ignored, so it can't be used to take someone's place.
+      email:
+        typeof payload.email === 'string' && payload.email_verified !== false
+          ? payload.email.toLowerCase()
+          : undefined,
     };
   }
 

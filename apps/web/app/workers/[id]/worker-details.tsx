@@ -1,0 +1,82 @@
+'use client';
+
+import type { PublicWorker } from '@jouy/shared';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../../components/auth-provider';
+import { CategoryIcon } from '../../../components/category-icon';
+import { useText } from '../../../components/choices-provider';
+import { categoryName, ratingText } from '../../../lib/i18n/translate';
+
+export function WorkerDetails({ workerId }: { workerId: string }) {
+  const { callApi, profile } = useAuth();
+  const { t, language } = useText();
+  const [worker, setWorker] = useState<PublicWorker | 'missing' | 'failed'>();
+
+  useEffect(() => {
+    let current = true;
+    const load = async () => {
+      const response = await callApi(`/workers/${encodeURIComponent(workerId)}`);
+      if (response.status === 404 || response.status === 400) {
+        return 'missing';
+      }
+      if (!response.ok) {
+        throw new Error(`GET /workers/:id returned ${response.status}`);
+      }
+      return (await response.json()) as PublicWorker;
+    };
+    load()
+      .catch((error: unknown) => {
+        console.error(error);
+        return 'failed' as const;
+      })
+      .then((result) => {
+        if (current) {
+          setWorker(result);
+        }
+      });
+    return () => {
+      current = false;
+    };
+  }, [callApi, workerId]);
+
+  if (!worker) {
+    return <p>{t('Loading…')}</p>;
+  }
+  if (worker === 'missing') {
+    return <h1>{t("This person hasn't set up a worker profile")}</h1>;
+  }
+  if (worker === 'failed') {
+    return (
+      <p role="alert" className="problem">
+        {t('Something went wrong. Please try again.')}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <div>
+        <h1>{worker.name}</h1>
+        <p className="muted">{ratingText(worker, t)}</p>
+      </div>
+      <section className="panel">
+        <h2>{t('Skills')}</h2>
+        <ul className="stack">
+          {worker.skills.map((skill) => (
+            <li key={skill.slug} className="row">
+              <CategoryIcon slug={skill.slug} /> {categoryName(skill, language)}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="panel">
+        {worker.bio && <p className="typed">{worker.bio}</p>}
+        <p className="muted">
+          {t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
+        </p>
+      </section>
+      {profile?.id === workerId && <Link href="/profile">{t('Change your profile')}</Link>}
+    </>
+  );
+}

@@ -1,12 +1,22 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CreateTaskInput, NearbyTask, NearbyTasksQuery, TaskDetail } from '@jouy/shared';
+import type {
+  CreateTaskInput,
+  NearbyTask,
+  NearbyTasksQuery,
+  TaskDetail,
+  TaskStatus,
+} from '@jouy/shared';
+import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { PhotosService } from '../photos/photos.service';
+import { lockTask } from './lock-task';
 
 const MAX_RESULTS = 50;
 
@@ -15,22 +25,21 @@ const MAX_RESULTS = 50;
 const SUMMARY = Prisma.sql`
   t.id, t.title, t.budget_amount AS "budgetAmount", t.currency::text, t.status::text,
   to_char(t.due_date, 'YYYY-MM-DD') AS "dueDate", t.created_at AS "createdAt",
-  json_build_object('slug', c.slug, 'nameEn', c.name_en, 'nameKm', c.name_km) AS category`;
+  json_build_object('slug', c.slug, 'nameEn', c.name_en, 'nameKm', c.name_km,
+    'nameZh', c.name_zh) AS category`;
 
 type Row<T extends { createdAt: string }> = Omit<T, 'createdAt'> & { createdAt: Date };
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly users: RegisteredUsers,
+    private readonly photos: PhotosService,
+  ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
-    const poster = await this.prisma.user.findUnique({
-      where: { authSubject },
-      select: { id: true },
-    });
-    if (!poster) {
-      throw new ForbiddenException('Finish setting up your account first');
-    }
+    const posterId = await this.users.requireId(authSubject);
     const category = await this.prisma.category.findUnique({ where: { id: input.categoryId } });
     if (!category) {
       throw new BadRequestException({
@@ -44,7 +53,7 @@ export class TasksService {
     const [task] = await this.prisma.$queryRaw<{ id: string }[]>`
       INSERT INTO tasks (poster_id, category_id, title, description, budget_amount, currency,
                          location, address_text, due_date, status)
-      VALUES (${poster.id}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
+      VALUES (${posterId}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
               ${input.budgetAmount}, ${input.currency}::currency,
               ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
               ${input.addressText}, ${input.dueDate ?? null}::date, 'open')
@@ -53,7 +62,7 @@ export class TasksService {
   }
 
   async get(id: string): Promise<TaskDetail> {
-    const [task] = await this.prisma.$queryRaw<Row<TaskDetail>[]>`
+    const [task] = await this.prisma.$queryRaw<Omit<Row<TaskDetail>, 'photos'>[]>`
       SELECT ${SUMMARY}, t.description, t.address_text AS "addressText",
              json_build_object(
                'latitude', round(ST_Y(t.location::geometry)::numeric, 2),
@@ -67,7 +76,41 @@ export class TasksService {
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return { ...task, createdAt: task.createdAt.toISOString() };
+    const photos = await this.photos.list(id);
+    return { ...task, createdAt: task.createdAt.toISOString(), photos };
+  }
+
+  /** The poster says the work is done. */
+  complete(authSubject: string, id: string): Promise<void> {
+    return this.close(authSubject, id, 'completed', ['assigned']);
+  }
+
+  cancel(authSubject: string, id: string): Promise<void> {
+    return this.close(authSubject, id, 'cancelled', ['open', 'assigned']);
+  }
+
+  private async close(
+    authSubject: string,
+    id: string,
+    status: 'completed' | 'cancelled',
+    allowedFrom: TaskStatus[],
+  ): Promise<void> {
+    const userId = await this.users.requireId(authSubject);
+    await this.prisma.$transaction(async (tx) => {
+      const task = await lockTask(tx, id);
+      if (task.posterId !== userId) {
+        throw new ForbiddenException('Only the person who posted this task can do that');
+      }
+      if (!allowedFrom.includes(task.status)) {
+        throw new ConflictException(`This task is ${task.status}, so it can't be ${status}`);
+      }
+      await tx.task.update({ where: { id }, data: { status } });
+      // Nobody should be left waiting on a cancelled task.
+      await tx.offer.updateMany({
+        where: { taskId: id, status: 'pending' },
+        data: { status: 'declined' },
+      });
+    });
   }
 
   /** Open tasks within the radius, newest first. */

@@ -2,36 +2,55 @@
 
 import Link from 'next/link';
 import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
+import { LanguageMenu } from './language-menu';
 
 export function SiteHeader() {
-  const { status, profile, signIn, signOut, refresh } = useAuth();
+  const { status, profile, signIn, signInFailed, signOut, refresh } = useAuth();
+  const { t } = useText();
 
   return (
-    <header style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24 }}>
-      <Link href="/" style={{ marginRight: 'auto', fontWeight: 700 }}>
-        Jouy
-      </Link>
-      {status === 'not-configured' && <span>Sign-in isn&apos;t set up yet</span>}
-      {status === 'loading' && <span role="status">Loading…</span>}
-      {status === 'signed-out' && (
-        <button type="button" onClick={signIn}>
-          Sign in or sign up
-        </button>
-      )}
-      {status === 'error' && (
-        <>
-          <span role="alert">We couldn&apos;t load your account.</span>
-          <button type="button" onClick={refresh}>
-            Try again
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link href="/" className="brand">
+          Jouy
+        </Link>
+        {status === 'not-configured' && (
+          <span className="muted small">{t("Sign-in isn't set up yet")}</span>
+        )}
+        {status === 'loading' && <span role="status">{t('Loading…')}</span>}
+        {signInFailed && (
+          <span role="alert" className="notice problem">
+            {t("Sign-in isn't available right now. Try again soon.")}
+          </span>
+        )}
+        {status === 'signed-out' && (
+          <button type="button" className="quiet" onClick={signIn}>
+            {t('Sign in or sign up')}
           </button>
-        </>
-      )}
-      {profile && <span>{profile.name}</span>}
-      {(status === 'ready' || status === 'unregistered' || status === 'error') && (
-        <button type="button" onClick={signOut}>
-          Sign out
-        </button>
-      )}
+        )}
+        {status === 'error' && (
+          <>
+            <span role="alert" className="notice problem">
+              {t("We couldn't load your account.")}
+            </span>
+            <button type="button" className="quiet" onClick={refresh}>
+              {t('Try again')}
+            </button>
+          </>
+        )}
+        {profile && (
+          <Link href="/profile" className="person" title={t('Your worker profile')}>
+            {profile.name}
+          </Link>
+        )}
+        {(status === 'ready' || status === 'unregistered' || status === 'error') && (
+          <button type="button" className="quiet" onClick={signOut}>
+            {t('Sign out')}
+          </button>
+        )}
+        <LanguageMenu />
+      </div>
     </header>
   );
 }

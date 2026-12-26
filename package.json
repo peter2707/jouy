@@ -6,7 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev:db": "docker compose up -d db",
+    "dev:db": "docker compose up -d --wait db storage",
+    "dev:auth": "docker compose up -d --wait auth",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",

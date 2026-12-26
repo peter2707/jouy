@@ -1,15 +1,13 @@
 import { z } from 'zod';
 import { CURRENCIES, type Currency, type TaskStatus } from './constants';
-
-// A rough box around Cambodia. It lets in a little of the neighbouring countries.
-export const CAMBODIA_BOUNDS = { south: 9.9, north: 14.7, west: 102.3, east: 107.7 };
+import { locationFields } from './location';
+import { amountSchema } from './money';
+import type { Photo } from './photo';
 
 export const MAX_RADIUS_KM = 50;
 
 // Cambodia is UTC+7 all year. Dates are YYYY-MM-DD, so they compare correctly as text.
 const todayInCambodia = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
-const OUTSIDE = 'Choose a place in Cambodia';
 
 export const createTaskSchema = z.object({
   title: z
@@ -20,19 +18,9 @@ export const createTaskSchema = z.object({
   description: z.string().trim().max(2000, 'Use 2,000 characters or fewer'),
   categoryId: z.uuid('Choose a category'),
   /** US dollars in cents, riel as whole riel. */
-  budgetAmount: z
-    .int('Enter a whole number')
-    .positive('Enter a budget above 0')
-    .max(2_147_483_647, 'Enter a smaller budget'), // the largest value the column holds
+  budgetAmount: amountSchema,
   currency: z.enum(CURRENCIES, 'Choose US dollars or riel'),
-  latitude: z
-    .number('Enter a latitude, or use your location')
-    .min(CAMBODIA_BOUNDS.south, OUTSIDE)
-    .max(CAMBODIA_BOUNDS.north, OUTSIDE),
-  longitude: z
-    .number('Enter a longitude, or use your location')
-    .min(CAMBODIA_BOUNDS.west, OUTSIDE)
-    .max(CAMBODIA_BOUNDS.east, OUTSIDE),
+  ...locationFields,
   addressText: z.string().trim().min(1, 'Enter the area').max(200, 'Use 200 characters or fewer'),
   dueDate: z.iso
     .date('Enter a date')
@@ -60,6 +48,7 @@ export interface Category {
   slug: string;
   nameEn: string;
   nameKm: string;
+  nameZh: string;
 }
 
 export interface TaskSummary {
@@ -83,6 +72,7 @@ export interface TaskDetail extends TaskSummary {
   addressText: string;
   /** Rounded to about 1 km. Anyone can open a task, and it may be someone's home. */
   approximateLocation: { latitude: number; longitude: number };
+  photos: Photo[];
   /** Name only, never the email. */
   poster: { name: string };
 }

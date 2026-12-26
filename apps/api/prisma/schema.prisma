@@ -1,4 +1,4 @@
-// See docs/data-model.md. Offers, photos, messages and reviews come with their features.
+// See docs/data-model.md.
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -21,8 +21,15 @@ enum UserRole {
 enum Language {
   km
   en
+  zh
 
   @@map("language")
+}
+
+enum Country {
+  KH
+
+  @@map("country")
 }
 
 enum Currency {
@@ -41,18 +48,47 @@ enum TaskStatus {
   @@map("task_status")
 }
 
+enum OfferStatus {
+  pending
+  accepted
+  declined
+  withdrawn
+
+  @@map("offer_status")
+}
+
 model User {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  /// The user's id in Entra External ID. Passwords are never stored here.
-  authSubject String   @unique @map("auth_subject")
-  email       String   @unique
-  name        String
-  role        UserRole
-  language    Language
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  tasks       Task[]
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// The user's id at the sign-in provider. Passwords are never stored here.
+  authSubject     String         @unique @map("auth_subject")
+  email           String         @unique
+  name            String
+  role            UserRole
+  language        Language
+  country         Country
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  tasks           Task[]
+  offers          Offer[]
+  messages        Message[]
+  reviewsWritten  Review[]       @relation("reviewer")
+  reviewsReceived Review[]       @relation("reviewee")
+  workerProfile   WorkerProfile?
 
   @@map("users")
+}
+
+/// What a person can do and where. Optional, one per person.
+model WorkerProfile {
+  userId          String                                @id @map("user_id") @db.Uuid
+  /// Category slugs.
+  skills          String[]
+  bio             String
+  /// Longitude, latitude, rounded to about 1 km. Read and write it with raw SQL.
+  serviceLocation Unsupported("geography(Point, 4326)") @map("service_location")
+  serviceRadiusKm Int                                   @map("service_radius_km")
+  user            User                                  @relation(fields: [userId], references: [id])
+
+  @@map("worker_profiles")
 }
 
 model Category {
@@ -60,6 +96,7 @@ model Category {
   slug   String @unique
   nameEn String @map("name_en")
   nameKm String @map("name_km")
+  nameZh String @map("name_zh")
   tasks  Task[]
 
   @@map("categories")
@@ -83,8 +120,76 @@ model Task {
   updatedAt    DateTime                              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   poster       User                                  @relation(fields: [posterId], references: [id])
   category     Category                              @relation(fields: [categoryId], references: [id])
+  offers       Offer[]
+  messages     Message[]
+  photos       TaskPhoto[]
+  reviews      Review[]
 
   @@index([location], type: Gist)
   @@index([status])
   @@map("tasks")
+}
+
+model Offer {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId    String      @map("task_id") @db.Uuid
+  workerId  String      @map("worker_id") @db.Uuid
+  /// US dollars in cents, riel as whole riel.
+  amount    Int
+  currency  Currency
+  message   String
+  status    OfferStatus @default(pending)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  task      Task        @relation(fields: [taskId], references: [id])
+  worker    User        @relation(fields: [workerId], references: [id])
+
+  /// One offer per worker on each task.
+  @@unique([taskId, workerId])
+  @@index([workerId])
+  @@map("offers")
+}
+
+/// Between a task's poster and its accepted worker only.
+model Message {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  senderId  String   @map("sender_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  task      Task     @relation(fields: [taskId], references: [id])
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@map("messages")
+}
+
+/// After a task is completed, one each way between its poster and accepted worker.
+model Review {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId     String   @map("task_id") @db.Uuid
+  reviewerId String   @map("reviewer_id") @db.Uuid
+  revieweeId String   @map("reviewee_id") @db.Uuid
+  /// 1 to 5. The migration adds a check for this.
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  task       Task     @relation(fields: [taskId], references: [id])
+  reviewer   User     @relation("reviewer", fields: [reviewerId], references: [id])
+  reviewee   User     @relation("reviewee", fields: [revieweeId], references: [id])
+
+  @@unique([taskId, reviewerId])
+  @@index([revieweeId])
+  @@map("reviews")
+}
+
+model TaskPhoto {
+  /// Also the file's name in storage.
+  id        String   @id @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  blobPath  String   @unique @map("blob_path")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  task      Task     @relation(fields: [taskId], references: [id])
+
+  @@index([taskId])
+  @@map("task_photos")
 }

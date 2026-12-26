@@ -1,10 +1,15 @@
 import { formatMoney, type TaskDetail } from '@jouy/shared';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { CategoryIcon } from '../../../components/category-icon';
+import { TaskOffers } from '../../../components/task-offers';
 import { apiUrl } from '../../../lib/auth-config';
 import { formatDate } from '../../../lib/format-date';
+import { getText } from '../../../lib/i18n/server';
+import { categoryName } from '../../../lib/i18n/translate';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -28,23 +33,49 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TaskPage({ params }: Props) {
   const task = await getTask((await params).id);
+  const { t, language } = await getText();
 
   return (
     <main>
+      <Link href="/">← {t('Back to tasks')}</Link>
       <h1>{task.title}</h1>
-      <p>
-        <strong>{formatMoney(task.budgetAmount, task.currency)}</strong> · {task.category.nameEn} /{' '}
-        {task.category.nameKm} · {task.status}
-      </p>
-      {task.description && <p style={{ whiteSpace: 'pre-wrap' }}>{task.description}</p>}
-      <p>Area: {task.addressText}</p>
-      {task.dueDate && <p>Due: {formatDate(task.dueDate)}</p>}
-      <p>
-        Posted by {task.poster.name} on {formatDate(task.createdAt)}
-      </p>
-      <p>
-        <Link href="/">Back to tasks</Link>
-      </p>
+      <div className="row">
+        <strong className="price task-price">
+          {formatMoney(task.budgetAmount, task.currency)}
+        </strong>
+        <span className={`tag tag-${task.status}`}>{t(task.status)}</span>
+      </div>
+      <div className="row">
+        <CategoryIcon slug={task.category.slug} />
+        <span>{categoryName(task.category, language)}</span>
+      </div>
+      {task.photos.length > 0 && (
+        <div className="photos">
+          {task.photos.map((photo, index) => (
+            // Links expire after an hour, so Next.js can't optimise and cache these.
+            <Image
+              key={photo.id}
+              src={photo.url}
+              alt={t('Photo {number} of the task', { number: index + 1 })}
+              width={280}
+              height={210}
+              unoptimized
+            />
+          ))}
+        </div>
+      )}
+      <section className="panel">
+        {task.description && <p className="typed">{task.description}</p>}
+        <p>{t('Area: {area}', { area: task.addressText })}</p>
+        {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
+        <p className="muted small">
+          {t('Posted by {name} on {date}', {
+            name: task.poster.name,
+            date: formatDate(task.createdAt, language),
+          })}
+        </p>
+      </section>
+      <TaskOffers taskId={task.id} taskStatus={task.status} photos={task.photos} />
     </main>
   );
 }

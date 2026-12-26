@@ -1,0 +1,78 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { PublicWorker, WorkerProfile } from '@jouy/shared';
+import { RegisteredUsers } from '../auth/registered-users.service';
+import { PrismaService } from '../database/prisma.service';
+import { getRatings } from '../reviews/ratings';
+
+@Injectable()
+export class WorkersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly users: RegisteredUsers,
+  ) {}
+
+  /** The signed-in person's own profile, with their work area. */
+  async getOwn(authSubject: string): Promise<WorkerProfile> {
+    const userId = await this.users.requireId(authSubject);
+    const [profile] = await this.prisma.$queryRaw<WorkerProfile[]>`
+      SELECT skills, bio, service_radius_km AS "serviceRadiusKm",
+             ST_Y(service_location::geometry) AS latitude,
+             ST_X(service_location::geometry) AS longitude
+      FROM worker_profiles
+      WHERE user_id = ${userId}::uuid`;
+    if (!profile) {
+      throw new NotFoundException('No profile yet');
+    }
+    return profile;
+  }
+
+  /** Creates or replaces the signed-in person's own profile. */
+  async saveOwn(authSubject: string, input: WorkerProfile): Promise<WorkerProfile> {
+    const userId = await this.users.requireId(authSubject);
+    const known = await this.prisma.category.count({ where: { slug: { in: input.skills } } });
+    if (known !== input.skills.length) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Validation failed',
+        errors: [{ field: 'skills', message: 'Choose skills from the list' }],
+      });
+    }
+
+    // It is probably near their home, so keep no more than the search needs: about 1 km.
+    const latitude = Number(input.latitude.toFixed(2));
+    const longitude = Number(input.longitude.toFixed(2));
+    // PostGIS takes longitude first.
+    await this.prisma.$executeRaw`
+      INSERT INTO worker_profiles (user_id, skills, bio, service_location, service_radius_km)
+      VALUES (${userId}::uuid, ${input.skills}::text[], ${input.bio},
+              ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)::geography,
+              ${input.serviceRadiusKm})
+      ON CONFLICT (user_id) DO UPDATE
+      SET skills = EXCLUDED.skills, bio = EXCLUDED.bio,
+          service_location = EXCLUDED.service_location,
+          service_radius_km = EXCLUDED.service_radius_km`;
+    return { ...input, latitude, longitude };
+  }
+
+  /** A worker as other people see them. */
+  async getPublic(authSubject: string, workerId: string): Promise<PublicWorker> {
+    await this.users.requireId(authSubject);
+    const profile = await this.prisma.workerProfile.findUnique({
+      where: { userId: workerId },
+      select: { skills: true, bio: true, serviceRadiusKm: true, user: { select: { name: true } } },
+    });
+    if (!profile) {
+      throw new NotFoundException('Worker not found');
+    }
+    const { user, ...rest } = profile;
+    const [skills, ratingOf] = await Promise.all([
+      this.prisma.category.findMany({
+        where: { slug: { in: profile.skills } },
+        select: { slug: true, nameEn: true, nameKm: true, nameZh: true },
+        orderBy: { nameEn: 'asc' },
+      }),
+      getRatings(this.prisma, [workerId]),
+    ]);
+    return { ...rest, name: user.name, skills, ...ratingOf(workerId) };
+  }
+}

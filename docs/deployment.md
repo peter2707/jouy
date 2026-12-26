@@ -1,6 +1,6 @@
 # Deploying to Azure
 
-Nothing in Azure exists yet. This is the one-time setup for week 5, when the features work
+Nothing in Azure exists yet. For a free demo, use [the free server](free-server.md) instead. This is the one-time setup for week 5, when the features work
 locally. Every step here runs from your own computer with the Azure CLI, and each one creates
 something that can cost money, so set the budget alert first.
 

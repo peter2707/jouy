@@ -1,0 +1,243 @@
+/**
+ * Khmer, listed by the English text. This file decides which texts exist: TypeScript refuses a
+ * text that isn't here, and refuses zh.ts if it misses one.
+ */
+export const km = {
+  // First visit and the top of every page
+  Language: 'ភាសា',
+  'Which country are you in?': 'តើអ្នកនៅប្រទេសណា?',
+  'Jouy works only in Cambodia for now.': 'ឥឡូវនេះ Jouy មានតែនៅកម្ពុជាប៉ុណ្ណោះ។',
+  Cambodia: 'កម្ពុជា',
+  Back: 'ត្រឡប់ក្រោយ',
+  'Sign in or sign up': 'ចូល ឬចុះឈ្មោះ',
+  'Sign out': 'ចាកចេញ',
+  "Sign-in isn't set up yet": 'ការចូលគណនីមិនទាន់រៀបចំរួចទេ',
+  "Sign-in isn't available right now. Try again soon.":
+    'ឥឡូវនេះមិនអាចចូលគណនីបានទេ។ សូមព្យាយាមម្ដងទៀតបន្តិចក្រោយ។',
+  "We couldn't load your account.": 'យើងមិនអាចបើកគណនីរបស់អ្នកបានទេ។',
+  'Try again': 'ព្យាយាមម្ដងទៀត',
+  'Loading…': 'កំពុងផ្ទុក…',
+
+  // Home
+  'Post a task and get offers from people nearby.': 'ប្រកាសការងារ ហើយទទួលសំណើពីអ្នកនៅជិត។',
+  'Get your task done by someone nearby': 'រកអ្នកនៅជិតជួយធ្វើការងាររបស់អ្នក',
+  'Post a task, compare offers from local workers, and pick the one you like.':
+    'ប្រកាសការងារ ប្រៀបធៀបសំណើពីអ្នកធ្វើការនៅជិត រួចជ្រើសរើសមួយដែលអ្នកពេញចិត្ត។',
+  'Post a task': 'ប្រកាសការងារ',
+  'Open tasks near Phnom Penh': 'ការងារនៅជិតភ្នំពេញ',
+  'Open tasks near you': 'ការងារនៅជិតអ្នក',
+  'Use my location': 'ប្រើទីតាំងរបស់ខ្ញុំ',
+  "We couldn't get your location.": 'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។',
+  "We couldn't load tasks. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញការងារបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  'Open tasks in your work area': 'ការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
+  'Show my work area': 'បង្ហាញតំបន់ធ្វើការរបស់ខ្ញុំ',
+  'No open tasks within {distance} km yet.': 'មិនទាន់មានការងារក្នុងរង្វង់ {distance} គ.ម. ទេ។',
+  'Want more work? Tell people what you can do.':
+    'ចង់បានការងារច្រើនជាងនេះទេ? ប្រាប់គេថាអ្នកចេះធ្វើអ្វីខ្លះ។',
+  'Set up your worker profile': 'បង្កើតប្រវត្តិរូបអ្នកធ្វើការ',
+  'under 1 km away': 'ចម្ងាយតិចជាង 1 គ.ម.',
+  '{distance} km away': 'ចម្ងាយ {distance} គ.ម.',
+
+  // Welcome
+  'Welcome to Jouy': 'សូមស្វាគមន៍មកកាន់ Jouy',
+  'Your name': 'ឈ្មោះរបស់អ្នក',
+  'How will you use Jouy?': 'តើអ្នកចង់ប្រើ Jouy ដើម្បីអ្វី?',
+  'I need help with tasks': 'ខ្ញុំត្រូវការគេជួយធ្វើការងារ',
+  'I want to do tasks': 'ខ្ញុំចង់ធ្វើការងារឱ្យគេ',
+  Both: 'ទាំងពីរ',
+  'Create account': 'បង្កើតគណនី',
+  'Creating…': 'កំពុងបង្កើត…',
+  'Sign in first to set up your account.': 'សូមចូលគណនីជាមុនសិន។',
+  "We couldn't create your account. Please try again.":
+    'យើងមិនអាចបង្កើតគណនីរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Posting a task
+  "Sign in to post a task. You'll come straight back here.":
+    'សូមចូលគណនីដើម្បីប្រកាសការងារ។ បន្ទាប់មកអ្នកនឹងត្រឡប់មកទីនេះវិញ។',
+  "We couldn't load your account. Try again from the top of the page.":
+    'យើងមិនអាចបើកគណនីរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀតនៅខាងលើទំព័រ។',
+  Title: 'ចំណងជើង',
+  Description: 'ការពិពណ៌នា',
+  Category: 'ប្រភេទ',
+  'Choose a category': 'ជ្រើសរើសប្រភេទ',
+  Budget: 'ថវិកា',
+  Currency: 'រូបិយប័ណ្ណ',
+  'US dollars ($)': 'ដុល្លារ ($)',
+  'Riel (៛)': 'រៀល (៛)',
+  Area: 'តំបន់',
+  'Everyone can see this, so leave out the house number.': 'អ្នករាល់គ្នាអាចមើលឃើញ ដូច្នេះកុំដាក់លេខផ្ទះ។',
+  Location: 'ទីតាំង',
+  'Other people see it only to about 1 km.': 'អ្នកដទៃឃើញត្រឹមទីតាំងប្រហាក់ប្រហែល ក្នុងរង្វង់ 1 គ.ម.។',
+  Latitude: 'រយៈទទឹង',
+  Longitude: 'រយៈបណ្ដោយ',
+  'Due date (optional)': 'ថ្ងៃកំណត់ (មិនបាច់បំពេញក៏បាន)',
+  'You can add photos after posting.': 'អ្នកអាចបន្ថែមរូបថតបាន បន្ទាប់ពីប្រកាសរួច។',
+  'Post task': 'ប្រកាស',
+  'Posting…': 'កំពុងប្រកាស…',
+  'Please check the form.': 'សូមពិនិត្យព័ត៌មានដែលបានបំពេញម្ដងទៀត។',
+  "We couldn't load the categories. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញប្រភេទការងារបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  "We couldn't get your location. Type it instead.": 'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។ សូមបំពេញដោយខ្លួនឯង។',
+  "We couldn't post your task. Please try again.":
+    'យើងមិនអាចប្រកាសការងាររបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // A task
+  'Area: {area}': 'តំបន់៖ {area}',
+  'Due: {date}': 'ថ្ងៃកំណត់៖ {date}',
+  'Posted by {name} on {date}': 'ប្រកាសដោយ {name} នៅ {date}',
+  'Photo {number} of the task': 'រូបថតការងារទី {number}',
+  "We couldn't find this page": 'រកទំព័រនេះមិនឃើញទេ',
+  'The task may have been removed, or the link is wrong.': 'ការងារនេះប្រហែលជាត្រូវបានលុប ឬតំណមិនត្រឹមត្រូវ។',
+  'Back to tasks': 'ត្រឡប់ទៅបញ្ជីការងារ',
+  open: 'កំពុងរកអ្នកធ្វើ',
+  assigned: 'មានអ្នកធ្វើហើយ',
+  completed: 'បានបញ្ចប់',
+  cancelled: 'បានលុបចោល',
+  'Mark as done': 'ការងាររួចរាល់',
+  "Mark this task as done? You can't undo this.": 'តើការងារនេះរួចរាល់ហើយមែនទេ? អ្នកមិនអាចកែវិញបានទេ។',
+  'Cancel task': 'លុបចោលការងារ',
+  "Cancel this task? You can't undo this.": 'តើអ្នកចង់លុបចោលការងារនេះមែនទេ? អ្នកមិនអាចកែវិញបានទេ។',
+  'Something went wrong. Please try again.': 'មានបញ្ហាអ្វីមួយ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Photos
+  'Your photos': 'រូបថតរបស់អ្នក',
+  'Add photos (up to {room} more). Everyone can see them.':
+    'បន្ថែមរូបថត (បានដល់ {room} សន្លឹកទៀត)។ អ្នករាល់គ្នាអាចមើលឃើញ។',
+  'Choose photos': 'ជ្រើសរើសរូបថត',
+  'Saving…': 'កំពុងរក្សាទុក…',
+  'Remove photo {number}': 'លុបរូបថតទី {number}',
+  "We couldn't read {file}. Try a JPEG or PNG photo.":
+    'យើងមិនអាចបើក {file} បានទេ។ សូមសាករូបថតប្រភេទ JPEG ឬ PNG។',
+  'A task can have up to {max} photos.': 'ការងារមួយអាចមានរូបថតច្រើនបំផុត {max} សន្លឹក។',
+
+  // Offers
+  Offers: 'សំណើ',
+  'Make an offer': 'ដាក់សំណើ',
+  'Sign in to make an offer': 'ចូលគណនីដើម្បីដាក់សំណើ',
+  'Your price': 'តម្លៃរបស់អ្នក',
+  Message: 'សារ',
+  'Send offer': 'ផ្ញើសំណើ',
+  'Sending…': 'កំពុងផ្ញើ…',
+  'Loading offers…': 'កំពុងផ្ទុកសំណើ…',
+  'No offers yet.': 'មិនទាន់មានសំណើទេ។',
+  'Your offer': 'សំណើរបស់អ្នក',
+  Accept: 'យល់ព្រម',
+  Withdraw: 'ដកសំណើវិញ',
+  "Accept {name}'s offer? The other offers will be declined.":
+    'យល់ព្រមលើសំណើរបស់ {name} មែនទេ? សំណើផ្សេងទៀតនឹងត្រូវបដិសេធ។',
+  "Withdraw your offer? You can't make another one here.":
+    'ដកសំណើរបស់អ្នកវិញមែនទេ? អ្នកមិនអាចដាក់សំណើម្ដងទៀតលើការងារនេះបានទេ។',
+  pending: 'កំពុងរង់ចាំ',
+  accepted: 'បានយល់ព្រម',
+  declined: 'បានបដិសេធ',
+  withdrawn: 'បានដកវិញ',
+  'no reviews yet': 'មិនទាន់មានការវាយតម្លៃ',
+  '{rating} out of 5, 1 review': '{rating} លើ 5 ការវាយតម្លៃ 1',
+  '{rating} out of 5, {count} reviews': '{rating} លើ 5 ការវាយតម្លៃ {count}',
+  "We couldn't load the offers. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញសំណើបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  "We couldn't send your offer.": 'យើងមិនអាចផ្ញើសំណើរបស់អ្នកបានទេ។',
+  "We couldn't send your offer. Please try again.": 'យើងមិនអាចផ្ញើសំណើរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Messages
+  Messages: 'សារ',
+  You: 'អ្នក',
+  'New message': 'សារថ្មី',
+  Send: 'ផ្ញើ',
+  'Loading messages…': 'កំពុងផ្ទុកសារ…',
+  'No messages yet.': 'មិនទាន់មានសារទេ។',
+  "We couldn't load new messages. Trying again soon.":
+    'យើងមិនអាចបង្ហាញសារថ្មីបានទេ។ នឹងព្យាយាមម្ដងទៀតបន្តិចក្រោយ។',
+  "We couldn't send your message. Please try again.": 'យើងមិនអាចផ្ញើសាររបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Reviews
+  Reviews: 'ការវាយតម្លៃ',
+  'Loading reviews…': 'កំពុងផ្ទុកការវាយតម្លៃ…',
+  '{rating} out of 5': '{rating} លើ 5',
+  Rating: 'ពិន្ទុ',
+  'Choose a rating': 'ជ្រើសរើសពិន្ទុ',
+  '5 – Excellent': '5 – ល្អឥតខ្ចោះ',
+  '4 – Good': '4 – ល្អ',
+  '3 – OK': '3 – ធម្មតា',
+  '2 – Poor': '2 – មិនសូវល្អ',
+  '1 – Very poor': '1 – មិនល្អសោះ',
+  Comment: 'មតិ',
+  'Leave review': 'ផ្ញើការវាយតម្លៃ',
+  "We couldn't load the reviews. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញការវាយតម្លៃបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  "We couldn't save your review. Please try again.":
+    'យើងមិនអាចរក្សាទុកការវាយតម្លៃរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Worker profiles
+  'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
+  'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',
+  'People see this when you make an offer.': 'គេឃើញព័ត៌មាននេះ ពេលអ្នកដាក់សំណើ។',
+  'Sign in to set up your worker profile.': 'សូមចូលគណនី ដើម្បីបង្កើតប្រវត្តិរូបអ្នកធ្វើការ។',
+  "Sign in to see this worker's profile.": 'សូមចូលគណនី ដើម្បីមើលប្រវត្តិរូបអ្នកធ្វើការនេះ។',
+  "This person hasn't set up a worker profile": 'អ្នកនេះមិនទាន់មានប្រវត្តិរូបអ្នកធ្វើការទេ',
+  'What can you do?': 'តើអ្នកចេះធ្វើអ្វីខ្លះ?',
+  'About you (optional)': 'អំពីអ្នក (មិនបាច់បំពេញក៏បាន)',
+  'Your experience, tools and when you are free. Leave out your phone number.':
+    'បទពិសោធន៍ ឧបករណ៍ និងពេលទំនេររបស់អ្នក។ កុំដាក់លេខទូរស័ព្ទ។',
+  'Where do you work?': 'តើអ្នកធ្វើការនៅឯណា?',
+  'Nobody else sees this place. We keep it only to about 1 km.':
+    'អ្នកដទៃមើលមិនឃើញទីតាំងនេះទេ។ យើងរក្សាទុកតែទីតាំងប្រហាក់ប្រហែល ក្នុងរង្វង់ 1 គ.ម.។',
+  'How far will you travel?': 'តើអ្នកអាចធ្វើដំណើរឆ្ងាយប៉ុនណា?',
+  '{distance} km': '{distance} គ.ម.',
+  'Save profile': 'រក្សាទុក',
+  'Your profile is saved.': 'ប្រវត្តិរូបរបស់អ្នកបានរក្សាទុកហើយ។',
+  'See what other people see': 'មើលអ្វីដែលអ្នកដទៃឃើញ',
+  'Find tasks in your work area': 'រកការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
+  'Change your profile': 'កែប្រវត្តិរូបរបស់អ្នក',
+  Skills: 'ជំនាញ',
+  'Travels up to {distance} km': 'ធ្វើដំណើរបានដល់ {distance} គ.ម.',
+  "We couldn't load your profile. Please refresh the page.":
+    'យើងមិនអាចបើកប្រវត្តិរូបរបស់អ្នកបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  "We couldn't save your profile. Please try again.":
+    'យើងមិនអាចរក្សាទុកប្រវត្តិរូបរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'Choose at least one skill': 'សូមជ្រើសរើសជំនាញយ៉ាងតិចមួយ',
+  'Choose skills from the list': 'សូមជ្រើសរើសជំនាញពីបញ្ជី',
+  'Choose how far you will travel': 'សូមជ្រើសរើសចម្ងាយដែលអ្នកអាចធ្វើដំណើរ',
+
+  // Form problems, from the shared rules
+  'Enter your name': 'សូមបំពេញឈ្មោះរបស់អ្នក',
+  'Choose how you will use Jouy': 'សូមជ្រើសរើសរបៀបប្រើ Jouy',
+  'Use at least 5 characters': 'សូមសរសេរយ៉ាងតិច 5 តួអក្សរ',
+  'Use 80 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 80 តួអក្សរ',
+  'Use 100 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 100 តួអក្សរ',
+  'Use 200 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 200 តួអក្សរ',
+  'Use 500 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 500 តួអក្សរ',
+  'Use 1,000 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 1,000 តួអក្សរ',
+  'Use 2,000 characters or fewer': 'សូមសរសេរមិនឱ្យលើស 2,000 តួអក្សរ',
+  'Enter an amount, such as 12.50': 'សូមបំពេញចំនួនទឹកប្រាក់ ឧទាហរណ៍ 12.50',
+  'Enter whole riel, such as 50,000': 'សូមបំពេញចំនួនរៀល ឧទាហរណ៍ 50,000',
+  'Enter a whole number': 'សូមបំពេញចំនួនគត់',
+  'Enter an amount above 0': 'សូមបំពេញចំនួនធំជាង 0',
+  'Enter a smaller amount': 'សូមបំពេញចំនួនតូចជាងនេះ',
+  'Choose US dollars or riel': 'សូមជ្រើសរើសដុល្លារ ឬរៀល',
+  'Enter the area': 'សូមបំពេញតំបន់',
+  'Enter a latitude, or use your location': 'សូមបំពេញរយៈទទឹង ឬប្រើទីតាំងរបស់អ្នក',
+  'Enter a longitude, or use your location': 'សូមបំពេញរយៈបណ្ដោយ ឬប្រើទីតាំងរបស់អ្នក',
+  'Choose a place in Cambodia': 'សូមជ្រើសរើសទីតាំងនៅក្នុងប្រទេសកម្ពុជា',
+  'Enter a date': 'សូមបំពេញកាលបរិច្ឆេទ',
+  'Choose a date after today': 'សូមជ្រើសរើសថ្ងៃបន្ទាប់ពីថ្ងៃនេះ',
+  'Write a short message': 'សូមសរសេរសារខ្លីមួយ',
+  'Write a message': 'សូមសរសេរសារ',
+  'Write a short comment': 'សូមសរសេរមតិខ្លីមួយ',
+  'Choose a rating from 1 to 5': 'សូមជ្រើសរើសពិន្ទុពី 1 ដល់ 5',
+
+  // Refusals from the API
+  'This task is no longer open': 'ការងារនេះលែងទទួលសំណើហើយ',
+  'You have already made an offer on this task': 'អ្នកបានដាក់សំណើលើការងារនេះរួចហើយ',
+  'This offer is no longer available': 'សំណើនេះលែងមានទៀតហើយ',
+  'Only a pending offer can be withdrawn': 'អ្នកអាចដកបានតែសំណើដែលកំពុងរង់ចាំប៉ុណ្ណោះ',
+  'A task can have up to 5 photos': 'ការងារមួយអាចមានរូបថតច្រើនបំផុត 5 សន្លឹក',
+  'This photo was already added': 'រូបថតនេះត្រូវបានបន្ថែមរួចហើយ',
+  'Photos can only change while the task is open': 'អ្នកអាចប្ដូររូបថតបានតែពេលការងារកំពុងរកអ្នកធ្វើ',
+  "This task is open, so it can't be completed": 'ការងារនេះមិនទាន់មានអ្នកធ្វើ ដូច្នេះមិនអាចបញ្ចប់បានទេ',
+  "This task is completed, so it can't be completed": 'ការងារនេះបានបញ្ចប់រួចហើយ',
+  "This task is cancelled, so it can't be completed": 'ការងារនេះត្រូវបានលុបចោលហើយ ដូច្នេះមិនអាចបញ្ចប់បានទេ',
+  "This task is completed, so it can't be cancelled": 'ការងារនេះបានបញ្ចប់ហើយ ដូច្នេះមិនអាចលុបចោលបានទេ',
+  "This task is cancelled, so it can't be cancelled": 'ការងារនេះត្រូវបានលុបចោលរួចហើយ',
+} as const;

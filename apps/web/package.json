@@ -10,10 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.32.0",
-    "@azure/msal-react": "^5.9.1",
     "@jouy/shared": "workspace:*",
     "next": "^16.5.3",
+    "oidc-client-ts": "^3.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

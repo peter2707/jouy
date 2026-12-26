@@ -24,11 +24,15 @@ which is the gap this fills.
 | 4   | Message         | Poster and accepted worker | Simple messages on the task page. The page refreshes to show new ones.                         |
 | 5   | Review          | Poster and accepted worker | After the poster marks the task complete, each rates the other 1 to 5 with a comment.          |
 
+Before anything else, a visitor picks a language (Khmer, English or Chinese) and then a country, so
+nobody has to read a language they don't know. Cambodia is the only country for now.
+
 Around these sit sign-up and sign-in with email, a worker profile (skills, bio, service area), and
 browsing open tasks near a location.
 
 ## Rules the API enforces
 
+- Only signed-in people can open a worker's profile, and it never shows where they are or their email.
 - Only the poster sees the offers on a task and accepts one.
 - Only the poster and the accepted worker can message each other.
 - A task can be cancelled while it is open or assigned.
@@ -61,4 +65,3 @@ These checks live in the API, not only in the website, so the mobile app gets th
 
 - Product name: Jouy, from the Khmer word for "help".
 - Launch area: one city first, such as Phnom Penh, or the whole country.
-- Languages: Khmer and English from day one, or English first with Khmer before the beta.

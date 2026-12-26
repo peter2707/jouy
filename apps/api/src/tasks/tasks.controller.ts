@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
@@ -21,9 +22,6 @@ import { TasksService } from './tasks.service';
 
 /**
  * Tasks. Browsing is public; posting needs a registered account.
- *
- * Later: PATCH /tasks/:id, POST /tasks/:id/cancel, POST /tasks/:id/complete,
- * POST /tasks/:id/photos/upload-url (short-lived Blob Storage link).
  */
 @Controller('tasks')
 export class TasksController {
@@ -46,5 +44,19 @@ export class TasksController {
   @Get(':id')
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.tasks.get(id);
+  }
+
+  @Post(':id/complete')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  complete(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.tasks.complete(user.subject, id);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  cancel(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.tasks.cancel(user.subject, id);
   }
 }

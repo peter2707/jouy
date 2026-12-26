@@ -1,14 +1,11 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { OffersController } from './offers.controller';
+import { OffersService } from './offers.service';
 
-/**
- * Offers.
- *
- * TODO(feature: offers):
- * - POST /tasks/:id/offers: a worker offers on an open task (not their own task).
- * - GET /tasks/:id/offers: poster only.
- * - POST /offers/:id/accept: poster only. In one transaction, accept this offer,
- *   decline the others and set the task to assigned.
- * - POST /offers/:id/withdraw: the worker who made it, while pending.
- */
-@Module({})
+@Module({
+  imports: [AuthModule],
+  controllers: [OffersController],
+  providers: [OffersService],
+})
 export class OffersModule {}

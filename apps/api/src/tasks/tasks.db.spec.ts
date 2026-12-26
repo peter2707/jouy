@@ -1,11 +1,8 @@
-import { ExecutionContext, INestApplication, UnauthorizedException } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from '../app.module';
-import { AuthenticatedRequest, AuthGuard } from '../auth/auth.guard';
 import { PrismaService } from '../database/prisma.service';
+import { addCategory, addUser, clearDatabase, startTestApp } from '../testing/db-app';
 
-// Runs against the real jouy_test database. A fake guard signs in as the x-test-user header.
 describe('Tasks API', () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -24,47 +21,14 @@ describe('Tasks API', () => {
   };
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideGuard(AuthGuard)
-      .useValue({
-        canActivate: (context: ExecutionContext) => {
-          const req = context.switchToHttp().getRequest<AuthenticatedRequest>();
-          const subject = req.headers['x-test-user'];
-          if (typeof subject !== 'string') {
-            throw new UnauthorizedException();
-          }
-          req.user = { subject };
-          return true;
-        },
-      })
-      .compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
+    app = await startTestApp();
     prisma = app.get(PrismaService);
-    const [{ name }] = await prisma.$queryRaw<
-      { name: string }[]
-    >`SELECT current_database() AS name`;
-    if (name !== 'jouy_test') {
-      throw new Error(`Refusing to clear the ${name} database`);
-    }
   });
 
   beforeEach(async () => {
-    await prisma.task.deleteMany();
-    await prisma.user.deleteMany();
-    await prisma.category.deleteMany();
-    await prisma.user.create({
-      data: {
-        authSubject: 'poster',
-        email: 'poster@example.test',
-        name: 'Test Poster',
-        role: 'poster',
-        language: 'km',
-      },
-    });
-    const cleaning = await prisma.category.create({
-      data: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
-    });
+    await clearDatabase(prisma);
+    await addUser(prisma, 'poster', 'Test Poster');
+    const cleaning = await addCategory(prisma);
     good = {
       title: 'Clean my apartment',
       description: 'Two bedrooms',
@@ -84,7 +48,13 @@ describe('Tasks API', () => {
     const res = await api().get('/categories');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { id: good.categoryId, slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+      {
+        id: good.categoryId,
+        slug: 'cleaning',
+        nameEn: 'Cleaning',
+        nameKm: 'សម្អាត',
+        nameZh: '清洁',
+      },
     ]);
   });
 
@@ -119,7 +89,8 @@ describe('Tasks API', () => {
       createdAt: expect.stringMatching(/^\d{4}-.*Z$/),
       addressText: 'BKK1, Phnom Penh',
       approximateLocation: { latitude: 11.56, longitude: 104.93 },
-      category: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត' },
+      category: { slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' },
+      photos: [],
       poster: { name: 'Test Poster' },
     });
   });
