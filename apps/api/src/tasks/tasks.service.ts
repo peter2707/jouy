@@ -17,6 +17,7 @@ import type {
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { PhotoStorage } from '../photos/photo-storage.service';
 import { PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
 
@@ -39,6 +40,7 @@ export class TasksService {
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
     private readonly photos: PhotosService,
+    private readonly storage: PhotoStorage,
   ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
@@ -133,7 +135,7 @@ export class TasksService {
       return photos.map((photo) => photo.blobPath);
     });
     // Only after the task is really gone, so a failure above can't leave it without its photos.
-    await this.photos.deleteFiles(files);
+    await this.storage.deleteAll(files);
   }
 
   /**

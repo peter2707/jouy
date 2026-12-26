@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useAuth } from './auth-provider';
+import { Avatar } from './avatar';
 import { useText } from './choices-provider';
 import { LanguageMenu } from './language-menu';
 
@@ -40,8 +41,9 @@ export function SiteHeader() {
           </>
         )}
         {profile && (
-          <Link href="/profile" className="person" title={t('Your worker profile')}>
-            {profile.name}
+          <Link href="/account" className="person" title={t('Your account')}>
+            <Avatar url={profile.photoUrl} size={36} />
+            <span>{profile.name}</span>
           </Link>
         )}
         {(status === 'ready' || status === 'unregistered' || status === 'error') && (

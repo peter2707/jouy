@@ -73,6 +73,7 @@ describe('Worker profiles API', () => {
       skills: [{ slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' }],
       bio: 'I have my own supplies',
       serviceRadiusKm: 10,
+      photoUrl: null,
       averageRating: 4,
       reviewCount: 1,
     });
@@ -86,6 +87,19 @@ describe('Worker profiles API', () => {
     expect((await request(server).put('/me/worker-profile').send(good)).status).toBe(401);
     expect((await get(`/workers/${workerId}`, 'stranger')).status).toBe(403);
     expect((await save(good, 'stranger')).status).toBe(403);
+  });
+
+  it('is closed to someone who only posts tasks, and hidden until they work again', async () => {
+    await save();
+    const setRole = (role: 'poster' | 'worker') =>
+      prisma.user.update({ where: { id: workerId }, data: { role } });
+    await setRole('poster');
+    expect((await get('/me/worker-profile', 'worker')).status).toBe(403);
+    expect((await save({ ...good, bio: 'Changed' })).status).toBe(403);
+    expect((await get(`/workers/${workerId}`, 'poster')).status).toBe(404);
+
+    await setRole('worker');
+    expect((await get('/me/worker-profile', 'worker')).body.bio).toBe(good.bio);
   });
 
   it('returns 404 for someone without a profile, and 400 for a malformed id', async () => {

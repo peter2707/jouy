@@ -1,4 +1,4 @@
-import type { Category, Language, RatingSummary } from '@jouy/shared';
+import type { Category, Language } from '@jouy/shared';
 import { km } from './km';
 import { zh } from './zh';
 
@@ -38,14 +38,4 @@ export const getTranslator = (language: Language): Translator => translators[lan
 
 export function categoryName(category: Omit<Category, 'id'>, language: Language): string {
   return { km: category.nameKm, en: category.nameEn, zh: category.nameZh }[language];
-}
-
-export function ratingText({ averageRating, reviewCount }: RatingSummary, t: Translator['t']) {
-  if (averageRating === null) {
-    return t('no reviews yet');
-  }
-  const rating = averageRating.toFixed(1);
-  return reviewCount === 1
-    ? t('{rating} out of 5, 1 review', { rating })
-    : t('{rating} out of 5, {count} reviews', { rating, count: reviewCount });
 }

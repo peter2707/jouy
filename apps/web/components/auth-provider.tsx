@@ -15,6 +15,8 @@ export interface Profile {
   role: UserRole;
   language: Language;
   country: Country;
+  /** Null shows the default picture. */
+  photoUrl: string | null;
 }
 
 type AuthStatus =

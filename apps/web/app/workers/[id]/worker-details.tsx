@@ -4,9 +4,11 @@ import { travelsAnywhere, type PublicWorker } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../components/auth-provider';
+import { Avatar } from '../../../components/avatar';
 import { CategoryIcon } from '../../../components/category-icon';
 import { useText } from '../../../components/choices-provider';
-import { categoryName, ratingText } from '../../../lib/i18n/translate';
+import { RatingStars } from '../../../components/stars';
+import { categoryName } from '../../../lib/i18n/translate';
 
 export function WorkerDetails({ workerId }: { workerId: string }) {
   const { callApi, profile } = useAuth();
@@ -56,9 +58,12 @@ export function WorkerDetails({ workerId }: { workerId: string }) {
 
   return (
     <>
-      <div>
-        <h1>{worker.name}</h1>
-        <p className="muted">{ratingText(worker, t)}</p>
+      <div className="person-row">
+        <Avatar url={worker.photoUrl} size={96} />
+        <div>
+          <h1>{worker.name}</h1>
+          <RatingStars {...worker} />
+        </div>
       </div>
       <section className="panel">
         <h2>{t('Skills')}</h2>

@@ -171,8 +171,6 @@ export const zh: Record<Text, string> = {
   declined: '已拒绝',
   withdrawn: '已撤回',
   'no reviews yet': '暂无评价',
-  '{rating} out of 5, 1 review': '{rating} 分（满分 5 分），1 条评价',
-  '{rating} out of 5, {count} reviews': '{rating} 分（满分 5 分），{count} 条评价',
   "We couldn't load the offers. Please refresh the page.": '无法加载报价，请刷新页面。',
   "We couldn't send your offer.": '无法发送您的报价。',
   "We couldn't send your offer. Please try again.": '无法发送您的报价，请重试。',
@@ -193,15 +191,32 @@ export const zh: Record<Text, string> = {
   '{rating} out of 5': '{rating} 分（满分 5 分）',
   Rating: '评分',
   'Choose a rating': '请选择评分',
-  '5 – Excellent': '5 – 非常好',
-  '4 – Good': '4 – 好',
-  '3 – OK': '3 – 一般',
-  '2 – Poor': '2 – 差',
-  '1 – Very poor': '1 – 非常差',
   Comment: '评语',
   'Leave review': '提交评价',
   "We couldn't load the reviews. Please refresh the page.": '无法加载评价，请刷新页面。',
   "We couldn't save your review. Please try again.": '无法保存您的评价，请重试。',
+
+  // People and stars
+  Excellent: '非常好',
+  Good: '好',
+  OK: '一般',
+  Poor: '差',
+  'Very poor': '非常差',
+  '1 review': '1 条评价',
+  '{count} reviews': '{count} 条评价',
+  'Posted by': '发布者',
+  'Your account': '您的账户',
+  'Sign in to see your account.': '请先登录，再查看您的账户。',
+  'Signed-in people can see your picture and name.': '已登录的用户可以看到您的头像和姓名。',
+  'Add a picture': '添加头像',
+  'Change picture': '更换头像',
+  'Remove picture': '删除头像',
+  "We couldn't read this photo. Try a JPEG or PNG photo.":
+    '无法读取此照片，请使用 JPEG 或 PNG 格式的照片。',
+  'If you only need help, your worker profile is hidden. Nothing is deleted.':
+    '如果您只需要帮忙，您的接单资料会被隐藏，但不会删除。',
+  'This page is for workers. To do tasks too, change how you use Jouy.':
+    '此页面仅供接单人使用。如果您也想接任务，请更改您使用 Jouy 的方式。',
 
   // Worker profiles
   'Your worker profile': '您的接单资料',

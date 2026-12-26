@@ -6,6 +6,7 @@ import {
   workerProfileSchema,
   type WorkerProfile,
 } from '@jouy/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
@@ -22,9 +23,22 @@ import { useWorkerProfile } from '../../lib/use-worker-profile';
 const DISTANCES = [2, 5, 10, 20, MAX_RADIUS_KM];
 
 export function ProfileForm() {
+  const { profile: account } = useAuth();
   const { t } = useText();
   const { profile, failed } = useWorkerProfile();
 
+  if (account?.role === 'poster') {
+    return (
+      <>
+        <p className="panel">
+          {t('This page is for workers. To do tasks too, change how you use Jouy.')}
+        </p>
+        <Link href="/account" className="button">
+          {t('Your account')}
+        </Link>
+      </>
+    );
+  }
   if (failed) {
     return (
       <p role="alert" className="problem">
@@ -85,6 +99,7 @@ function Fields({ start }: { start: WorkerProfile | null }) {
 
   return (
     <form onSubmit={submit} noValidate className="stack">
+      <p className="muted">{t('People see this when you make an offer.')}</p>
       <fieldset aria-describedby="skills-error">
         <legend>{t('What can you do?')}</legend>
         {categoriesFailed && (

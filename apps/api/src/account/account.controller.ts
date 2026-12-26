@@ -1,0 +1,46 @@
+import { Body, Controller, Delete, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  addPhotoSchema,
+  changeRoleSchema,
+  type AddPhotoInput,
+  type ChangeRoleInput,
+} from '@jouy/shared';
+import { AuthGuard, CurrentUser } from '../auth/auth.guard';
+import type { TokenUser } from '../auth/token-verifier.service';
+import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { AccountService } from './account.service';
+
+@Controller('me')
+@UseGuards(AuthGuard)
+export class AccountController {
+  constructor(private readonly account: AccountService) {}
+
+  @Patch()
+  @HttpCode(204)
+  changeRole(
+    @CurrentUser() user: TokenUser,
+    @Body(new ZodValidationPipe(changeRoleSchema)) body: ChangeRoleInput,
+  ) {
+    return this.account.changeRole(user.subject, body);
+  }
+
+  @Post('photo/upload-url')
+  startPhoto(@CurrentUser() user: TokenUser) {
+    return this.account.startPhoto(user.subject);
+  }
+
+  @Post('photo')
+  @HttpCode(204)
+  setPhoto(
+    @CurrentUser() user: TokenUser,
+    @Body(new ZodValidationPipe(addPhotoSchema)) body: AddPhotoInput,
+  ) {
+    return this.account.setPhoto(user.subject, body.photoId);
+  }
+
+  @Delete('photo')
+  @HttpCode(204)
+  removePhoto(@CurrentUser() user: TokenUser) {
+    return this.account.removePhoto(user.subject);
+  }
+}

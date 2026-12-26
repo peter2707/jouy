@@ -8,14 +8,13 @@ import {
   type TaskStatus,
   type TaskViewer,
 } from '@jouy/shared';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { ratingText } from '../lib/i18n/translate';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
+import { Person } from './person';
 import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
@@ -130,7 +129,14 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
     );
   }
 
-  const { isPoster, myOffer, offers } = loaded;
+  const { isPoster, poster, myOffer, offers } = loaded;
+  // Workers can see who they would work for.
+  const postedBy = (
+    <section className="panel">
+      <h2>{t('Posted by')}</h2>
+      <Person person={poster} />
+    </section>
+  );
   if (isPoster) {
     return (
       <>
@@ -144,16 +150,10 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
           <ul>
             {offers.map((offer) => (
               <li key={offer.id} className="item">
-                <div>
-                  {offer.worker.hasProfile ? (
-                    <Link href={`/workers/${offer.worker.id}`}>
-                      <strong>{offer.worker.name}</strong>
-                    </Link>
-                  ) : (
-                    <strong>{offer.worker.name}</strong>
-                  )}{' '}
-                  <span className="muted small">{ratingText(offer.worker, t)}</span>
-                </div>
+                <Person
+                  person={offer.worker}
+                  href={offer.worker.hasProfile ? `/workers/${offer.worker.id}` : undefined}
+                />
                 <OfferSummary offer={offer} />
                 {taskStatus === 'open' && offer.status === 'pending' && (
                   <button
@@ -188,6 +188,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   if (myOffer) {
     return (
       <>
+        {postedBy}
         <section className="panel">
           <h2>{t('Your offer')}</h2>
           {alert}
@@ -218,14 +219,17 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   }
 
   if (taskStatus !== 'open') {
-    return null;
+    return postedBy;
   }
   return (
-    <section className="panel">
-      <h2>{t('Make an offer')}</h2>
-      {alert}
-      <OfferForm taskId={taskId} onSent={reload} />
-    </section>
+    <>
+      {postedBy}
+      <section className="panel">
+        <h2>{t('Make an offer')}</h2>
+        {alert}
+        <OfferForm taskId={taskId} onSent={reload} />
+      </section>
+    </>
   );
 }
 

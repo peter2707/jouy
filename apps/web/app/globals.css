@@ -182,14 +182,28 @@ main > *,
 }
 
 .site-header .person {
-  /* Shrinks first, so the header stays on one row on a small phone. */
-  flex: 1 1 3rem;
-  max-width: fit-content;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   font-weight: 600;
-  line-height: 44px;
+}
+
+.site-header .person > span:last-child {
+  max-width: 9rem;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* On a small phone the picture is enough, and the name is still read out. */
+@media (max-width: 479px) {
+  .site-header .person > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 
 .site-header .notice {
@@ -586,6 +600,106 @@ legend {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* People */
+
+.avatar {
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #b9d8ca;
+  color: var(--green);
+}
+
+.avatar > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person-row > :last-child {
+  min-width: 0;
+}
+
+.account-photo {
+  justify-items: center;
+  text-align: center;
+}
+
+.account-photo .row {
+  justify-content: center;
+}
+
+/* Stars */
+
+.rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+
+.stars {
+  display: inline-flex;
+  vertical-align: -0.2em;
+}
+
+.stars svg {
+  width: 20px;
+  height: 20px;
+}
+
+.star-empty {
+  fill: #ffffff;
+  stroke: #8a6a12;
+  stroke-width: 1.2;
+}
+
+.star-full {
+  fill: var(--marigold);
+  stroke: #8a6a12;
+  stroke-width: 1.2;
+}
+
+.star-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.star-picker label {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.star-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.star-picker label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
 }
 
 /* A task */

@@ -180,8 +180,6 @@ export const km = {
   declined: 'បានបដិសេធ',
   withdrawn: 'បានដកវិញ',
   'no reviews yet': 'មិនទាន់មានការវាយតម្លៃ',
-  '{rating} out of 5, 1 review': '{rating} លើ 5 ការវាយតម្លៃ 1',
-  '{rating} out of 5, {count} reviews': '{rating} លើ 5 ការវាយតម្លៃ {count}',
   "We couldn't load the offers. Please refresh the page.":
     'យើងមិនអាចបង្ហាញសំណើបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't send your offer.": 'យើងមិនអាចផ្ញើសំណើរបស់អ្នកបានទេ។',
@@ -204,17 +202,34 @@ export const km = {
   '{rating} out of 5': '{rating} លើ 5',
   Rating: 'ពិន្ទុ',
   'Choose a rating': 'ជ្រើសរើសពិន្ទុ',
-  '5 – Excellent': '5 – ល្អឥតខ្ចោះ',
-  '4 – Good': '4 – ល្អ',
-  '3 – OK': '3 – ធម្មតា',
-  '2 – Poor': '2 – មិនសូវល្អ',
-  '1 – Very poor': '1 – មិនល្អសោះ',
   Comment: 'មតិ',
   'Leave review': 'ផ្ញើការវាយតម្លៃ',
   "We couldn't load the reviews. Please refresh the page.":
     'យើងមិនអាចបង្ហាញការវាយតម្លៃបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't save your review. Please try again.":
     'យើងមិនអាចរក្សាទុកការវាយតម្លៃរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // People and stars
+  Excellent: 'ល្អឥតខ្ចោះ',
+  Good: 'ល្អ',
+  OK: 'ធម្មតា',
+  Poor: 'មិនសូវល្អ',
+  'Very poor': 'មិនល្អសោះ',
+  '1 review': 'ការវាយតម្លៃ 1',
+  '{count} reviews': 'ការវាយតម្លៃ {count}',
+  'Posted by': 'ប្រកាសដោយ',
+  'Your account': 'គណនីរបស់អ្នក',
+  'Sign in to see your account.': 'សូមចូលគណនី ដើម្បីមើលគណនីរបស់អ្នក។',
+  'Signed-in people can see your picture and name.': 'អ្នកដែលបានចូលគណនី អាចមើលឃើញរូប និងឈ្មោះរបស់អ្នក។',
+  'Add a picture': 'បន្ថែមរូប',
+  'Change picture': 'ប្ដូររូប',
+  'Remove picture': 'លុបរូប',
+  "We couldn't read this photo. Try a JPEG or PNG photo.":
+    'យើងមិនអាចបើករូបថតនេះបានទេ។ សូមសាករូបថតប្រភេទ JPEG ឬ PNG។',
+  'If you only need help, your worker profile is hidden. Nothing is deleted.':
+    'បើអ្នកគ្រាន់តែត្រូវការគេជួយ ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នកនឹងត្រូវលាក់។ គ្មានអ្វីត្រូវបានលុបទេ។',
+  'This page is for workers. To do tasks too, change how you use Jouy.':
+    'ទំព័រនេះសម្រាប់អ្នកធ្វើការ។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
 
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',

@@ -34,6 +34,9 @@ browsing open tasks near a location.
 
 - Everyone sees a task's general area. The full address and exact pin are only for the poster, and for
   the accepted worker until the task is completed or cancelled.
+- Someone who only posts tasks has no worker profile. If they switch to that later, their profile is
+  hidden, not deleted.
+- Profile pictures are only for signed-in people.
 - Only signed-in people can open a worker's profile, and it never shows where they are or their email.
 - Only the poster sees the offers on a task and accepts one.
 - Only the poster and the accepted worker can message each other.

@@ -4,12 +4,13 @@ import { useAuth } from '../components/auth-provider';
 
 /** Your own worker profile. Null if you have none, undefined until we know. */
 export function useWorkerProfile(): { profile?: WorkerProfile | null; failed: boolean } {
-  const { status, callApi } = useAuth();
+  const { status, profile: account, callApi } = useAuth();
+  const worker = status === 'ready' && account?.role !== 'poster';
   const [profile, setProfile] = useState<WorkerProfile | null>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (status !== 'ready') {
+    if (!worker) {
       return;
     }
     let current = true;
@@ -35,8 +36,8 @@ export function useWorkerProfile(): { profile?: WorkerProfile | null; failed: bo
     return () => {
       current = false;
     };
-  }, [status, callApi]);
+  }, [worker, callApi]);
 
-  // Someone who signs out has no profile to show.
-  return status === 'ready' ? { profile, failed } : { failed: false };
+  // Nothing to show for someone who signed out, or who only posts tasks.
+  return worker ? { profile, failed } : { failed: false };
 }

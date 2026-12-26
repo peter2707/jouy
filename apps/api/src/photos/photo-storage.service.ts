@@ -5,7 +5,17 @@ import {
   type BlobGenerateSasUrlOptions,
   type UserDelegationKey,
 } from '@azure/storage-blob';
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { MAX_PHOTO_BYTES } from '@jouy/shared';
+
+// Every JPEG file starts with these bytes.
+const JPEG_START = Buffer.from([0xff, 0xd8, 0xff]);
 
 const MINUTE = 60 * 1000;
 const UPLOAD_LINK_LIFE = 10 * MINUTE;
@@ -13,7 +23,7 @@ const VIEW_LINK_LIFE = 60 * MINUTE;
 const KEY_LIFE = 6 * 60 * MINUTE;
 
 /**
- * Task photos in Azure Blob Storage. The container is private, so browsers upload and view photos
+ * Photos of tasks and people in Azure Blob Storage. The container is private, so browsers upload and view photos
  * through short-lived signed links, and the files never pass through the API.
  *
  * In Azure the links are signed with a key that our managed identity asks for, so no storage
@@ -68,7 +78,7 @@ export class PhotoStorage implements OnModuleInit {
   }
 
   /** The size and first bytes of an uploaded file, or null if there isn't one. */
-  async inspect(path: string): Promise<{ size: number; start: Buffer } | null> {
+  private async inspect(path: string): Promise<{ size: number; start: Buffer } | null> {
     const blob = this.container().getBlobClient(path);
     if (!(await blob.exists())) {
       return null;
@@ -76,6 +86,28 @@ export class PhotoStorage implements OnModuleInit {
     const size = (await blob.getProperties()).contentLength ?? 0;
     const start = size > 0 ? await blob.downloadToBuffer(0, Math.min(size, 3)) : Buffer.alloc(0);
     return { size, start };
+  }
+
+  /** Checks what someone really uploaded, whatever they claimed. Deletes anything else. */
+  async requireJpeg(path: string): Promise<void> {
+    const file = await this.inspect(path);
+    if (!file) {
+      throw new BadRequestException('Upload the photo first');
+    }
+    if (file.size > MAX_PHOTO_BYTES || !file.start.equals(JPEG_START)) {
+      await this.delete(path);
+      throw new BadRequestException('Photos must be JPEG files of 5 MB or less');
+    }
+  }
+
+  /** Deletes files nothing points to any more. One left behind can't be reached by anyone. */
+  async deleteAll(paths: string[]): Promise<void> {
+    const results = await Promise.allSettled(paths.map((path) => this.delete(path)));
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        this.logger.error('Could not delete a photo file', result.reason);
+      }
+    }
   }
 
   async delete(path: string): Promise<void> {

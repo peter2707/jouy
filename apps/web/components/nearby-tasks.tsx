@@ -7,7 +7,6 @@ import { apiUrl } from '../lib/auth-config';
 import { getBrowserLocation } from '../lib/browser-location';
 import { categoryName, type Text } from '../lib/i18n/translate';
 import { useWorkerProfile } from '../lib/use-worker-profile';
-import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { TaskCard } from './task-card';
 
@@ -27,7 +26,6 @@ const PHNOM_PENH: Place = {
 
 export function NearbyTasks() {
   const { t, language } = useText();
-  const { profile: account } = useAuth();
   const { profile } = useWorkerProfile();
   const [chosen, setPlace] = useState<Place>();
   // Workers start with their own area, until they ask for somewhere else.
@@ -100,7 +98,7 @@ export function NearbyTasks() {
 
   return (
     <section className="stack">
-      {profile === null && account?.role !== 'poster' && (
+      {profile === null && (
         <div className="panel">
           <p>{t('Want more work? Tell people what you can do.')}</p>
           <Link href="/profile" className="button">

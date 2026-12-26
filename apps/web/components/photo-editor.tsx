@@ -4,6 +4,7 @@ import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
 import Image from 'next/image';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { shrinkPhoto } from '../lib/shrink-photo';
+import { sendPhoto } from '../lib/upload-photo';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 
@@ -35,13 +36,7 @@ export function PhotoEditor(props: {
     await check(started);
     const { photoId, uploadUrl } = (await started.json()) as PhotoUpload;
 
-    // Straight to storage. The link itself is the permission, so no token is sent.
-    const sent = await fetch(uploadUrl, {
-      method: 'PUT',
-      headers: { 'x-ms-blob-type': 'BlockBlob', 'Content-Type': 'image/jpeg' },
-      body: photo,
-    });
-    await check(sent);
+    await check(await sendPhoto(uploadUrl, photo));
 
     const added = await callApi(`/tasks/${taskId}/photos`, {
       method: 'POST',

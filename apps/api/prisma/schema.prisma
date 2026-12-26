@@ -66,6 +66,8 @@ model User {
   role            UserRole
   language        Language
   country         Country
+  /// Their picture in storage. Null shows the default one.
+  photoPath       String?        @map("photo_path")
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
