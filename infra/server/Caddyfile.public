@@ -1,0 +1,16 @@
+# On a server that visitors reach directly. Gets and renews its own HTTPS certificate.
+{
+	admin off
+	# No trusted_proxies: visitors connect straight to us, so nobody may tell us who they are.
+}
+
+import routes.caddy
+
+{$PUBLIC_URL} {
+	import jouy
+}
+
+# Only for the health check inside the container. This port isn't published.
+:8000 {
+	respond /healthz 200
+}

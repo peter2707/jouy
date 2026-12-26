@@ -131,7 +131,7 @@ docs/              Guides and decisions
 
 - [Product brief](docs/product-brief.md): who it is for, the rules, and what is left out
 - [Architecture](docs/architecture.md) and [data model](docs/data-model.md)
-- [Sign-in](docs/sign-in.md), [home server](docs/home-server.md) and [deploying to Azure](docs/deployment.md)
+- [Sign-in](docs/sign-in.md), [home server](docs/home-server.md), [Linux server](docs/linux-server.md) and [deploying to Azure](docs/deployment.md)
 - [First feature guide](docs/first-feature.md): sign-up and posting a task
 
 ## Roadmap

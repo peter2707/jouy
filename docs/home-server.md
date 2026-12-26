@@ -36,7 +36,7 @@ on your router, your home address stays hidden, and HTTPS and a fixed address ar
   [speed limit](https://tailscale.com/kb/1223/funnel). Fine for a demo, not for a business.
 - The PC's name in Tailscale becomes public, because every HTTPS certificate is listed publicly.
 
-Nothing here depends on Tailscale. Any tunnel or proxy that sends visitors to port 8090 and sets
+For a site that is always on, see [the Linux server](linux-server.md). Nothing here depends on Tailscale. Any tunnel or proxy that sends visitors to port 8090 and sets
 `X-Forwarded-For` itself works, and so does any other computer with Docker and 4 GB of free memory.
 
 ## 1. Prepare the PC
@@ -73,7 +73,7 @@ powershell -ExecutionPolicy Bypass -File "$HOME\jouy-server\infra\server\setup.p
 ```
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\jouy-server\infra\server\update.ps1" -EveryHour
+powershell -ExecutionPolicy Bypass -File "$HOME\jouy-server\infra\server\update.ps1"
 ```
 
 `setup.ps1` asks a few questions and writes `.env`, with new random passwords. Never put that file in
@@ -85,7 +85,7 @@ On your GitHub profile, under Packages, set `jouy-api`, `jouy-migrate` and `jouy
 
 ## Updates
 
-With `-EveryHour`, Windows runs `update.ps1` every hour. It:
+Run `update.ps1` after you merge something and CI is green. It:
 
 1. looks for a new version on `main`, and stops unless GitHub has published its images, which happens
    only after every test passed,
@@ -93,8 +93,9 @@ With `-EveryHour`, Windows runs `update.ps1` every hour. It:
 3. updates the tables, then starts the new version,
 4. goes back to the old version if the new one doesn't become healthy, and doesn't try it again.
 
-The PC asks GitHub, never the other way round, so GitHub holds no key to your PC. The results are in
-`infra/server/update.log`. Going back doesn't undo changes to the tables, so a change that removes a
+It doesn't run by itself. Hourly checks were more trouble than one command is.
+
+The PC asks GitHub, never the other way round, so GitHub holds no key to your PC. Going back doesn't undo changes to the tables, so a change that removes a
 column goes out in two steps: first stop using it, then remove it.
 
 Dependabot opens pull requests for new versions of everything Jouy uses. Merging one is enough.

@@ -40,7 +40,8 @@ jobs:
   docker:
     name: Build Docker images
     runs-on: ubuntu-latest
-    needs: [apps, terraform]
+    needs: [apps, server, terraform]
+    timeout-minutes: 20 # a rehearsal that hangs must not run for hours
     permissions:
       contents: read
       packages: write # to publish the images
@@ -54,11 +55,26 @@ jobs:
         run: docker build -f apps/api/Dockerfile --target build -t "$IMAGES-migrate:${{ github.sha }}" .
       - name: Build website image
         run: docker build -f apps/web/Dockerfile -t "$IMAGES-web:${{ github.sha }}" .
+      - name: Rehearse a real server, from setup to restore
+        run: infra/server/rehearse.sh "${{ github.sha }}"
       - name: Publish the images
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for name in api migrate web; do docker push "$IMAGES-$name:${{ github.sha }}"; done
+
+  server:
+    name: Check server files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck infra/server/*.sh infra/server/db/*.sh
+      - name: Check the Caddy settings
+        run: |
+          for file in Caddyfile Caddyfile.public; do
+            docker run --rm -e PUBLIC_URL=https://example.com -v "$PWD/infra/server:/etc/caddy:ro" \
+              caddy:2-alpine caddy validate --adapter caddyfile --config "/etc/caddy/$file"
+          done
 
   terraform:
     name: Check Terraform

@@ -1,5 +1,7 @@
-# Everything on one computer, such as your own PC, behind a secure tunnel. For demos, until the Azure
-# setup in infra/terraform. Settings come from .env, which setup.ps1 writes. See docs/home-server.md.
+# Everything on one computer. For demos, until the Azure setup in infra/terraform. Settings come from
+# .env, which setup.ps1 (Windows) or setup.sh (Linux) writes.
+#   Your own PC, behind a secure tunnel: docs/home-server.md
+#   A Linux server, also with compose.public.yml: docs/linux-server.md
 name: jouy-server
 
 x-service: &service
@@ -18,6 +20,7 @@ services:
       - '127.0.0.1:${PORT:-8090}:8000'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
     depends_on:
       web: { condition: service_started }
       api: { condition: service_healthy }
