@@ -191,6 +191,11 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
         <section className="panel">
           <h2>{t('Your offer')}</h2>
           {alert}
+          {loaded.changedSinceOffer && myOffer.status === 'pending' && (
+            <p role="status" className="unsure">
+              {t('This task has changed since your offer. Please read it again.')}
+            </p>
+          )}
           <OfferSummary offer={myOffer} />
           {myOffer.status === 'pending' && (
             <button

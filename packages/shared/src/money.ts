@@ -28,3 +28,7 @@ export function formatMoney(amount: number, currency: Currency): string {
   const dollars = Math.floor(amount / 100).toLocaleString('en-US');
   return `$${dollars}.${String(amount % 100).padStart(2, '0')}`;
 }
+
+/** A stored amount as someone would type it, for a form: 1250 USD becomes "12.50". */
+export const toMoneyText = (amount: number, currency: Currency) =>
+  currency === 'KHR' ? String(amount) : (amount / 100).toFixed(2);

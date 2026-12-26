@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -52,6 +54,23 @@ export class TasksController {
     return this.tasks.getPlace(user.subject, id);
   }
 
+  @Put(':id')
+  @UseGuards(AuthGuard)
+  update(
+    @CurrentUser() user: TokenUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(createTaskSchema)) body: CreateTaskInput,
+  ) {
+    return this.tasks.update(user.subject, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  remove(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.tasks.remove(user.subject, id);
+  }
+
   @Post(':id/complete')
   @HttpCode(204)
   @UseGuards(AuthGuard)
@@ -64,5 +83,16 @@ export class TasksController {
   @UseGuards(AuthGuard)
   cancel(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.tasks.cancel(user.subject, id);
+  }
+}
+
+@Controller('me/tasks')
+@UseGuards(AuthGuard)
+export class MyTasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  @Get()
+  list(@CurrentUser() user: TokenUser) {
+    return this.tasks.listOwn(user.subject);
   }
 }

@@ -116,6 +116,28 @@ export const zh: Record<Text, string> = {
   "Cancel this task? You can't undo this.": '确定取消此任务吗？此操作无法撤销。',
   'Something went wrong. Please try again.': '出了点问题，请重试。',
 
+  // Your own tasks
+  'My tasks': '我的任务',
+  'Sign in to see your tasks.': '请先登录，再查看您的任务。',
+  "You haven't posted any tasks yet.": '您还没有发布任务。',
+  'Offers waiting: {count}': '待处理报价：{count}',
+  Edit: '编辑',
+  'Edit task': '编辑任务',
+  Delete: '删除',
+  "Delete “{title}” for good? Its photos and offers go too. You can't undo this.":
+    '确定永久删除“{title}”吗？照片和报价也会一并删除，此操作无法撤销。',
+  'The task is deleted.': '任务已删除。',
+  'Sign in to change your task.': '请先登录，再修改您的任务。',
+  'Only the person who posted this task can change it': '只有发布者才能修改此任务',
+  'Only an open task can be changed': '只有招募中的任务才能修改',
+  'A task with an accepted offer can only be cancelled': '已接受报价的任务无法删除',
+  'Save changes': '保存修改',
+  "We couldn't save your changes. Please try again.": '无法保存修改，请重试。',
+  'This task has changed since your offer. Please read it again.':
+    '您报价后，此任务已被修改，请重新查看。',
+  'Previous photo': '上一张照片',
+  'Next photo': '下一张照片',
+
   // Photos
   'Your photos': '您的照片',
   'Add photos (up to {room} more). Everyone can see them.':

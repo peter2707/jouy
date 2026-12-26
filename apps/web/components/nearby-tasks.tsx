@@ -1,6 +1,6 @@
 'use client';
 
-import { ANYWHERE_KM, formatMoney, travelsAnywhere, type NearbyTask } from '@jouy/shared';
+import { ANYWHERE_KM, travelsAnywhere, type NearbyTask } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiUrl } from '../lib/auth-config';
@@ -8,8 +8,8 @@ import { getBrowserLocation } from '../lib/browser-location';
 import { categoryName, type Text } from '../lib/i18n/translate';
 import { useWorkerProfile } from '../lib/use-worker-profile';
 import { useAuth } from './auth-provider';
-import { CategoryIcon } from './category-icon';
 import { useText } from './choices-provider';
+import { TaskCard } from './task-card';
 
 interface Place {
   title: Text;
@@ -142,19 +142,18 @@ export function NearbyTasks() {
       {!loading && tasks && (
         <ul className="stack">
           {tasks.map((task) => (
-            <li key={task.id}>
-              <Link href={`/tasks/${task.id}`} className="task-card">
-                <CategoryIcon slug={task.category.slug} />
-                <span className="title">{task.title}</span>
-                <span className="price">{formatMoney(task.budgetAmount, task.currency)}</span>
-                <span className="detail muted small">
+            <TaskCard
+              key={task.id}
+              task={task}
+              detail={
+                <>
                   {categoryName(task.category, language)} ·{' '}
                   {task.distanceKm < 1
                     ? t('under 1 km away')
                     : t('{distance} km away', { distance: task.distanceKm })}
-                </span>
-              </Link>
-            </li>
+                </>
+              }
+            />
           ))}
         </ul>
       )}

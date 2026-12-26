@@ -101,6 +101,7 @@ describe('Offers API', () => {
     expect((await get(`/tasks/${taskId}/viewer`, 'poster')).body).toEqual({
       isPoster: true,
       myOffer: null,
+      changedSinceOffer: false,
     });
   });
 

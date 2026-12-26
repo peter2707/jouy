@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MyTasksLink } from '../components/my-tasks-link';
 import { NearbyTasks } from '../components/nearby-tasks';
 import { ProfileSaved } from '../components/profile-saved';
 import { getText } from '../lib/i18n/server';
@@ -19,6 +20,7 @@ export default async function HomePage({
       <Link href="/tasks/new" className="button primary">
         {t('Post a task')}
       </Link>
+      <MyTasksLink />
       <NearbyTasks />
     </main>
   );

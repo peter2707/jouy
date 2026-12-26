@@ -82,12 +82,24 @@ export class OffersService {
     const userId = await this.users.requireId(authSubject);
     const task = await this.prisma.task.findUnique({
       where: { id: taskId },
-      select: { posterId: true, offers: { where: { workerId: userId }, select: OFFER } },
+      select: {
+        posterId: true,
+        status: true,
+        updatedAt: true,
+        offers: { where: { workerId: userId }, select: OFFER },
+      },
     });
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return { isPoster: task.posterId === userId, myOffer: task.offers[0] ?? null };
+    const myOffer = task.offers[0] ?? null;
+    return {
+      isPoster: task.posterId === userId,
+      myOffer,
+      // While a task is open, only an edit moves updatedAt.
+      changedSinceOffer:
+        task.status === 'open' && myOffer !== null && task.updatedAt > myOffer.createdAt,
+    };
   }
 
   /** Accepts one offer, declines the other pending ones and assigns the task, all or nothing. */

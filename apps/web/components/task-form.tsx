@@ -1,24 +1,32 @@
 'use client';
 
-import { createTaskSchema, parseMoney, type Currency, type TaskDetail } from '@jouy/shared';
+import {
+  createTaskSchema,
+  parseMoney,
+  type Currency,
+  type TaskDetail,
+  toMoneyText,
+  type TaskPlace,
+} from '@jouy/shared';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../../../components/auth-provider';
-import { useText } from '../../../components/choices-provider';
-import { Field } from '../../../components/field';
-import { FieldError } from '../../../components/field-error';
-import { LocationPicker, toNumber } from '../../../components/location-picker';
+import { useAuth } from './auth-provider';
+import { useText } from './choices-provider';
+import { Field } from './field';
+import { FieldError } from './field-error';
+import { LocationPicker, toNumber } from './location-picker';
 import {
   moneyHint,
   toErrors,
   toProblems,
   type FieldProblem,
   type FormErrors,
-} from '../../../lib/form-errors';
-import { categoryName } from '../../../lib/i18n/translate';
-import { useCategories } from '../../../lib/use-categories';
+} from '../lib/form-errors';
+import { categoryName } from '../lib/i18n/translate';
+import { useCategories } from '../lib/use-categories';
 
-export function TaskForm() {
+/** Posts a new task, or changes the one it starts with. */
+export function TaskForm({ start }: { start?: TaskDetail & TaskPlace }) {
   const { callApi } = useAuth();
   const { t, language } = useText();
   const router = useRouter();
@@ -50,8 +58,8 @@ export function TaskForm() {
     setErrors({});
     setSaving(true);
     try {
-      const response = await callApi('/tasks', {
-        method: 'POST',
+      const response = await callApi(start ? `/tasks/${start.id}` : '/tasks', {
+        method: start ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input.data),
       });
@@ -61,14 +69,23 @@ export function TaskForm() {
         setSaving(false);
         return;
       }
+      if (response.status === 409) {
+        setErrors({ form: ((await response.json()) as { message: string }).message });
+        setSaving(false);
+        return;
+      }
       if (!response.ok) {
-        throw new Error(`POST /tasks returned ${response.status}`);
+        throw new Error(`Saving the task returned ${response.status}`);
       }
       const task = (await response.json()) as TaskDetail;
       router.push(`/tasks/${task.id}`);
     } catch (error) {
       console.error(error);
-      setErrors({ form: "We couldn't post your task. Please try again." });
+      setErrors({
+        form: start
+          ? "We couldn't save your changes. Please try again."
+          : "We couldn't post your task. Please try again.",
+      });
       setSaving(false);
     }
   }
@@ -76,13 +93,25 @@ export function TaskForm() {
   return (
     <form onSubmit={submit} noValidate className="stack">
       <Field label={t('Title')} name="title" error={errors.title}>
-        <input id="title" name="title" maxLength={100} />
+        <input id="title" name="title" maxLength={100} defaultValue={start?.title} />
       </Field>
       <Field label={t('Description')} name="description" error={errors.description}>
-        <textarea id="description" name="description" rows={5} maxLength={2000} />
+        <textarea
+          id="description"
+          name="description"
+          rows={5}
+          maxLength={2000}
+          defaultValue={start?.description}
+        />
       </Field>
       <Field label={t('Category')} name="categoryId" error={errors.categoryId}>
-        <select id="categoryId" name="categoryId" defaultValue="">
+        {/* The key starts the list again once the categories arrive, so the right one is chosen. */}
+        <select
+          key={categories.length}
+          id="categoryId"
+          name="categoryId"
+          defaultValue={categories.find(({ slug }) => slug === start?.category.slug)?.id ?? ''}
+        >
           <option value="" disabled>
             {t('Choose a category')}
           </option>
@@ -100,10 +129,15 @@ export function TaskForm() {
       )}
       <div className="pair">
         <Field label={t('Budget')} name="budget" error={errors.budgetAmount}>
-          <input id="budget" name="budget" inputMode="decimal" />
+          <input
+            id="budget"
+            name="budget"
+            inputMode="decimal"
+            defaultValue={start && toMoneyText(start.budgetAmount, start.currency)}
+          />
         </Field>
         <Field label={t('Currency')} name="currency" error={errors.currency}>
-          <select id="currency" name="currency" defaultValue="USD">
+          <select id="currency" name="currency" defaultValue={start?.currency ?? 'USD'}>
             <option value="USD">{t('US dollars ($)')}</option>
             <option value="KHR">{t('Riel (៛)')}</option>
           </select>
@@ -115,7 +149,12 @@ export function TaskForm() {
         hint={t('Such as BKK1, Phnom Penh. Everyone can see this.')}
         error={errors.addressText}
       >
-        <input id="addressText" name="addressText" maxLength={200} />
+        <input
+          id="addressText"
+          name="addressText"
+          maxLength={200}
+          defaultValue={start?.addressText}
+        />
       </Field>
       <Field
         label={t('Address')}
@@ -123,20 +162,33 @@ export function TaskForm() {
         hint={t('House number, street and floor. Only the worker you accept can see it.')}
         error={errors.address}
       >
-        <input id="address" name="address" maxLength={200} autoComplete="street-address" />
+        <input
+          id="address"
+          name="address"
+          maxLength={200}
+          autoComplete="street-address"
+          defaultValue={start?.address ?? undefined}
+        />
       </Field>
       <LocationPicker
         legend="Location"
         hint="Only the worker you accept sees the exact place."
         errors={errors}
+        start={start}
       />
       <Field label={t('Due date (optional)')} name="dueDate" error={errors.dueDate}>
-        <input id="dueDate" name="dueDate" type="date" />
+        <input id="dueDate" name="dueDate" type="date" defaultValue={start?.dueDate ?? undefined} />
       </Field>
-      <p className="muted">{t('You can add photos after posting.')}</p>
+      {!start && <p className="muted">{t('You can add photos after posting.')}</p>}
       <FieldError id="form-error" message={errors.form} />
       <button type="submit" className="primary" disabled={saving}>
-        {saving ? t('Posting…') : t('Post task')}
+        {start
+          ? saving
+            ? t('Saving…')
+            : t('Save changes')
+          : saving
+            ? t('Posting…')
+            : t('Post task')}
       </button>
     </form>
   );

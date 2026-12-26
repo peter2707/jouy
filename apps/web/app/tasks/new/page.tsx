@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { RequireAccount } from '../../../components/require-account';
 import { getText } from '../../../lib/i18n/server';
-import { TaskForm } from './task-form';
+import { TaskForm } from '../../../components/task-form';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getText();

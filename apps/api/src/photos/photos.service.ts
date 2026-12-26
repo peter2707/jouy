@@ -4,6 +4,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
@@ -18,6 +19,8 @@ const JPEG_START = Buffer.from([0xff, 0xd8, 0xff]);
 
 @Injectable()
 export class PhotosService {
+  private readonly logger = new Logger(PhotosService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
@@ -32,6 +35,29 @@ export class PhotosService {
     return Promise.all(
       photos.map(async ({ id, blobPath }) => ({ id, url: await this.storage.viewUrl(blobPath) })),
     );
+  }
+
+  /** The photos of several tasks, in one query. */
+  async listFor(taskIds: string[]): Promise<Map<string, Photo[]>> {
+    const photos = await this.prisma.taskPhoto.findMany({
+      where: { taskId: { in: taskIds } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const byTask = new Map<string, Photo[]>(taskIds.map((id) => [id, []]));
+    for (const { id, taskId, blobPath } of photos) {
+      byTask.get(taskId)?.push({ id, url: await this.storage.viewUrl(blobPath) });
+    }
+    return byTask;
+  }
+
+  /** Deletes files whose rows are already gone. A file left behind can't be reached by anyone. */
+  async deleteFiles(blobPaths: string[]): Promise<void> {
+    const results = await Promise.allSettled(blobPaths.map((path) => this.storage.delete(path)));
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        this.logger.error('Could not delete a photo file', result.reason);
+      }
+    }
   }
 
   /** Step 1: a link for the browser to upload one photo straight to storage. */

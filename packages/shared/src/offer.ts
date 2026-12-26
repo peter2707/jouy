@@ -34,4 +34,6 @@ export interface ReceivedOffer extends Offer {
 export interface TaskViewer {
   isPoster: boolean;
   myOffer: Offer | null;
+  /** The poster edited the open task after this person's offer. */
+  changedSinceOffer: boolean;
 }

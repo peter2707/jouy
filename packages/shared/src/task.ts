@@ -77,7 +77,20 @@ export interface TaskSummary {
   category: Omit<Category, 'id'>;
 }
 
-export interface NearbyTask extends TaskSummary {
+/** One task in a list, with its photos. */
+export interface ListedTask extends TaskSummary {
+  photos: Photo[];
+}
+
+/** A task in its poster's own list. */
+export interface MyTask extends ListedTask {
+  /** Offers waiting for an answer. */
+  pendingOffers: number;
+  /** False once an offer has been accepted: the worker's chat and reviews belong to them too. */
+  canDelete: boolean;
+}
+
+export interface NearbyTask extends ListedTask {
   /** Rounded to a whole kilometre, so it can't be used to work out an exact address. */
   distanceKm: number;
 }

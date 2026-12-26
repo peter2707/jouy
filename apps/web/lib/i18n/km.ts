@@ -125,6 +125,28 @@ export const km = {
   "Cancel this task? You can't undo this.": 'តើអ្នកចង់លុបចោលការងារនេះមែនទេ? អ្នកមិនអាចកែវិញបានទេ។',
   'Something went wrong. Please try again.': 'មានបញ្ហាអ្វីមួយ។ សូមព្យាយាមម្ដងទៀត។',
 
+  // Your own tasks
+  'My tasks': 'ការងាររបស់ខ្ញុំ',
+  'Sign in to see your tasks.': 'សូមចូលគណនី ដើម្បីមើលការងាររបស់អ្នក។',
+  "You haven't posted any tasks yet.": 'អ្នកមិនទាន់បានប្រកាសការងារទេ។',
+  'Offers waiting: {count}': 'សំណើរង់ចាំ៖ {count}',
+  Edit: 'កែប្រែ',
+  'Edit task': 'កែប្រែការងារ',
+  Delete: 'លុប',
+  "Delete “{title}” for good? Its photos and offers go too. You can't undo this.":
+    'លុប «{title}» ជារៀងរហូតមែនទេ? រូបថត និងសំណើក៏ត្រូវលុបដែរ។ អ្នកមិនអាចយកមកវិញបានទេ។',
+  'The task is deleted.': 'ការងារត្រូវបានលុបហើយ។',
+  'Sign in to change your task.': 'សូមចូលគណនី ដើម្បីកែប្រែការងាររបស់អ្នក។',
+  'Only the person who posted this task can change it': 'មានតែអ្នកប្រកាសការងារនេះទេ ដែលអាចកែប្រែវាបាន',
+  'Only an open task can be changed': 'អ្នកអាចកែប្រែបានតែការងារដែលកំពុងរកអ្នកធ្វើប៉ុណ្ណោះ',
+  'A task with an accepted offer can only be cancelled': 'ការងារដែលមានអ្នកធ្វើហើយ មិនអាចលុបបានទេ',
+  'Save changes': 'រក្សាទុក',
+  "We couldn't save your changes. Please try again.": 'យើងមិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'This task has changed since your offer. Please read it again.':
+    'ការងារនេះត្រូវបានកែប្រែ បន្ទាប់ពីអ្នកដាក់សំណើ។ សូមអានម្ដងទៀត។',
+  'Previous photo': 'រូបថតមុន',
+  'Next photo': 'រូបថតបន្ទាប់',
+
   // Photos
   'Your photos': 'រូបថតរបស់អ្នក',
   'Add photos (up to {room} more). Everyone can see them.':

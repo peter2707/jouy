@@ -18,7 +18,8 @@ _The people and tasks in these pictures are made up._
 ## What it does
 
 - **Post a task** with a budget in US dollars or riel, a location and up to five photos.
-- **Find work nearby**, listed by distance. Workers start with their own work area.
+- **Manage your tasks** in one place: edit while open, or delete if nobody was accepted.
+- **Find work nearby**, with photos to swipe and the distance. Workers start with their own work area.
 - **Make and accept offers.** Accepting one declines the rest and assigns the task.
 - **Message** once an offer is accepted, and **review** each other when the task is done.
 - **Worker profiles** with skills, a short bio, travel distance and rating.

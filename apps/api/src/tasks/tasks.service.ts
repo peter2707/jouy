@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type {
   CreateTaskInput,
+  MyTask,
   NearbyTask,
   NearbyTasksQuery,
   TaskDetail,
@@ -20,6 +21,7 @@ import { PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
 
 const MAX_RESULTS = 50;
+const MAX_OWN = 100;
 
 // Raw SQL, because Prisma can't read or write PostGIS columns. Values inside $queryRaw are sent
 // to PostgreSQL separately from the SQL text, so they can't change the query.
@@ -41,20 +43,13 @@ export class TasksService {
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
     const posterId = await this.users.requireId(authSubject);
-    const category = await this.prisma.category.findUnique({ where: { id: input.categoryId } });
-    if (!category) {
-      throw new BadRequestException({
-        statusCode: 400,
-        message: 'Validation failed',
-        errors: [{ field: 'categoryId', message: 'Choose a category' }],
-      });
-    }
+    await this.requireCategory(input.categoryId);
 
     // PostGIS takes longitude first.
     const [task] = await this.prisma.$queryRaw<{ id: string }[]>`
       INSERT INTO tasks (poster_id, category_id, title, description, budget_amount, currency,
                          location, address_text, address, due_date, status)
-      VALUES (${posterId}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
+      VALUES (${posterId}::uuid, ${input.categoryId}::uuid, ${input.title}, ${input.description},
               ${input.budgetAmount}, ${input.currency}::currency,
               ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
               ${input.addressText}, ${input.address}, ${input.dueDate ?? null}::date, 'open')
@@ -79,6 +74,66 @@ export class TasksService {
     }
     const photos = await this.photos.list(id);
     return { ...task, createdAt: task.createdAt.toISOString(), photos };
+  }
+
+  /** The signed-in person's own tasks, newest first. */
+  async listOwn(authSubject: string): Promise<MyTask[]> {
+    const userId = await this.users.requireId(authSubject);
+    const tasks = await this.prisma.$queryRaw<Omit<Row<MyTask>, 'photos'>[]>`
+      SELECT ${SUMMARY},
+             (SELECT count(*)::int FROM offers o
+              WHERE o.task_id = t.id AND o.status = 'pending') AS "pendingOffers",
+             NOT EXISTS (SELECT 1 FROM offers o
+                         WHERE o.task_id = t.id AND o.status = 'accepted') AS "canDelete"
+      FROM tasks t
+      JOIN categories c ON c.id = t.category_id
+      WHERE t.poster_id = ${userId}::uuid
+      ORDER BY t.created_at DESC
+      LIMIT ${MAX_OWN}`;
+    return this.withPhotos(tasks);
+  }
+
+  /** Changes an open task. Workers who already made an offer are told, see OffersService.viewer. */
+  async update(authSubject: string, id: string, input: CreateTaskInput): Promise<TaskDetail> {
+    const userId = await this.users.requireId(authSubject);
+    await this.requireCategory(input.categoryId);
+    await this.prisma.$transaction(async (tx) => {
+      const task = await this.lockOwn(tx, userId, id);
+      if (task.status !== 'open') {
+        throw new ConflictException('Only an open task can be changed');
+      }
+      await tx.$executeRaw`
+        UPDATE tasks
+        SET category_id = ${input.categoryId}::uuid, title = ${input.title},
+            description = ${input.description}, budget_amount = ${input.budgetAmount},
+            currency = ${input.currency}::currency,
+            location = ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
+            address_text = ${input.addressText}, address = ${input.address},
+            due_date = ${input.dueDate ?? null}::date, updated_at = now()
+        WHERE id = ${id}::uuid`;
+    });
+    return this.get(id);
+  }
+
+  /**
+   * Deletes a task for good, with its photos and offers. Not once an offer has been accepted,
+   * because the messages and reviews are also the worker's.
+   */
+  async remove(authSubject: string, id: string): Promise<void> {
+    const userId = await this.users.requireId(authSubject);
+    const files = await this.prisma.$transaction(async (tx) => {
+      await this.lockOwn(tx, userId, id);
+      if ((await tx.offer.count({ where: { taskId: id, status: 'accepted' } })) > 0) {
+        throw new ConflictException('A task with an accepted offer can only be cancelled');
+      }
+      const photos = await tx.taskPhoto.findMany({ where: { taskId: id } });
+      await tx.taskPhoto.deleteMany({ where: { taskId: id } });
+      await tx.offer.deleteMany({ where: { taskId: id } });
+      await tx.task.delete({ where: { id } });
+      return photos.map((photo) => photo.blobPath);
+    });
+    // Only after the task is really gone, so a failure above can't leave it without its photos.
+    await this.photos.deleteFiles(files);
   }
 
   /**
@@ -123,10 +178,7 @@ export class TasksService {
   ): Promise<void> {
     const userId = await this.users.requireId(authSubject);
     await this.prisma.$transaction(async (tx) => {
-      const task = await lockTask(tx, id);
-      if (task.posterId !== userId) {
-        throw new ForbiddenException('Only the person who posted this task can do that');
-      }
+      const task = await this.lockOwn(tx, userId, id);
       if (!allowedFrom.includes(task.status)) {
         throw new ConflictException(`This task is ${task.status}, so it can't be ${status}`);
       }
@@ -143,7 +195,7 @@ export class TasksService {
   async findNearby({ lat, lng, radiusKm, category }: NearbyTasksQuery): Promise<NearbyTask[]> {
     const here = Prisma.sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
     const inCategory = category ? Prisma.sql`AND c.slug = ${category}` : Prisma.empty;
-    const tasks = await this.prisma.$queryRaw<Row<NearbyTask>[]>`
+    const tasks = await this.prisma.$queryRaw<Omit<Row<NearbyTask>, 'photos'>[]>`
       SELECT ${SUMMARY}, round(ST_Distance(t.location, ${here}) / 1000)::int AS "distanceKm"
       FROM tasks t
       JOIN categories c ON c.id = t.category_id
@@ -152,6 +204,33 @@ export class TasksService {
         ${inCategory}
       ORDER BY t.created_at DESC
       LIMIT ${MAX_RESULTS}`;
-    return tasks.map((task) => ({ ...task, createdAt: task.createdAt.toISOString() }));
+    return this.withPhotos(tasks);
+  }
+
+  private async withPhotos<T extends { id: string; createdAt: Date }>(tasks: T[]) {
+    const photos = await this.photos.listFor(tasks.map((task) => task.id));
+    return tasks.map((task) => ({
+      ...task,
+      createdAt: task.createdAt.toISOString(),
+      photos: photos.get(task.id) ?? [],
+    }));
+  }
+
+  private async lockOwn(tx: Prisma.TransactionClient, userId: string, id: string) {
+    const task = await lockTask(tx, id);
+    if (task.posterId !== userId) {
+      throw new ForbiddenException('Only the person who posted this task can do that');
+    }
+    return task;
+  }
+
+  private async requireCategory(id: string) {
+    if ((await this.prisma.category.count({ where: { id } })) === 0) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Validation failed',
+        errors: [{ field: 'categoryId', message: 'Choose a category' }],
+      });
+    }
   }
 }
