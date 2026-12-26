@@ -14,6 +14,15 @@ import { getTranslator, type Text } from '../lib/i18n/translate';
 
 const COUNTRY_NAMES: Record<Country, Text> = { KH: 'Cambodia' };
 
+function Brand() {
+  return (
+    <div>
+      <div className="krama" />
+      <p className="brand">Jouy</p>
+    </div>
+  );
+}
+
 /** Asks for language, then country, before anything else. The page they opened follows after. */
 export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
   const router = useRouter();
@@ -22,7 +31,7 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
   if (!language) {
     return (
       <main className="first-visit">
-        <div className="krama" />
+        <Brand />
         {/* In every language, because we don't know yet which one they read. */}
         <h1>
           <span lang="km">ភាសា</span> · <span lang="en">Language</span> ·{' '}
@@ -51,7 +60,7 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
   const { t } = getTranslator(language);
   return (
     <main className="first-visit" lang={LANGUAGE_TAGS[language]}>
-      <div className="krama" />
+      <Brand />
       <h1>{t('Which country are you in?')}</h1>
       <div className="stack">
         {COUNTRIES.map((option) => (
