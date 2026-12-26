@@ -22,7 +22,7 @@ export async function SiteFooter() {
           ))}
         </ul>
       </nav>
-      <p className="muted small">
+      <p className="muted made-by">
         © 2026 Jouy
         {maker && (
           <Link href="/about#maker">
