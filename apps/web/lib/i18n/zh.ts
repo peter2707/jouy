@@ -218,6 +218,9 @@ export const zh: Record<Text, string> = {
   'This page is for workers. To do tasks too, change how you use Jouy.':
     '此页面仅供接单人使用。如果您也想接任务，请更改您使用 Jouy 的方式。',
 
+  'Only workers can make an offer. To do tasks too, change how you use Jouy.':
+    '只有接单人才能提交报价。如果您也想接任务，请更改您使用 Jouy 的方式。',
+
   // Worker profiles
   'Your worker profile': '您的接单资料',
   'Worker profile': '接单人资料',

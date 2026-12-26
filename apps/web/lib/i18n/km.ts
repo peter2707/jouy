@@ -231,6 +231,9 @@ export const km = {
   'This page is for workers. To do tasks too, change how you use Jouy.':
     'ទំព័រនេះសម្រាប់អ្នកធ្វើការ។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
 
+  'Only workers can make an offer. To do tasks too, change how you use Jouy.':
+    'មានតែអ្នកធ្វើការទេ ដែលអាចដាក់សំណើបាន។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
+
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
   'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',

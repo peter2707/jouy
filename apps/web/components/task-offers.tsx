@@ -8,6 +8,7 @@ import {
   type TaskStatus,
   type TaskViewer,
 } from '@jouy/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
@@ -28,7 +29,7 @@ type Loaded = TaskViewer & { offers: ReceivedOffer[] };
  */
 export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; photos: Photo[] }) {
   const { taskId, taskStatus, photos } = props;
-  const { status, signIn, callApi } = useAuth();
+  const { status, profile: account, signIn, callApi } = useAuth();
   const { t, tMessage } = useText();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -227,7 +228,16 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
       <section className="panel">
         <h2>{t('Make an offer')}</h2>
         {alert}
-        <OfferForm taskId={taskId} onSent={reload} />
+        {account?.role === 'poster' ? (
+          <>
+            <p>{t('Only workers can make an offer. To do tasks too, change how you use Jouy.')}</p>
+            <Link href="/account" className="button">
+              {t('Your account')}
+            </Link>
+          </>
+        ) : (
+          <OfferForm taskId={taskId} onSent={reload} />
+        )}
       </section>
     </>
   );

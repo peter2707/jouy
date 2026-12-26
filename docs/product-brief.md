@@ -43,6 +43,7 @@ browsing open tasks near a location.
 - A task can be cancelled while it is open or assigned.
 - Reviews unlock once a task is completed, one each way, between those two people only.
 - A worker can't make an offer on their own task.
+- Someone who only posts tasks can't make an offer until they switch to doing tasks too.
 - Only the poster can edit a task, and only while it is open. Workers who already made an offer are
   told it changed.
 - Only the poster can delete a task, and only if no offer was ever accepted. After that it can only be

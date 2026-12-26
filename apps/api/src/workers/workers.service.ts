@@ -1,13 +1,10 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { PublicWorker, WorkerProfile } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { PeopleService } from '../people/people.service';
+
+const WORKERS_ONLY = 'Only workers have a worker profile';
 
 @Injectable()
 export class WorkersService {
@@ -19,7 +16,7 @@ export class WorkersService {
 
   /** The signed-in person's own profile, with their work area. */
   async getOwn(authSubject: string): Promise<WorkerProfile> {
-    const userId = await this.requireWorker(authSubject);
+    const userId = await this.users.requireWorkerId(authSubject, WORKERS_ONLY);
     const [profile] = await this.prisma.$queryRaw<WorkerProfile[]>`
       SELECT skills, bio, service_radius_km AS "serviceRadiusKm",
              ST_Y(service_location::geometry) AS latitude,
@@ -34,7 +31,7 @@ export class WorkersService {
 
   /** Creates or replaces the signed-in person's own profile. */
   async saveOwn(authSubject: string, input: WorkerProfile): Promise<WorkerProfile> {
-    const userId = await this.requireWorker(authSubject);
+    const userId = await this.users.requireWorkerId(authSubject, WORKERS_ONLY);
     const known = await this.prisma.category.count({ where: { slug: { in: input.skills } } });
     if (known !== input.skills.length) {
       throw new BadRequestException({
@@ -80,18 +77,5 @@ export class WorkersService {
       this.people.summaries([workerId]),
     ]);
     return { ...profile, skills, ...people.get(workerId)! };
-  }
-
-  /** Someone who only posts tasks has no worker profile to read or change. */
-  private async requireWorker(authSubject: string): Promise<string> {
-    const id = await this.users.requireId(authSubject);
-    const { role } = await this.prisma.user.findUniqueOrThrow({
-      where: { id },
-      select: { role: true },
-    });
-    if (role === 'poster') {
-      throw new ForbiddenException('Only workers have a worker profile');
-    }
-    return id;
   }
 }

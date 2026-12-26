@@ -16,4 +16,17 @@ export class RegisteredUsers {
     }
     return user.id;
   }
+
+  /** The same, but 403 with the given reason for someone who chose only to post tasks. */
+  async requireWorkerId(authSubject: string, reason: string): Promise<string> {
+    const id = await this.requireId(authSubject);
+    const { role } = await this.prisma.user.findUniqueOrThrow({
+      where: { id },
+      select: { role: true },
+    });
+    if (role === 'poster') {
+      throw new ForbiddenException(reason);
+    }
+    return id;
+  }
 }

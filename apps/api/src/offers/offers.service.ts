@@ -29,7 +29,10 @@ export class OffersService {
   ) {}
 
   async create(authSubject: string, taskId: string, input: CreateOfferInput) {
-    const workerId = await this.users.requireId(authSubject);
+    const workerId = await this.users.requireWorkerId(
+      authSubject,
+      'Only workers can make an offer',
+    );
     try {
       return await this.prisma.$transaction(async (tx) => {
         const task = await lockTask(tx, taskId);
