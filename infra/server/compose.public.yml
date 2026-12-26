@@ -1,0 +1,15 @@
+# Added to compose.yml on a server that visitors reach directly. setup.sh turns it on in .env.
+services:
+  caddy:
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?}
+    ports:
+      - '80:80' # only to send people to HTTPS, and to prove we own the address
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile.public:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates
+
+volumes:
+  caddy-data:

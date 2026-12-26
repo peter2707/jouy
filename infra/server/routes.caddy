@@ -1,0 +1,53 @@
+# One address for everything, so there is one certificate:
+#   /  website    /api  API    /auth  sign-in    /photos  photo files
+(jouy) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	handle /healthz {
+		respond 200
+	}
+
+	handle_path /api/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy api:3000
+	}
+
+	# Only what sign-in needs. The admin pages stay off the internet.
+	@auth path /auth/realms/jouy/* /auth/resources/*
+	handle @auth {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy auth:8080
+	}
+	handle /auth/* {
+		respond 404
+	}
+
+	# Only files in the photo container, and only through the signed links the API gives out.
+	@photos {
+		method GET HEAD PUT
+		path /photos/task-photos/*
+	}
+	handle @photos {
+		request_body {
+			max_size 6MB
+		}
+		uri replace /photos/ /jouy/ 1
+		reverse_proxy storage:10000
+	}
+	handle /photos/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
