@@ -221,6 +221,10 @@ export const zh: Record<Text, string> = {
   'Only workers can make an offer. To do tasks too, change how you use Jouy.':
     '只有接单人才能提交报价。如果您也想接任务，请更改您使用 Jouy 的方式。',
 
+  'This page is for people who need help. To post tasks too, change how you use Jouy.':
+    '此页面仅供需要帮忙的人使用。如果您也想发布任务，请更改您使用 Jouy 的方式。',
+  'Finish or cancel the tasks you posted first': '请先完成或取消您发布的任务',
+
   // Worker profiles
   'Your worker profile': '您的接单资料',
   'Worker profile': '接单人资料',

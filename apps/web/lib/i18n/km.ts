@@ -234,6 +234,10 @@ export const km = {
   'Only workers can make an offer. To do tasks too, change how you use Jouy.':
     'មានតែអ្នកធ្វើការទេ ដែលអាចដាក់សំណើបាន។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
 
+  'This page is for people who need help. To post tasks too, change how you use Jouy.':
+    'ទំព័រនេះសម្រាប់អ្នកដែលត្រូវការគេជួយ។ បើអ្នកចង់ប្រកាសការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
+  'Finish or cancel the tasks you posted first': 'សូមបញ្ចប់ ឬលុបចោលការងារដែលអ្នកបានប្រកាសជាមុនសិន',
+
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
   'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',

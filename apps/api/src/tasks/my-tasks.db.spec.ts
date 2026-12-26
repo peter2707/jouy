@@ -74,6 +74,19 @@ describe('My tasks API', () => {
     });
   });
 
+  it('refuses someone who only does tasks, for posting and for the list', async () => {
+    const setRole = (role: 'worker' | 'poster') =>
+      prisma.user.update({ where: { authSubject: 'worker' }, data: { role } });
+    const post = () => as('worker', 'post', '/tasks', edited);
+    await setRole('worker');
+    expect((await post()).status).toBe(403);
+    expect((await as('worker', 'get', '/me/tasks')).status).toBe(403);
+    expect(await prisma.task.count()).toBe(1);
+    await setRole('poster');
+    expect((await post()).status).toBe(201);
+    expect((await as('worker', 'get', '/me/tasks')).body).toHaveLength(1);
+  });
+
   describe('edit', () => {
     it('changes every field of an open task', async () => {
       expect((await edit('poster')).status).toBe(200);

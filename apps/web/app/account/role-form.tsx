@@ -9,14 +9,14 @@ import { ROLES } from '../../lib/roles';
 /** Lets people switch between posting tasks and doing them. Saves as soon as they choose. */
 export function RoleForm({ role }: { role: UserRole }) {
   const { callApi, refresh } = useAuth();
-  const { t } = useText();
+  const { t, tMessage } = useText();
   const [chosen, setChosen] = useState(role);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function change(next: UserRole) {
     setChosen(next);
-    setFailed(false);
+    setProblem('');
     setBusy(true);
     try {
       const response = await callApi('/me', {
@@ -24,6 +24,12 @@ export function RoleForm({ role }: { role: UserRole }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: next }),
       });
+      if (response.status === 409) {
+        setProblem(((await response.json()) as { message: string }).message);
+        setChosen(role);
+        setBusy(false);
+        return;
+      }
       if (!response.ok) {
         throw new Error(`PATCH /me returned ${response.status}`);
       }
@@ -31,7 +37,7 @@ export function RoleForm({ role }: { role: UserRole }) {
     } catch (error) {
       console.error(error);
       setChosen(role);
-      setFailed(true);
+      setProblem('Something went wrong. Please try again.');
     }
     setBusy(false);
   }
@@ -54,9 +60,9 @@ export function RoleForm({ role }: { role: UserRole }) {
       <p className="muted small">
         {t('If you only need help, your worker profile is hidden. Nothing is deleted.')}
       </p>
-      {failed && (
+      {problem && (
         <p role="alert" className="problem">
-          {t('Something went wrong. Please try again.')}
+          {tMessage(problem)}
         </p>
       )}
     </fieldset>

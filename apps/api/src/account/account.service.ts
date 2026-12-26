@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import type { ChangeRoleInput, PhotoUpload } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
@@ -14,9 +14,20 @@ export class AccountService {
     private readonly storage: PhotoStorage,
   ) {}
 
-  /** Keeps any worker profile, but hides it while the person only posts tasks. */
+  /**
+   * Keeps any worker profile, but hides it while the person only posts tasks. Someone who only
+   * does tasks can't see their own, so nothing unfinished may be left behind.
+   */
   async changeRole(authSubject: string, { role }: ChangeRoleInput): Promise<void> {
     const id = await this.users.requireId(authSubject);
+    if (role === 'worker') {
+      const unfinished = await this.prisma.task.count({
+        where: { posterId: id, status: { in: ['open', 'assigned'] } },
+      });
+      if (unfinished > 0) {
+        throw new ConflictException('Finish or cancel the tasks you posted first');
+      }
+    }
     await this.prisma.user.update({ where: { id }, data: { role } });
   }
 

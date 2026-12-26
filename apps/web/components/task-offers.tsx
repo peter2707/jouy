@@ -8,7 +8,6 @@ import {
   type TaskStatus,
   type TaskViewer,
 } from '@jouy/shared';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
@@ -20,6 +19,7 @@ import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
 import { TaskPlace } from './task-place';
+import { WrongRole } from './wrong-role';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
 
@@ -229,12 +229,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
         <h2>{t('Make an offer')}</h2>
         {alert}
         {account?.role === 'poster' ? (
-          <>
-            <p>{t('Only workers can make an offer. To do tasks too, change how you use Jouy.')}</p>
-            <Link href="/account" className="button">
-              {t('Your account')}
-            </Link>
-          </>
+          <WrongRole why="Only workers can make an offer. To do tasks too, change how you use Jouy." />
         ) : (
           <OfferForm taskId={taskId} onSent={reload} />
         )}

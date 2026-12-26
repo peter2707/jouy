@@ -23,6 +23,7 @@ import { lockTask } from './lock-task';
 
 const MAX_RESULTS = 50;
 const MAX_OWN = 100;
+const POSTERS_ONLY = 'Only people who need help can post tasks';
 
 // Raw SQL, because Prisma can't read or write PostGIS columns. Values inside $queryRaw are sent
 // to PostgreSQL separately from the SQL text, so they can't change the query.
@@ -44,7 +45,7 @@ export class TasksService {
   ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
-    const posterId = await this.users.requireId(authSubject);
+    const posterId = await this.users.requirePosterId(authSubject, POSTERS_ONLY);
     await this.requireCategory(input.categoryId);
 
     // PostGIS takes longitude first.
@@ -80,7 +81,7 @@ export class TasksService {
 
   /** The signed-in person's own tasks, newest first. */
   async listOwn(authSubject: string): Promise<MyTask[]> {
-    const userId = await this.users.requireId(authSubject);
+    const userId = await this.users.requirePosterId(authSubject, POSTERS_ONLY);
     const tasks = await this.prisma.$queryRaw<Omit<Row<MyTask>, 'photos'>[]>`
       SELECT ${SUMMARY},
              (SELECT count(*)::int FROM offers o

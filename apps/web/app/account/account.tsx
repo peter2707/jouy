@@ -17,9 +17,11 @@ export function Account() {
     <>
       <ProfilePhoto profile={profile} />
       <div className="stack">
-        <Link href="/my-tasks" className="button">
-          {t('My tasks')}
-        </Link>
+        {profile.role !== 'worker' && (
+          <Link href="/my-tasks" className="button">
+            {t('My tasks')}
+          </Link>
+        )}
         {profile.role !== 'poster' && (
           <Link href="/profile" className="button">
             {t('Your worker profile')}

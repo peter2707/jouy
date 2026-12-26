@@ -6,7 +6,6 @@ import {
   workerProfileSchema,
   type WorkerProfile,
 } from '@jouy/shared';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
@@ -15,6 +14,7 @@ import { useText } from '../../components/choices-provider';
 import { Field } from '../../components/field';
 import { FieldError } from '../../components/field-error';
 import { LocationPicker, toNumber } from '../../components/location-picker';
+import { WrongRole } from '../../components/wrong-role';
 import { toErrors, toProblems, type FieldProblem, type FormErrors } from '../../lib/form-errors';
 import { categoryName } from '../../lib/i18n/translate';
 import { useCategories } from '../../lib/use-categories';
@@ -28,16 +28,7 @@ export function ProfileForm() {
   const { profile, failed } = useWorkerProfile();
 
   if (account?.role === 'poster') {
-    return (
-      <>
-        <p className="panel">
-          {t('This page is for workers. To do tasks too, change how you use Jouy.')}
-        </p>
-        <Link href="/account" className="button">
-          {t('Your account')}
-        </Link>
-      </>
-    );
+    return <WrongRole why="This page is for workers. To do tasks too, change how you use Jouy." />;
   }
   if (failed) {
     return (
