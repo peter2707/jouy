@@ -5,6 +5,7 @@ export interface Section {
   /** Each one is a paragraph. */
   text?: string[];
   list?: string[];
+  links?: { label: string; url: string }[];
 }
 
 export interface InfoPage {

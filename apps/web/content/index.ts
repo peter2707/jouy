@@ -1,4 +1,5 @@
 import { about, contact } from './about';
+import { cookies } from './cookies';
 import { help } from './help';
 import { privacy, terms } from './legal';
 import { safety } from './safety';
@@ -14,6 +15,7 @@ export const INFO_PAGES = {
   'work-with-us': workWithUs,
   sponsors,
   privacy,
+  cookies,
   terms,
 } satisfies Record<string, Translated>;
 

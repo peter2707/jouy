@@ -42,7 +42,18 @@ services:
       MAKER_EMAIL: ${MAKER_EMAIL:-}
       MAKER_LINKEDIN: ${MAKER_LINKEDIN:-}
       MAKER_GITHUB: ${MAKER_GITHUB:-}
+      ADS: ${ADS:-on}
+      ADSENSE_CLIENT: ${ADSENSE_CLIENT:-}
+      ADSENSE_SLOT: ${ADSENSE_SLOT:-}
+      SPONSOR_NAME: ${SPONSOR_NAME:-}
+      SPONSOR_URL: ${SPONSOR_URL:-}
+      SPONSOR_IMAGE: ${SPONSOR_IMAGE:-}
+      SPONSOR_TEXT_KM: ${SPONSOR_TEXT_KM:-}
+      SPONSOR_TEXT_EN: ${SPONSOR_TEXT_EN:-}
+      SPONSOR_TEXT_ZH: ${SPONSOR_TEXT_ZH:-}
       TEST_NOTICE: ${TEST_NOTICE:-on}
+    volumes:
+      - ./sponsor:/app/apps/web/public/sponsor:ro
 
   api:
     <<: *service

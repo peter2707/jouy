@@ -83,6 +83,7 @@ export const sponsors: Translated = {
       {
         heading: 'អ្វីដែលយើងអាចធ្វើជាមួយគ្នា',
         list: [
+          'បង្ហាញអាជីវកម្មរបស់អ្នក ក្នុងកន្លែងពាណិជ្ជកម្មតូចមួយ នៅខាងក្រោមទំព័រ។',
           'ជួយបង់ថ្លៃម៉ាស៊ីនបម្រើ និងអ៊ីមែល ដើម្បីឱ្យ Jouy នៅឥតគិតថ្លៃ។',
           'វគ្គបណ្ដុះបណ្ដាលជំនាញ ឬសុវត្ថិភាព សម្រាប់អ្នកធ្វើការ។',
           'ណែនាំ Jouy ដល់សហគមន៍របស់អ្នក។',
@@ -107,6 +108,7 @@ export const sponsors: Translated = {
       {
         heading: 'What we could do together',
         list: [
+          'Show your business in one small, marked ad at the bottom of pages.',
           'Help pay for servers and emails, so Jouy stays free.',
           'Skills or safety training for workers.',
           'Tell your community about Jouy.',
@@ -130,6 +132,7 @@ export const sponsors: Translated = {
       {
         heading: '可以合作的方式',
         list: [
+          '在页面底部的小型广告位展示您的商家，并明确标示。',
           '资助服务器和邮件费用，让 Jouy 保持免费。',
           '为接单人提供技能或安全培训。',
           '向您的社区介绍 Jouy。',

@@ -65,6 +65,9 @@ browsing open tasks near a location.
   other person's history, without the name, address or words of the person who left.
 - People get an email about news they haven't seen in Jouy after two minutes: one per task until they
   look, never with the message text. They can turn this off.
+- Each page has at most one ad, marked, after its content, and none during sign-up. An ad network's code
+  can read the whole page, so it runs only on a few public pages, for people who aren't signed in, after
+  they say yes.
 - People see a mark on every page when an offer is accepted, or a new offer or message arrives.
 - Only the poster can edit a task, and only while it is open. Workers who already made an offer are
   told it changed.

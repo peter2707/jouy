@@ -42,18 +42,20 @@ export function FirstVisit({ savedLanguage }: { savedLanguage?: Language }) {
         </h1>
         <div className="stack">
           {LANGUAGES.map((option) => (
-            <button
+            // A link, so search engines and browsers without scripts can choose too.
+            <a
               key={option}
-              type="button"
+              href={`?lang=${option}`}
               lang={LANGUAGE_TAGS[option]}
-              className="big"
-              onClick={() => {
+              className="button big"
+              onClick={(event) => {
+                event.preventDefault();
                 saveChoice(LANGUAGE_COOKIE, option);
                 setLanguage(option);
               }}
             >
               {LANGUAGE_NAMES[option]}
-            </button>
+            </a>
           ))}
         </div>
       </main>
