@@ -86,6 +86,7 @@ export interface ListedTask extends TaskSummary {
 export interface MyTask extends ListedTask {
   /** Offers waiting for an answer. */
   pendingOffers: number;
+  unreadMessages: number;
   /** False once an offer has been accepted: the worker's chat and reviews belong to them too. */
   canDelete: boolean;
 }

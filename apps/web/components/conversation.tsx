@@ -1,17 +1,20 @@
 'use client';
 
 import { createMessageSchema, type Message } from '@jouy/shared';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { formatDateTime } from '../lib/format-date';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { Field } from './field';
+import { useUpdates } from './updates-provider';
 
 const REFRESH_MS = 10_000;
 
 /** Messages between the poster and the accepted worker. Checks for new ones every 10 seconds. */
 export function Conversation({ taskId }: { taskId: string }) {
   const { callApi } = useAuth();
+  const { markSeen } = useUpdates();
+  const section = useRef<HTMLElement>(null);
   const { t, language } = useText();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -31,6 +34,22 @@ export function Conversation({ taskId }: { taskId: string }) {
       setLoadFailed(true);
     }
   }, [callApi, taskId]);
+
+  // What is on screen now has been seen. Null, before any message, still counts as a first look.
+  const newest = messages && (messages.at(-1)?.createdAt ?? null);
+  const loaded = messages !== null;
+  useEffect(() => {
+    if (loaded) {
+      void markSeen(taskId, newest);
+    }
+  }, [loaded, newest, markSeen, taskId]);
+
+  // My jobs and My tasks link straight here, but this part appears after the page has loaded.
+  useEffect(() => {
+    if (loaded && window.location.hash === '#messages') {
+      section.current?.scrollIntoView();
+    }
+  }, [loaded]);
 
   useEffect(() => {
     const refresh = () => {
@@ -78,7 +97,7 @@ export function Conversation({ taskId }: { taskId: string }) {
   }
 
   return (
-    <section className="panel">
+    <section ref={section} id="messages" className="panel">
       <h2>{t('Messages')}</h2>
       {loadFailed && (
         <p role="alert" className="problem">

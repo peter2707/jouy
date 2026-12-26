@@ -45,7 +45,9 @@ browsing open tasks near a location.
 - A worker can't make an offer on their own task.
 - Someone who only posts tasks can't make an offer until they switch to doing tasks too.
 - Someone who only does tasks can't post one or open My tasks until they switch to posting too. They
-  can switch to only doing tasks once the tasks they posted are completed or cancelled.
+  can switch to only doing tasks once the tasks they posted are completed or cancelled. Switching to
+  only posting works the same way for jobs they were accepted for.
+- People see a mark on every page when an offer is accepted, or a new offer or message arrives.
 - Only the poster can edit a task, and only while it is open. Workers who already made an offer are
   told it changed.
 - Only the poster can delete a task, and only if no offer was ever accepted. After that it can only be

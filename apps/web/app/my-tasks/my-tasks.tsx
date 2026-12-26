@@ -6,11 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../components/auth-provider';
 import { useText } from '../../components/choices-provider';
 import { TaskCard } from '../../components/task-card';
+import { Count, useUpdates } from '../../components/updates-provider';
 import { categoryName } from '../../lib/i18n/translate';
 
 /** The tasks you have posted, with ways to change or delete them. The API enforces the rules. */
 export function MyTasks() {
   const { callApi } = useAuth();
+  const { updates } = useUpdates();
   const { t, tMessage, language } = useText();
   const [tasks, setTasks] = useState<MyTask[]>();
   const [problem, setProblem] = useState('');
@@ -39,7 +41,7 @@ export function MyTasks() {
     return () => {
       current = false;
     };
-  }, [load]);
+  }, [load, updates.tasks]); // again when there is more news, to match the bar above
 
   async function remove(task: MyTask) {
     const question = t(
@@ -92,6 +94,11 @@ export function MyTasks() {
                 <strong>{t('Offers waiting: {count}', { count: task.pendingOffers })}</strong>
               )}
             </div>
+            {!task.canDelete && (
+              <Link href={`/tasks/${task.id}#messages`} className="button primary">
+                {t('Messages')} <Count value={task.unreadMessages} />
+              </Link>
+            )}
             {(task.status === 'open' || task.canDelete) && (
               <div className="row">
                 {task.status === 'open' && (

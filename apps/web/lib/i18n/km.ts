@@ -238,6 +238,21 @@ export const km = {
     'ទំព័រនេះសម្រាប់អ្នកដែលត្រូវការគេជួយ។ បើអ្នកចង់ប្រកាសការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
   'Finish or cancel the tasks you posted first': 'សូមបញ្ចប់ ឬលុបចោលការងារដែលអ្នកបានប្រកាសជាមុនសិន',
 
+  // Jobs and news
+  'My jobs': 'ការងារដែលខ្ញុំទទួលធ្វើ',
+  'Sign in to see your jobs.': 'សូមចូលគណនី ដើម្បីមើលការងារដែលអ្នកទទួលធ្វើ។',
+  'News on your jobs': 'ដំណឹងថ្មីពីការងារដែលអ្នកទទួលធ្វើ',
+  'News on your tasks': 'ដំណឹងថ្មីពីការងារដែលអ្នកប្រកាស',
+  "You haven't made any offers yet.": 'អ្នកមិនទាន់បានដាក់សំណើទេ។',
+  'Find tasks': 'រកការងារ',
+  "We couldn't load your jobs. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញការងាររបស់អ្នកបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  'Your offer was accepted! Open it for the address and messages.':
+    'សំណើរបស់អ្នកត្រូវបានយល់ព្រមហើយ! ចុចសារ ដើម្បីមើលអាសយដ្ឋាន និងនិយាយគ្នា។',
+  'your job': 'ការងាររបស់អ្នក',
+  'Your offer: {price}': 'សំណើរបស់អ្នក៖ {price}',
+  'Finish the jobs you were accepted for first': 'សូមបញ្ចប់ការងារដែលអ្នកទទួលធ្វើជាមុនសិន',
+
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
   'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',

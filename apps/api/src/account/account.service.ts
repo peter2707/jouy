@@ -16,7 +16,7 @@ export class AccountService {
 
   /**
    * Keeps any worker profile, but hides it while the person only posts tasks. Someone who only
-   * does tasks can't see their own, so nothing unfinished may be left behind.
+   * does tasks can't see their own, and the other way round, so nothing unfinished may be left.
    */
   async changeRole(authSubject: string, { role }: ChangeRoleInput): Promise<void> {
     const id = await this.users.requireId(authSubject);
@@ -26,6 +26,14 @@ export class AccountService {
       });
       if (unfinished > 0) {
         throw new ConflictException('Finish or cancel the tasks you posted first');
+      }
+    }
+    if (role === 'poster') {
+      const jobs = await this.prisma.offer.count({
+        where: { workerId: id, status: 'accepted', task: { status: 'assigned' } },
+      });
+      if (jobs > 0) {
+        throw new ConflictException('Finish the jobs you were accepted for first');
       }
     }
     await this.prisma.user.update({ where: { id }, data: { role } });

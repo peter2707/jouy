@@ -1,5 +1,5 @@
+import { HomeLinks } from '../components/home-links';
 import { NearbyTasks } from '../components/nearby-tasks';
-import { PosterLinks } from '../components/poster-links';
 import { ProfileSaved } from '../components/profile-saved';
 import { getText } from '../lib/i18n/server';
 
@@ -16,7 +16,7 @@ export default async function HomePage({
       <p className="muted">
         {t('Post a task, compare offers from local workers, and pick the one you like.')}
       </p>
-      <PosterLinks />
+      <HomeLinks />
       <NearbyTasks />
     </main>
   );

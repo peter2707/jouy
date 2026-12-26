@@ -225,6 +225,20 @@ export const zh: Record<Text, string> = {
     '此页面仅供需要帮忙的人使用。如果您也想发布任务，请更改您使用 Jouy 的方式。',
   'Finish or cancel the tasks you posted first': '请先完成或取消您发布的任务',
 
+  // Jobs and news
+  'My jobs': '我接的任务',
+  'Sign in to see your jobs.': '请先登录，再查看您接的任务。',
+  'News on your jobs': '您接的任务有新动态',
+  'News on your tasks': '您发布的任务有新动态',
+  "You haven't made any offers yet.": '您还没有提交报价。',
+  'Find tasks': '查找任务',
+  "We couldn't load your jobs. Please refresh the page.": '无法加载您接的任务，请刷新页面。',
+  'Your offer was accepted! Open it for the address and messages.':
+    '您的报价已被接受！打开即可查看地址和消息。',
+  'your job': '您的任务',
+  'Your offer: {price}': '您的报价：{price}',
+  'Finish the jobs you were accepted for first': '请先完成您接的任务',
+
   // Worker profiles
   'Your worker profile': '您的接单资料',
   'Worker profile': '接单人资料',

@@ -110,6 +110,20 @@ describe('Account API', () => {
     expect(await switchTo('worker')).toBe(204);
   });
 
+  it('waits with switching to only posting until the jobs you were accepted for are done', async () => {
+    const id = await addTask(app, (await addCategory(prisma)).id, 'sokha');
+    const offer = await as('dara', 'post', `/tasks/${id}/offers`, {
+      amount: 9,
+      currency: 'USD',
+      message: 'Hi',
+    });
+    const switchRole = async () => (await as('dara', 'patch', '/me', { role: 'poster' })).status;
+    await as('sokha', 'post', `/offers/${offer.body.id}/accept`);
+    expect(await switchRole()).toBe(409);
+    await as('sokha', 'post', `/tasks/${id}/complete`);
+    expect(await switchRole()).toBe(204);
+  });
+
   it('needs a registered account', async () => {
     const server = app.getHttpServer();
     expect((await request(server).patch('/me').send({ role: 'both' })).status).toBe(401);

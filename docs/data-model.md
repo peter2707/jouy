@@ -1,6 +1,6 @@
 # Data model
 
-Stage 1 needs eight PostgreSQL tables, with tasks at the centre: offers, photos, messages and
+Stage 1 needs nine PostgreSQL tables, with tasks at the centre: offers, photos, messages and
 reviews all hang off a task.
 
 ```mermaid
@@ -27,6 +27,7 @@ erDiagram
 | offers          | id, task_id, worker_id, amount, currency, message, status, created_at                                                                                                                            | Unique on (task_id, worker_id).                                                                          |
 | messages        | id, task_id, sender_id, body, created_at                                                                                                                                                         | Poster and accepted worker only. Index on (task_id, created_at).                                         |
 | reviews         | id, task_id, reviewer_id, reviewee_id, rating (1 to 5), comment, created_at                                                                                                                      | Unique on (task_id, reviewer_id).                                                                        |
+| task_seen       | task_id, user_id, seen_at                                                                                                                                                                        | How far someone has read, so new offers and messages can be marked. Primary key on both ids.             |
 
 ## Status flow
 

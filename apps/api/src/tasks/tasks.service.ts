@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type {
   CreateTaskInput,
+  MyJob,
   MyTask,
   NearbyTask,
   NearbyTasksQuery,
@@ -17,9 +18,11 @@ import type {
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { PeopleService } from '../people/people.service';
 import { PhotoStorage } from '../photos/photo-storage.service';
 import { PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
+import { justAccepted, unreadMessages } from './unseen';
 
 const MAX_RESULTS = 50;
 const MAX_OWN = 100;
@@ -42,6 +45,7 @@ export class TasksService {
     private readonly users: RegisteredUsers,
     private readonly photos: PhotosService,
     private readonly storage: PhotoStorage,
+    private readonly people: PeopleService,
   ) {}
 
   async create(authSubject: string, input: CreateTaskInput): Promise<TaskDetail> {
@@ -86,6 +90,7 @@ export class TasksService {
       SELECT ${SUMMARY},
              (SELECT count(*)::int FROM offers o
               WHERE o.task_id = t.id AND o.status = 'pending') AS "pendingOffers",
+             ${unreadMessages(userId)} AS "unreadMessages",
              NOT EXISTS (SELECT 1 FROM offers o
                          WHERE o.task_id = t.id AND o.status = 'accepted') AS "canDelete"
       FROM tasks t
@@ -94,6 +99,34 @@ export class TasksService {
       ORDER BY t.created_at DESC
       LIMIT ${MAX_OWN}`;
     return this.withPhotos(tasks);
+  }
+
+  /**
+   * Tasks the signed-in person has made an offer on: the ones they are doing now first. Open to
+   * everyone, so changing how you use Jouy never cuts you off from a job you were accepted for.
+   */
+  async listJobs(authSubject: string): Promise<MyJob[]> {
+    const userId = await this.users.requireId(authSubject);
+    const jobs = await this.prisma.$queryRaw<
+      (Omit<Row<MyJob>, 'photos' | 'poster'> & { posterId: string })[]
+    >`
+      SELECT ${SUMMARY}, t.poster_id AS "posterId",
+             json_build_object('amount', o.amount, 'currency', o.currency, 'status', o.status)
+               AS offer,
+             ${justAccepted(userId)} AS "justAccepted",
+             CASE WHEN o.status = 'accepted' THEN ${unreadMessages(userId)} ELSE 0 END
+               AS "unreadMessages"
+      FROM offers o
+      JOIN tasks t ON t.id = o.task_id
+      JOIN categories c ON c.id = t.category_id
+      WHERE o.worker_id = ${userId}::uuid
+      ORDER BY (o.status = 'accepted' AND t.status = 'assigned') DESC, o.created_at DESC
+      LIMIT ${MAX_OWN}`;
+    const people = await this.people.summaries(jobs.map((job) => job.posterId));
+    return (await this.withPhotos(jobs)).map(({ posterId, ...job }) => ({
+      ...job,
+      poster: people.get(posterId)!,
+    }));
   }
 
   /** Changes an open task. Workers who already made an offer are told, see OffersService.viewer. */

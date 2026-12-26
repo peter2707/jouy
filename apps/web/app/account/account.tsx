@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useAuth } from '../../components/auth-provider';
 import { useText } from '../../components/choices-provider';
+import { MyLinks } from '../../components/home-links';
 import { ProfilePhoto } from './profile-photo';
 import { RoleForm } from './role-form';
 
@@ -17,11 +18,7 @@ export function Account() {
     <>
       <ProfilePhoto profile={profile} />
       <div className="stack">
-        {profile.role !== 'worker' && (
-          <Link href="/my-tasks" className="button">
-            {t('My tasks')}
-          </Link>
-        )}
+        <MyLinks />
         {profile.role !== 'poster' && (
           <Link href="/profile" className="button">
             {t('Your worker profile')}

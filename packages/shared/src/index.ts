@@ -3,6 +3,7 @@
 export * from './constants';
 export { registerSchema, type RegisterInput } from './register';
 export { CAMBODIA_BOUNDS } from './location';
+export * from './job';
 export * from './message';
 export * from './money';
 export * from './offer';

@@ -19,6 +19,7 @@ import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
 import { TaskPlace } from './task-place';
+import { useUpdates } from './updates-provider';
 import { WrongRole } from './wrong-role';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
@@ -31,6 +32,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   const { taskId, taskStatus, photos } = props;
   const { status, profile: account, signIn, callApi } = useAuth();
   const { t, tMessage } = useText();
+  const { markSeen } = useUpdates();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState('');
@@ -69,6 +71,17 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
       current = false;
     };
   }, [status, load]);
+
+  // The poster has now seen these offers. Times compare correctly as text.
+  const newestOffer = loaded?.offers
+    .map((offer) => offer.createdAt)
+    .sort()
+    .at(-1);
+  useEffect(() => {
+    if (newestOffer) {
+      void markSeen(taskId, newestOffer);
+    }
+  }, [newestOffer, markSeen, taskId]);
 
   // Shows the latest offers, and the latest task status from the server.
   async function reload() {

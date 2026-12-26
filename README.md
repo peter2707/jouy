@@ -22,6 +22,7 @@ _The people and tasks in these pictures are made up._
 - **Find work nearby**, with photos to swipe and the distance. Workers start with their own work area.
 - **Make and accept offers.** Accepting one declines the rest and assigns the task.
 - **Message** once an offer is accepted, and **review** each other when the task is done.
+- **News on every page** when an offer is accepted, or a new offer or message arrives.
 - **Worker profiles** with skills, a short bio and travel distance.
 - **Pictures and star ratings** for everyone, so both sides know who they are dealing with.
 - **Language and country first,** so nobody has to read a language they don't know. The sign-in pages and
