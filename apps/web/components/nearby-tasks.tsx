@@ -9,6 +9,7 @@ import { categoryName, type Text } from '../lib/i18n/translate';
 import { useWorkerProfile } from '../lib/use-worker-profile';
 import { useText } from './choices-provider';
 import { TaskCard } from './task-card';
+import { TaskSearch, type Filters } from './task-search';
 
 interface Place {
   title: Text;
@@ -45,16 +46,23 @@ export function NearbyTasks() {
   );
   const place = chosen ?? workArea ?? PHNOM_PENH;
   const [locationFailed, setLocationFailed] = useState(false);
-  const [result, setResult] = useState<{ place: object; tasks: NearbyTask[] | null } | null>(null);
+  const [filters, setFilters] = useState<Filters>({ words: '' });
+  const search = useMemo(() => ({ place, ...filters }), [place, filters]);
+  const [result, setResult] = useState<{ search: object; tasks: NearbyTask[] | null } | null>(null);
 
   useEffect(() => {
     let current = true;
     const load = async () => {
+      const { latitude, longitude, radiusKm } = search.place;
       const query = new URLSearchParams({
-        lat: String(place.latitude),
-        lng: String(place.longitude),
-        radiusKm: String(place.radiusKm),
+        lat: String(latitude),
+        lng: String(longitude),
+        radiusKm: String(radiusKm),
+        q: search.words,
       });
+      if (search.category) {
+        query.set('category', search.category);
+      }
       const response = await fetch(`${apiUrl}/tasks?${query}`);
       if (!response.ok) {
         throw new Error(`GET /tasks returned ${response.status}`);
@@ -68,13 +76,13 @@ export function NearbyTasks() {
       })
       .then((tasks) => {
         if (current) {
-          setResult({ place, tasks });
+          setResult({ search, tasks });
         }
       });
     return () => {
       current = false;
     };
-  }, [place]);
+  }, [search]);
 
   async function searchNearMe() {
     setLocationFailed(false);
@@ -93,7 +101,8 @@ export function NearbyTasks() {
     }
   }
 
-  const loading = result?.place !== place;
+  const loading = result?.search !== search;
+  const filtered = Boolean(filters.words || filters.category);
   const tasks = result?.tasks;
 
   return (
@@ -115,6 +124,7 @@ export function NearbyTasks() {
           {t('Show my work area')}
         </button>
       )}
+      <TaskSearch filters={filters} onChange={setFilters} />
       {locationFailed && (
         <p role="alert" className="problem">
           {t("We couldn't get your location.")}
@@ -132,9 +142,11 @@ export function NearbyTasks() {
       )}
       {!loading && tasks?.length === 0 && (
         <p className="panel">
-          {place.radiusKm === ANYWHERE_KM
-            ? t('No open tasks yet.')
-            : t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
+          {filtered
+            ? t('No tasks match. Try other words, or All.')
+            : place.radiusKm === ANYWHERE_KM
+              ? t('No open tasks yet.')
+              : t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
         </p>
       )}
       {!loading && tasks && (

@@ -183,6 +183,20 @@ describe('Tasks API', () => {
     expect(await search({ ...london, radiusKm: 99999 })).toEqual([]);
   });
 
+  it('finds words in the title, description and area, in any script', async () => {
+    const here = { lat: 11.5564, lng: 104.9282 };
+    await post({ title: 'Fix my door', description: '100% wood', addressText: 'Toul Kork' });
+    await post({ title: 'សម្អាតផ្ទះពីរបន្ទប់', description: '' });
+    const titles = async (q: string) => (await search({ ...here, q })).map((task) => task.title);
+    expect(await titles('DOOR kork')).toEqual(['Fix my door']);
+    expect(await titles('ផ្ទះ')).toEqual(['សម្អាតផ្ទះពីរបន្ទប់']);
+    expect(await titles('100%')).toEqual(['Fix my door']);
+    expect(await titles('door bkk1')).toEqual([]);
+    expect(await titles("_'; DROP TABLE tasks; --")).toEqual([]);
+    expect(await titles('  ')).toHaveLength(2);
+    expect(await search({ ...here, q: 'door', category: 'moving' })).toEqual([]);
+  });
+
   it('lists only open tasks, newest first, filtered by category', async () => {
     const here = { lat: 11.5564, lng: 104.9282 };
     await post({ title: 'First task' });

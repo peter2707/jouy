@@ -55,6 +55,8 @@ export const nearbyTasksSchema = z.object({
     .transform((km) => Math.min(km, ANYWHERE_KM)),
   /** A category slug, such as "cleaning". */
   category: z.string().max(50).optional(),
+  /** Words to look for. */
+  q: z.string().trim().max(100).optional(),
 });
 export type NearbyTasksQuery = z.infer<typeof nearbyTasksSchema>;
 

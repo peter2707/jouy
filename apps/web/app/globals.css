@@ -118,6 +118,20 @@ main > *,
   gap: 10px;
 }
 
+.side-by-side {
+  display: flex;
+  gap: 10px;
+}
+
+.side-by-side:empty {
+  display: none;
+}
+
+.side-by-side > * {
+  flex: 1;
+  padding-inline: 10px;
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -173,6 +187,9 @@ main > *,
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-right: auto;
   color: var(--green);
   font-size: 1.5rem;
@@ -198,6 +215,10 @@ main > *,
 
 /* On a small phone the picture is enough, and the name is still read out. */
 @media (max-width: 479px) {
+  .wide-only {
+    display: none;
+  }
+
   .site-header .person > span:last-child {
     position: absolute;
     width: 1px;
@@ -464,6 +485,42 @@ legend {
 .first-visit .big {
   min-height: 72px;
   font-size: 1.375rem;
+}
+
+/* Search */
+
+/* One row to swipe on a phone, so the tasks stay close to the top. */
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-color: var(--field-line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+
+.chip .icon {
+  width: 24px;
+  height: 24px;
+  background: none;
+  color: inherit;
 }
 
 /* Home */

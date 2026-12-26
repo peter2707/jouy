@@ -108,6 +108,16 @@ export const km = {
   "We couldn't post your task. Please try again.":
     'យើងមិនអាចប្រកាសការងាររបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
 
+  // Search and share
+  'Search tasks': 'ស្វែងរកការងារ',
+  All: 'ទាំងអស់',
+  'No tasks match. Try other words, or All.': 'រកមិនឃើញការងារទេ។ សូមសាកពាក្យផ្សេង ឬជ្រើសរើស «ទាំងអស់»។',
+  'Share this task': 'ចែករំលែកការងារនេះ',
+  Share: 'ចែករំលែក',
+  'Copy link': 'ចម្លងតំណ',
+  'Link copied': 'បានចម្លងតំណ',
+  "We couldn't copy the link.": 'មិនអាចចម្លងតំណបានទេ។',
+
   // A task
   'Area: {area}': 'តំបន់៖ {area}',
   'Due: {date}': 'ថ្ងៃកំណត់៖ {date}',

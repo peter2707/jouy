@@ -9,7 +9,7 @@ import { RoleForm } from './role-form';
 
 /** For everyone, whether they post tasks, do them, or both. */
 export function Account() {
-  const { profile } = useAuth();
+  const { profile, signOut } = useAuth();
   const { t } = useText();
   if (!profile) {
     return null;
@@ -26,6 +26,9 @@ export function Account() {
         )}
       </div>
       <RoleForm key={profile.role} role={profile.role} />
+      <button type="button" onClick={signOut}>
+        {t('Sign out')}
+      </button>
     </>
   );
 }

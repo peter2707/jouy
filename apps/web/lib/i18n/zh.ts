@@ -99,6 +99,16 @@ export const zh: Record<Text, string> = {
   "We couldn't load the categories. Please refresh the page.": '无法加载类别，请刷新页面。',
   "We couldn't post your task. Please try again.": '无法发布您的任务，请重试。',
 
+  // Search and share
+  'Search tasks': '搜索任务',
+  All: '全部',
+  'No tasks match. Try other words, or All.': '没有匹配的任务。请换个词，或选择“全部”。',
+  'Share this task': '分享此任务',
+  Share: '分享',
+  'Copy link': '复制链接',
+  'Link copied': '链接已复制',
+  "We couldn't copy the link.": '无法复制链接。',
+
   // A task
   'Area: {area}': '区域：{area}',
   'Due: {date}': '截止日期：{date}',

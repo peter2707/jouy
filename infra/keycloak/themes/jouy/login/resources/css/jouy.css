@@ -59,12 +59,24 @@
 }
 
 #kc-header-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   color: var(--green) !important;
   font-size: 1.75rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-align: start;
   text-transform: none;
+}
+
+/* The same mark as apps/web/app/icon.svg. */
+#kc-header-wrapper::before {
+  content: '';
+  width: 36px;
+  height: 36px;
+  background: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%230b6b4b%22%2F%3E%3Cg%20transform%3D%22translate(4%200)%22%3E%3Cpath%20d%3D%22M39%2025v16a11.5%2011.5%200%200%201-23%200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2212.5%22%20r%3D%225.8%22%20fill%3D%22%23ffc53d%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')
+    center / contain;
 }
 
 .pf-v5-c-login__main {

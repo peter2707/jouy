@@ -228,7 +228,7 @@ export class TasksService {
   }
 
   /** Open tasks within the radius, newest first. */
-  async findNearby({ lat, lng, radiusKm, category }: NearbyTasksQuery): Promise<NearbyTask[]> {
+  async findNearby({ lat, lng, radiusKm, category, q }: NearbyTasksQuery): Promise<NearbyTask[]> {
     const here = Prisma.sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
     const inCategory = category ? Prisma.sql`AND c.slug = ${category}` : Prisma.empty;
     const tasks = await this.prisma.$queryRaw<Omit<Row<NearbyTask>, 'photos'>[]>`
@@ -238,6 +238,7 @@ export class TasksService {
       WHERE t.status = 'open'
         AND ST_DWithin(t.location, ${here}, ${radiusKm * 1000})
         ${inCategory}
+        ${withWords(q)}
       ORDER BY t.created_at DESC
       LIMIT ${MAX_RESULTS}`;
     return this.withPhotos(tasks);
@@ -269,4 +270,18 @@ export class TasksService {
       });
     }
   }
+}
+
+/**
+ * Every word must appear somewhere in the title, description or area. Looks inside words, because
+ * Khmer and Chinese don't put spaces between them.
+ */
+function withWords(q = '') {
+  const words = q.split(/\s+/).filter(Boolean);
+  const conditions = words.map((word) => {
+    const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`; // these mean something else to LIKE
+    return Prisma.sql`AND (t.title ILIKE ${pattern} OR t.description ILIKE ${pattern}
+                       OR t.address_text ILIKE ${pattern})`;
+  });
+  return conditions.length > 0 ? Prisma.join(conditions, ' ') : Prisma.empty;
 }
