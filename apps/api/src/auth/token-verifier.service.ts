@@ -67,7 +67,9 @@ export class TokenVerifier {
 
   // OpenID Connect discovery: the provider publishes where its signing keys are.
   private async discoverKeys(issuer: string): Promise<JWTVerifyGetKey> {
-    const url = `${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`;
+    // Set when Keycloak runs beside the API, so asking it doesn't go through the internet.
+    const base = process.env.AUTH_INTERNAL_URL ?? issuer;
+    const url = `${base.replace(/\/$/, '')}/.well-known/openid-configuration`;
     const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) {
       throw new Error(`${url} returned ${response.status}`);

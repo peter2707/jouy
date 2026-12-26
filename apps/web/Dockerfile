@@ -5,10 +5,11 @@ WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile
 # Next.js copies these into the pages at build time, so they must be known here. None are secret.
-ARG NEXT_PUBLIC_API_URL
-ARG NEXT_PUBLIC_AUTH_AUTHORITY
-ARG NEXT_PUBLIC_AUTH_CLIENT_ID
-ARG NEXT_PUBLIC_AUTH_API_SCOPE
+# The defaults suit the home server, where everything has one address. Azure sets its own.
+ARG NEXT_PUBLIC_API_URL=/api
+ARG NEXT_PUBLIC_AUTH_AUTHORITY=/auth/realms/jouy
+ARG NEXT_PUBLIC_AUTH_CLIENT_ID=jouy-web
+ARG NEXT_PUBLIC_AUTH_API_SCOPE=email
 RUN pnpm --filter @jouy/shared build && pnpm --filter @jouy/web build
 
 FROM node:22-alpine

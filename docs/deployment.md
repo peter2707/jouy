@@ -1,6 +1,6 @@
 # Deploying to Azure
 
-Nothing in Azure exists yet. For a free demo, use [the free server](free-server.md) instead. This is the one-time setup for week 5, when the features work
+Nothing in Azure exists yet. For a free demo, use [the home server](home-server.md) instead. This is the one-time setup for week 5, when the features work
 locally. Every step here runs from your own computer with the Azure CLI, and each one creates
 something that can cost money, so set the budget alert first.
 
@@ -57,3 +57,6 @@ versions.
   real launch, set `health_check_enabled = true`, then stop the API container app and wait for the
   alert email.
 - Record the real monthly cost in the README.
+- Emails about news need one copy of the API that never sleeps, because it looks for news every minute.
+  Set the API's `min_replicas` to 1 for a real launch, and add the `SMTP_*`, `SITE_URL` and `EMAIL_SECRET`
+  settings.

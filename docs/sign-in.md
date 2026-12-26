@@ -5,7 +5,7 @@ the API checks. Any OpenID Connect provider works, and we support two:
 
 | Provider                            | Used for                          | Cost                                    |
 | ----------------------------------- | --------------------------------- | --------------------------------------- |
-| **Keycloak** (Red Hat, open source) | Your computer and the free server | Free, but we run and update it          |
+| **Keycloak** (Red Hat, open source) | Your computer and the home server | Free, but we run and update it          |
 | **Entra External ID** (Microsoft)   | Azure, when we launch for real    | Free for small numbers of monthly users |
 
 The code is the same for both. Only the settings below differ.
