@@ -90,14 +90,25 @@ export class PhotoStorage implements OnModuleInit {
 
   /** Checks what someone really uploaded, whatever they claimed. Deletes anything else. */
   async requireJpeg(path: string): Promise<void> {
-    const file = await this.inspect(path);
-    if (!file) {
+    if (!(await this.inspect(path))) {
       throw new BadRequestException('Upload the photo first');
     }
-    if (file.size > MAX_PHOTO_BYTES || !file.start.equals(JPEG_START)) {
-      await this.delete(path);
+    if (!(await this.isJpeg(path, MAX_PHOTO_BYTES))) {
       throw new BadRequestException('Photos must be JPEG files of 5 MB or less');
     }
+  }
+
+  /** Whether a real JPEG of at most this size is there. Deletes anything else. */
+  async isJpeg(path: string, maxBytes: number): Promise<boolean> {
+    const file = await this.inspect(path);
+    if (!file) {
+      return false;
+    }
+    const good = file.size <= maxBytes && file.start.equals(JPEG_START);
+    if (!good) {
+      await this.delete(path);
+    }
+    return good;
   }
 
   /** Deletes files nothing points to any more. One left behind can't be reached by anyone. */

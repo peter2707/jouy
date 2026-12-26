@@ -82,6 +82,32 @@ describe('Photos API', () => {
     expect((await post('', 'poster', { photoId })).status).toBe(409);
   });
 
+  it('shows a small copy in lists, or the full photo when there is no good one', async () => {
+    const add = async (small?: Buffer) => {
+      const { photoId, uploadUrl, smallUploadUrl } = (await post('/upload-url', 'poster')).body;
+      await put(uploadUrl, JPEG);
+      if (small) {
+        expect((await put(smallUploadUrl, small)).status).toBe(201);
+      }
+      const res = await post('', 'poster', { photoId });
+      expect(res.status).toBe(201);
+      return res.body as { id: string; url: string; smallUrl: string };
+    };
+    const small = Buffer.concat([JPEG, Buffer.from([9])]);
+    const good = await add(small);
+    expect(Buffer.from(await (await fetch(good.smallUrl)).arrayBuffer())).toEqual(small);
+    for (const bad of [
+      undefined,
+      Buffer.from('<script>'),
+      Buffer.concat([JPEG, Buffer.alloc(400_000)]),
+    ]) {
+      const photo = await add(bad);
+      expect(photo.smallUrl).toBe(photo.url);
+    }
+    await remove(good.id, 'poster');
+    expect((await fetch(good.smallUrl)).status).toBe(404);
+  });
+
   it('gives links that only do their one job', async () => {
     const { photoId, uploadUrl } = (await post('/upload-url', 'poster')).body;
     expect((await fetch(uploadUrl)).status).toBe(403); // can't read

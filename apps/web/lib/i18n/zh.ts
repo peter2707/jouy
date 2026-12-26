@@ -84,6 +84,7 @@ export const zh: Record<Text, string> = {
   '{distance} km +': '{distance} 公里以上',
   'Travels {distance} km or more': '可前往 {distance} 公里或更远',
   'No open tasks yet.': '暂无任务。',
+  'Show the map': '显示地图',
   'Place chosen': '已选择位置',
   'Put a pin on the map, or use your location': '请在地图上标记位置，或使用您的位置',
   'Enter the address': '请填写地址',

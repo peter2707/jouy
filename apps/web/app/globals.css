@@ -389,8 +389,14 @@ legend {
   font-family: var(--font);
 }
 
+.map-waiting {
+  display: grid;
+  place-items: center;
+  background: var(--krama) #b9d8ca;
+}
+
 /* The map's own small controls, not our big buttons. */
-.map button {
+.map:not(.map-waiting) button {
   min-height: 0;
   padding: 0;
   border-radius: 0;
@@ -776,12 +782,16 @@ legend {
   scroll-snap-type: x proximity;
 }
 
-.photos img {
+.photos a {
   flex: none;
+  scroll-snap-align: center;
+}
+
+.photos img {
+  display: block;
   border-radius: var(--radius);
   background: var(--line);
   object-fit: cover;
-  scroll-snap-align: center;
 }
 
 .thumb {

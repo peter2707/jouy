@@ -1,5 +1,6 @@
 import { formatMoney, type TaskDetail } from '@jouy/shared';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -16,7 +17,12 @@ type Props = { params: Promise<{ id: string }> };
 // Runs on the server. cache() shares one API call between the title and the page.
 const getTask = cache(async (id: string): Promise<TaskDetail> => {
   const url = `${process.env.API_URL ?? apiUrl}/tasks/${encodeURIComponent(id)}`;
-  const response = await fetch(url, { cache: 'no-store' });
+  // So the API's limits count this visitor, and not our own server for everyone.
+  const forwardedFor = (await headers()).get('x-forwarded-for');
+  const response = await fetch(url, {
+    cache: 'no-store',
+    headers: forwardedFor ? { 'x-forwarded-for': forwardedFor } : {},
+  });
   if (response.status === 404 || response.status === 400) {
     notFound();
   }
@@ -52,15 +58,16 @@ export default async function TaskPage({ params }: Props) {
       {task.photos.length > 0 && (
         <div className="photos">
           {task.photos.map((photo, index) => (
-            // Links expire after an hour, so Next.js can't optimise and cache these.
-            <Image
-              key={photo.id}
-              src={photo.url}
-              alt={t('Photo {number} of the task', { number: index + 1 })}
-              width={280}
-              height={210}
-              unoptimized
-            />
+            // Opens the full photo. Links expire after an hour, so Next.js can't cache these.
+            <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
+              <Image
+                src={photo.smallUrl}
+                alt={t('Photo {number} of the task', { number: index + 1 })}
+                width={280}
+                height={210}
+                unoptimized
+              />
+            </a>
           ))}
         </div>
       )}

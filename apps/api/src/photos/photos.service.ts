@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
+import { MAX_PHOTOS, MAX_SMALL_PHOTO_BYTES, type Photo, type TaskPhotoUpload } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
@@ -25,9 +25,7 @@ export class PhotosService {
       where: { taskId },
       orderBy: { createdAt: 'asc' },
     });
-    return Promise.all(
-      photos.map(async ({ id, blobPath }) => ({ id, url: await this.storage.viewUrl(blobPath) })),
-    );
+    return Promise.all(photos.map((photo) => this.toView(photo)));
   }
 
   /** The photos of several tasks, in one query. */
@@ -37,18 +35,23 @@ export class PhotosService {
       orderBy: { createdAt: 'asc' },
     });
     const byTask = new Map<string, Photo[]>(taskIds.map((id) => [id, []]));
-    for (const { id, taskId, blobPath } of photos) {
-      byTask.get(taskId)?.push({ id, url: await this.storage.viewUrl(blobPath) });
+    for (const photo of photos) {
+      byTask.get(photo.taskId)?.push(await this.toView(photo));
     }
     return byTask;
   }
 
-  /** Step 1: a link for the browser to upload one photo straight to storage. */
-  async startUpload(authSubject: string, taskId: string): Promise<PhotoUpload> {
+  /** Step 1: links for the browser to upload one photo and its small copy straight to storage. */
+  async startUpload(authSubject: string, taskId: string): Promise<TaskPhotoUpload> {
     const userId = await this.users.requireId(authSubject);
     await this.prisma.$transaction((tx) => this.requireRoom(tx, userId, taskId));
     const photoId = randomUUID();
-    return { photoId, uploadUrl: await this.storage.uploadUrl(blobPath(taskId, photoId)) };
+    const path = blobPath(taskId, photoId);
+    return {
+      photoId,
+      uploadUrl: await this.storage.uploadUrl(path),
+      smallUploadUrl: await this.storage.uploadUrl(smallPath(path)),
+    };
   }
 
   /** Step 2: checks what was really uploaded, then adds it to the task. */
@@ -59,19 +62,21 @@ export class PhotosService {
     await this.prisma.$transaction((tx) => this.requireRoom(tx, userId, taskId));
 
     await this.storage.requireJpeg(path);
+    // Without a good small copy the full photo is shown instead, so this never refuses the photo.
+    const hasSmall = await this.storage.isJpeg(smallPath(path), MAX_SMALL_PHOTO_BYTES);
 
     try {
-      await this.prisma.$transaction(async (tx) => {
+      const photo = await this.prisma.$transaction(async (tx) => {
         await this.requireRoom(tx, userId, taskId);
-        await tx.taskPhoto.create({ data: { id: photoId, taskId, blobPath: path } });
+        return tx.taskPhoto.create({ data: { id: photoId, taskId, blobPath: path, hasSmall } });
       });
+      return await this.toView(photo);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException('This photo was already added');
       }
       throw error;
     }
-    return { id: photoId, url: await this.storage.viewUrl(path) };
   }
 
   async remove(authSubject: string, taskId: string, photoId: string): Promise<void> {
@@ -83,7 +88,13 @@ export class PhotosService {
         throw new NotFoundException('Photo not found');
       }
     });
-    await this.storage.delete(blobPath(taskId, photoId));
+    await this.storage.deleteAll(filesOf(blobPath(taskId, photoId)));
+  }
+
+  private async toView(photo: { id: string; blobPath: string; hasSmall: boolean }): Promise<Photo> {
+    const url = await this.storage.viewUrl(photo.blobPath);
+    const smallUrl = photo.hasSmall ? await this.storage.viewUrl(smallPath(photo.blobPath)) : url;
+    return { id: photo.id, url, smallUrl };
   }
 
   private async requireRoom(tx: Prisma.TransactionClient, userId: string, taskId: string) {
@@ -106,3 +117,8 @@ export class PhotosService {
 
 // Built from the task's id, so an upload for one task can't be added to another.
 const blobPath = (taskId: string, photoId: string) => `${taskId}/${photoId}.jpg`;
+
+const smallPath = (path: string) => path.replace(/\.jpg$/, '-small.jpg');
+
+/** Every file of one photo. Deleting a small copy that never existed does nothing. */
+export const filesOf = (path: string) => [path, smallPath(path)];

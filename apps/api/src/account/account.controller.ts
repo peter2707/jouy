@@ -9,6 +9,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { AccountService } from './account.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 @Controller('me')
 @UseGuards(AuthGuard)
@@ -17,6 +18,7 @@ export class AccountController {
 
   @Patch()
   @HttpCode(204)
+  @LimitPerUser(20, HOUR)
   changeRole(
     @CurrentUser() user: TokenUser,
     @Body(new ZodValidationPipe(changeRoleSchema)) body: ChangeRoleInput,
@@ -25,6 +27,7 @@ export class AccountController {
   }
 
   @Post('photo/upload-url')
+  @LimitPerUser(20, HOUR)
   startPhoto(@CurrentUser() user: TokenUser) {
     return this.account.startPhoto(user.subject);
   }

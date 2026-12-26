@@ -90,6 +90,7 @@ export const km = {
   '{distance} km +': '{distance} គ.ម. +',
   'Travels {distance} km or more': 'ធ្វើដំណើរបាន {distance} គ.ម. ឬឆ្ងាយជាងនេះ',
   'No open tasks yet.': 'មិនទាន់មានការងារទេ។',
+  'Show the map': 'បង្ហាញផែនទី',
   'Place chosen': 'បានជ្រើសរើសទីតាំង',
   'Put a pin on the map, or use your location': 'សូមដៅទីតាំងលើផែនទី ឬប្រើទីតាំងរបស់អ្នក',
   'Enter the address': 'សូមបំពេញអាសយដ្ឋាន',

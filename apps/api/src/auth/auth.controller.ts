@@ -15,6 +15,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PeopleService } from '../people/people.service';
 import { AuthGuard, CurrentUser } from './auth.guard';
 import type { TokenUser } from './token-verifier.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 // Only what the person needs to see about themselves. auth_subject stays internal.
 const PROFILE = {
@@ -36,6 +37,7 @@ export class AuthController {
 
   /** Creates the users row after someone's first sign-in. */
   @Post('auth/register')
+  @LimitPerUser(10, HOUR)
   async register(
     @CurrentUser() user: TokenUser,
     @Body(new ZodValidationPipe(registerSchema)) body: RegisterInput,

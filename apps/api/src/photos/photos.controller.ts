@@ -13,6 +13,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PhotosService } from './photos.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 /** Photos are viewed through GET /tasks/:id. These routes change them. */
 @Controller('tasks/:id/photos')
@@ -21,6 +22,7 @@ export class PhotosController {
   constructor(private readonly photos: PhotosService) {}
 
   @Post('upload-url')
+  @LimitPerUser(60, HOUR)
   startUpload(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) taskId: string) {
     return this.photos.startUpload(user.subject, taskId);
   }

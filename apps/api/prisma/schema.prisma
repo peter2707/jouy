@@ -206,6 +206,8 @@ model TaskPhoto {
   id        String   @id @db.Uuid
   taskId    String   @map("task_id") @db.Uuid
   blobPath  String   @unique @map("blob_path")
+  /// Whether a small copy is stored next to it.
+  hasSmall  Boolean  @default(false) @map("has_small")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation(fields: [taskId], references: [id])
 

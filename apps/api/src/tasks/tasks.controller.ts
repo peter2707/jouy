@@ -20,6 +20,7 @@ import {
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { DAY, HOUR, LimitRule, UserLimitGuard } from '../limits/user-limit.guard';
 import { TasksService } from './tasks.service';
 
 /**
@@ -30,7 +31,8 @@ export class TasksController {
   constructor(private readonly tasks: TasksService) {}
 
   @Post()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, UserLimitGuard)
+  @LimitRule(20, DAY)
   create(
     @CurrentUser() user: TokenUser,
     @Body(new ZodValidationPipe(createTaskSchema)) body: CreateTaskInput,
@@ -55,7 +57,8 @@ export class TasksController {
   }
 
   @Put(':id')
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, UserLimitGuard)
+  @LimitRule(60, HOUR)
   update(
     @CurrentUser() user: TokenUser,
     @Param('id', ParseUUIDPipe) id: string,

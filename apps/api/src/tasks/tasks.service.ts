@@ -20,7 +20,7 @@ import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { PeopleService } from '../people/people.service';
 import { PhotoStorage } from '../photos/photo-storage.service';
-import { PhotosService } from '../photos/photos.service';
+import { filesOf, PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
 import { justAccepted, unreadMessages } from './unseen';
 
@@ -166,7 +166,7 @@ export class TasksService {
       await tx.taskPhoto.deleteMany({ where: { taskId: id } });
       await tx.offer.deleteMany({ where: { taskId: id } });
       await tx.task.delete({ where: { id } });
-      return photos.map((photo) => photo.blobPath);
+      return photos.flatMap((photo) => filesOf(photo.blobPath));
     });
     // Only after the task is really gone, so a failure above can't leave it without its photos.
     await this.storage.deleteAll(files);

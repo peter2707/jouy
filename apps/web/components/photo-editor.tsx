@@ -1,6 +1,6 @@
 'use client';
 
-import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
+import { MAX_PHOTOS, type Photo, type TaskPhotoUpload } from '@jouy/shared';
 import Image from 'next/image';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { shrinkPhoto } from '../lib/shrink-photo';
@@ -23,7 +23,7 @@ export function PhotoEditor(props: {
   const room = MAX_PHOTOS - photos.length;
 
   async function upload(file: File) {
-    let photo: Blob;
+    let photo: { full: Blob; small: Blob };
     try {
       photo = await shrinkPhoto(file);
     } catch (error) {
@@ -34,9 +34,12 @@ export function PhotoEditor(props: {
     }
     const started = await callApi(`/tasks/${taskId}/photos/upload-url`, { method: 'POST' });
     await check(started);
-    const { photoId, uploadUrl } = (await started.json()) as PhotoUpload;
+    const { photoId, uploadUrl, smallUploadUrl } = (await started.json()) as TaskPhotoUpload;
 
-    await check(await sendPhoto(uploadUrl, photo));
+    await Promise.all([
+      sendPhoto(uploadUrl, photo.full).then(check),
+      sendPhoto(smallUploadUrl, photo.small).then(check),
+    ]);
 
     const added = await callApi(`/tasks/${taskId}/photos`, {
       method: 'POST',
@@ -123,7 +126,14 @@ export function PhotoEditor(props: {
             disabled={busy}
             onClick={() => remove(photo)}
           >
-            <Image src={photo.url} alt="" width={40} height={40} unoptimized className="thumb" />
+            <Image
+              src={photo.smallUrl}
+              alt=""
+              width={40}
+              height={40}
+              unoptimized
+              className="thumb"
+            />
             {t('Remove photo {number}', { number: index + 1 })}
           </button>
         ))}

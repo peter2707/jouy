@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from './health/health.controller';
 import { DatabaseModule } from './database/database.module';
+import { LimitsModule } from './limits/limits.module';
 import { AccountModule } from './account/account.module';
 import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
@@ -12,6 +13,7 @@ import { WorkersModule } from './workers/workers.module';
 @Module({
   imports: [
     DatabaseModule,
+    LimitsModule,
     AuthModule,
     TasksModule,
     OffersModule,
