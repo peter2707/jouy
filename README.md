@@ -1,115 +1,129 @@
 # Jouy
 
-Jouy (from the Khmer word for "help") is a marketplace for Cambodia where people post small jobs (cleaning, repairs, moving, delivery,
-tutoring) and nearby workers offer to do them. No local app does this yet, so stage 1 is a website
-and API on Azure, built and deployed entirely from code.
+**A marketplace for Cambodia where people post small jobs and nearby workers offer to do them.**
 
-> **Status:** skeleton. The repository layout, Terraform, CI and planning docs are in place. The
-> marketplace features are being built one at a time, starting with
-> [sign-up and posting a task](docs/first-feature.md).
+Jouy comes from the Khmer word for "help". Someone posts a job such as cleaning, repairs, moving,
+delivery or tutoring, compares offers from local workers, and picks one. It is made for phones and
+works in Khmer, English and Chinese.
 
-## Architecture
+|               Pick a language                |                   Find tasks nearby                   |                 Compare offers                  |                    Check the worker                     |                Agree the details                 |
+| :------------------------------------------: | :---------------------------------------------------: | :---------------------------------------------: | :-----------------------------------------------------: | :----------------------------------------------: |
+| ![Language choice](docs/images/language.png) | ![Tasks nearby, in Khmer](docs/images/home-khmer.png) | ![Two offers on a task](docs/images/offers.png) | ![A worker's skills and rating](docs/images/worker.png) | ![Messages about the task](docs/images/chat.png) |
+
+_The people and tasks in these pictures are made up._
+
+> **Status:** all the stage 1 features work on a local computer. Jouy isn't online yet. The free server
+> setup has been tested on a PC, and the Azure setup still needs its final deployment steps.
+
+## What it does
+
+- **Post a task** with a budget in US dollars or riel, a location and up to five photos.
+- **Find work nearby**, listed by distance. Workers start with their own work area.
+- **Make and accept offers.** Accepting one declines the rest and assigns the task.
+- **Message** once an offer is accepted, and **review** each other when the task is done.
+- **Worker profiles** with skills, a short bio, travel distance and rating.
+- **Language and country first,** so nobody has to read a language they don't know. The sign-in pages and
+  emails follow the same choice.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  user[People in Cambodia] --> web[Website<br/>Next.js]
-  user -- sign in --> idp[Keycloak, or Entra External ID on Azure]
-  web --> api[API<br/>NestJS]
+  user[Phone or computer] --> web[Website<br/>Next.js]
+  user -- sign in --> idp[Keycloak or<br/>Entra External ID]
+  user -- photos, through short-lived links --> blob[(Photo storage)]
+  user -- access token --> api[API<br/>NestJS]
+  web --> api
   api --> db[(PostgreSQL + PostGIS)]
-  api --> blob[(Blob Storage)]
-  api -- managed identity --> kv[Key Vault]
-  web & api --> ai[Application Insights]
+  api -- signs photo links --> blob
 ```
 
-Everything runs on Azure Container Apps in Southeast Asia, defined in Terraform. Until the launch, the
-same code runs on [one free server](docs/free-server.md). More detail and the
-reasons for each choice are in [docs/architecture.md](docs/architecture.md).
+The same code is built for two setups, chosen by settings:
 
-## Tech stack
+|              | Free server, for demos                     | Azure, for the real launch                 |
+| ------------ | ------------------------------------------ | ------------------------------------------ |
+| **Runs on**  | One Linux server with Docker Compose       | Azure Container Apps, defined in Terraform |
+| **Sign-in**  | Keycloak                                   | Microsoft Entra External ID                |
+| **Database** | PostgreSQL in a container                  | Azure Database for PostgreSQL              |
+| **Photos**   | Azurite, Microsoft's test storage          | Azure Blob Storage                         |
+| **Guide**    | [docs/free-server.md](docs/free-server.md) | [docs/deployment.md](docs/deployment.md)   |
 
-- **Website:** Next.js 16, React 19, TypeScript
-- **API:** NestJS 11, TypeScript, Prisma 7, Jest and Supertest
-- **Database:** PostgreSQL 16 with PostGIS for "tasks near me" searches
-- **Cloud:** Azure Container Apps, Container Registry, PostgreSQL Flexible Server, Blob Storage, Key
-  Vault, Application Insights, all in Terraform
-- **Pipeline:** GitHub Actions, signing in to Azure with OpenID Connect
+The reasons for each choice are in [docs/architecture.md](docs/architecture.md).
 
-## Repository layout
+**Built with:** TypeScript, Next.js 16, React 19, NestJS 11, Prisma 7, PostgreSQL 16 with PostGIS, zod,
+Docker, Terraform and GitHub Actions.
 
-```
-apps/
-  api/            NestJS API (Dockerfile included)
-  web/            Next.js website (Dockerfile included)
-packages/
-  shared/         Types and validation shared by the API and the website
-infra/
-  terraform/      All Azure resources
-  keycloak/       Sign-in rules for Keycloak
-  server/         Everything on one free server, for demos
-.github/
-  workflows/      ci.yml (every push) and deploy.yml (manual for now)
-docs/             Product brief, architecture, data model, feature guides
-docker-compose.yml  Local PostgreSQL with PostGIS, photo storage (Azurite) and sign-in (Keycloak)
-```
+## Security and privacy
+
+- **The API enforces every rule,** not only the website, so a future phone app gets the same protection.
+- **No passwords in the app.** The sign-in provider keeps them. The API checks each token's signature,
+  issuer, audience and expiry.
+- **Locations are private.** Other people see a task's place only to about 1 km. A worker's area is
+  rounded before it is saved, and only they can read it.
+- **Photos lose their hidden details,** such as GPS position, before they leave the phone. The storage is
+  private and opened only through links that expire.
+- **Two people can't both be accepted.** Accepting locks the task in the database, and a test forces two
+  requests to overlap to prove it.
+- **No stored cloud passwords.** The Azure setup uses managed identity, Key Vault, and OpenID Connect from
+  GitHub Actions.
+
+Known gaps: there is no rate limiting yet, and backups on the free server are done by hand.
 
 ## Run it locally
 
-You need Node.js 22, pnpm 10 (`corepack enable`) and Docker.
+You need Node.js 22 or newer, pnpm 10 (`corepack enable`) and Docker.
 
 ```bash
 pnpm install
-pnpm dev:db
-pnpm dev:auth                        # sign-in, settings in docs/sign-in.md
+pnpm dev:db                                    # database and photo storage
+pnpm dev:auth                                  # sign-in, and a mailbox that catches its emails
 cp .env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
-pnpm --filter @jouy/shared build
-pnpm --filter @jouy/api db:migrate   # create the tables
-pnpm --filter @jouy/api db:seed      # add the task categories
-pnpm --filter @jouy/api dev     # http://localhost:3001/health
-pnpm --filter @jouy/web dev     # http://localhost:3000
 ```
 
-Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. With the database running,
-`pnpm --filter @jouy/api test:db` tests the real queries in a separate `jouy_test` database.
+Fill in the sign-in settings in both files, using the Keycloak column in
+[docs/sign-in.md](docs/sign-in.md#settings). Then:
 
-## CI and deployment
+```bash
+pnpm --filter @jouy/shared build
+pnpm --filter @jouy/api db:migrate             # create the tables
+pnpm --filter @jouy/api db:seed                # add the task categories
+pnpm --filter @jouy/api dev                    # http://localhost:3001/health
+pnpm --filter @jouy/web dev                    # http://localhost:3000, in a second terminal
+```
 
-- **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: format check, lint,
-  type-check, tests and builds for all apps, both Docker images, and `terraform fmt` and
-  `terraform validate`.
-- **Deploy** (`.github/workflows/deploy.yml`) signs in to Azure with OpenID Connect, runs
-  `terraform apply`, pushes the images and rolls them out. It runs only by hand until the one-time
-  setup in [docs/deployment.md](docs/deployment.md) is done.
+Sign up with a made-up address, and open the "verify your email" message at http://localhost:8025.
 
-## Security decisions
+## Tests
 
-- Passwords are handled by the sign-in provider (Keycloak, or Entra External ID on Azure), never
-  stored by the app. See [docs/sign-in.md](docs/sign-in.md).
-- The apps reach Key Vault, the registry and storage through a managed identity. Storage account
-  keys and the registry admin user are switched off.
-- Every API endpoint checks who the caller is and what they may do, not only the website.
-- GitHub holds no Azure secret: the pipeline uses OpenID Connect.
-- Only made-up seed data until the beta.
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm --filter @jouy/api test:db                # real queries, in a separate jouy_test database
+```
 
-## Cost
+GitHub Actions runs all of these on every push, builds both Docker images and validates the Terraform.
+The permission rules are tested from both sides: the right person can, and everyone else can't.
 
-Kept to the lowest tiers: Container Apps scale to zero, the smallest burstable database, Basic
-registry, capped logs, and a monthly budget alert. The real monthly cost goes here once it's
-deployed.
+## Find your way around
 
-## Docs
+```
+apps/api/          API: tasks, offers, messages, reviews, photos, workers, sign-in checks
+apps/web/          Website, with the Khmer and Chinese texts in lib/i18n
+packages/shared/   Types and validation rules used by both
+infra/terraform/   Azure setup
+infra/server/      Free server setup
+infra/keycloak/    Sign-in rules, Khmer texts and theme
+docs/              Guides and decisions
+```
 
-- [Product brief](docs/product-brief.md)
-- [Architecture](docs/architecture.md)
-- [Data model](docs/data-model.md)
-- [First feature: sign up and post a task](docs/first-feature.md)
-- [Sign-in](docs/sign-in.md)
-- [The free server](docs/free-server.md)
-- [Deploying to Azure](docs/deployment.md)
+- [Product brief](docs/product-brief.md): who it is for, the rules, and what is left out
+- [Architecture](docs/architecture.md) and [data model](docs/data-model.md)
+- [Sign-in](docs/sign-in.md), [free server](docs/free-server.md) and [deploying to Azure](docs/deployment.md)
+- [First feature guide](docs/first-feature.md): sign-up and posting a task
 
 ## Roadmap
 
-1. Stage 1: website and API on Azure (now)
-2. Stage 2: iOS and Android apps on the same API, phone number sign-in
-3. Stage 3: security hardening (private networking, threat model, security testing)
-4. Stage 4: AI features
+1. **Website and API** (now): features built, going online next
+2. **iOS and Android apps** on the same API, and phone number sign-in
+3. **Security hardening:** private networking, a threat model and security testing
+4. **AI features**
