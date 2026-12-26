@@ -16,7 +16,7 @@ export async function startTestApp(): Promise<INestApplication> {
         if (typeof subject !== 'string') {
           throw new UnauthorizedException();
         }
-        req.user = { subject };
+        req.user = { subject, email: `${subject}@example.test` };
         return true;
       },
     })
@@ -31,6 +31,8 @@ export async function clearDatabase(prisma: PrismaService) {
   if (name !== 'jouy_test') {
     throw new Error(`Refusing to clear the ${name} database`);
   }
+  await prisma.report.deleteMany();
+  await prisma.block.deleteMany();
   await prisma.taskPhoto.deleteMany();
   await prisma.review.deleteMany();
   await prisma.message.deleteMany();

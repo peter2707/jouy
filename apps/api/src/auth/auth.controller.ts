@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { registerSchema, type RegisterInput } from '@jouy/shared';
+import { isAdmin } from '../safety/admin.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
@@ -69,6 +70,10 @@ export class AuthController {
       throw new NotFoundException('Not registered yet');
     }
     const { photoPath, ...profile } = found;
-    return { ...profile, photoUrl: await this.people.photoUrl(photoPath) };
+    return {
+      ...profile,
+      photoUrl: await this.people.photoUrl(photoPath),
+      isAdmin: isAdmin(user),
+    };
   }
 }

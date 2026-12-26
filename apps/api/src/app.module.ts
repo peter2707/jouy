@@ -8,6 +8,7 @@ import { TasksModule } from './tasks/tasks.module';
 import { OffersModule } from './offers/offers.module';
 import { MessagesModule } from './messages/messages.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { SafetyModule } from './safety/safety.module';
 import { WorkersModule } from './workers/workers.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { WorkersModule } from './workers/workers.module';
     ReviewsModule,
     WorkersModule,
     AccountModule,
+    SafetyModule,
   ],
   controllers: [HealthController],
 })

@@ -116,7 +116,13 @@ describe('Offers API', () => {
     expect(JSON.stringify(res.body)).not.toContain('@');
     expect((await get(`/tasks/${taskId}/viewer`, 'poster')).body).toEqual({
       isPoster: true,
-      poster: { name: 'Test poster', photoUrl: null, averageRating: null, reviewCount: 0 },
+      poster: {
+        id: expect.any(String),
+        name: 'Test poster',
+        photoUrl: null,
+        averageRating: null,
+        reviewCount: 0,
+      },
       myOffer: null,
       changedSinceOffer: false,
     });

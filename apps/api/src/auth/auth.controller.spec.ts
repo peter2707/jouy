@@ -107,7 +107,7 @@ describe('AuthController', () => {
     prisma.user.findUnique.mockResolvedValueOnce({ id: '1', name: 'Sokha' });
     const res = await api.get('/me');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ id: '1', name: 'Sokha', photoUrl: null });
+    expect(res.body).toEqual({ id: '1', name: 'Sokha', photoUrl: null, isAdmin: false });
     expect(prisma.user.findUnique.mock.calls[0][0].where).toEqual({ authSubject: 'user-1' });
   });
 });

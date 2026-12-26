@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TaskPage({ params }: Props) {
   const task = (await getTask((await params).id)) ?? notFound();
-  const { t, language } = await getText();
+  const { t, tMessage, language } = await getText();
 
   return (
     <main>
@@ -67,7 +67,7 @@ export default async function TaskPage({ params }: Props) {
         {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
         <p className="muted small">
           {t('Posted by {name} on {date}', {
-            name: task.poster.name,
+            name: tMessage(task.poster.name),
             date: formatDate(task.createdAt, language),
           })}
         </p>

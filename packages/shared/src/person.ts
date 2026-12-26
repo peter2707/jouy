@@ -9,6 +9,7 @@ export interface RatingSummary {
 
 /** Someone as other signed-in people see them: never their email. */
 export interface PersonSummary extends RatingSummary {
+  id: string;
   name: string;
   /** Works for about an hour. Null shows the default picture. */
   photoUrl: string | null;

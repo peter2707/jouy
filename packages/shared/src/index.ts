@@ -10,6 +10,7 @@ export * from './offer';
 export * from './person';
 export * from './photo';
 export * from './review';
+export * from './safety';
 export * from './task';
 export * from './worker';
 export type { ZodType } from 'zod';

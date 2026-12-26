@@ -9,6 +9,7 @@ import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { PeopleService } from '../people/people.service';
+import { BlocksService } from '../safety/blocks.service';
 import { lockTask } from '../tasks/lock-task';
 
 const OFFER = {
@@ -26,6 +27,7 @@ export class OffersService {
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
     private readonly people: PeopleService,
+    private readonly blocks: BlocksService,
   ) {}
 
   async create(authSubject: string, taskId: string, input: CreateOfferInput) {
@@ -41,6 +43,9 @@ export class OffersService {
         }
         if (task.status !== 'open') {
           throw new ConflictException('This task is no longer open');
+        }
+        if (await this.blocks.between(workerId, task.posterId, tx)) {
+          throw new ForbiddenException("You can't make an offer on this task");
         }
         return tx.offer.create({ data: { ...input, taskId, workerId }, select: OFFER });
       });
@@ -71,7 +76,6 @@ export class OffersService {
     return offers.map(({ workerId, worker, ...offer }) => ({
       ...offer,
       worker: {
-        id: workerId,
         hasProfile: worker.workerProfile !== null && worker.role !== 'poster',
         ...people.get(workerId),
       },

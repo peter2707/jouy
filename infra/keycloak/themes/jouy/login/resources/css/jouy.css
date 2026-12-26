@@ -143,6 +143,18 @@
   border-radius: 10px;
 }
 
+/* Long email addresses must not push the page wider than a phone. */
+.pf-v5-c-login__main,
+.pf-v5-c-input-group__item,
+.pf-v5-c-form-control,
+.pf-v5-c-form-control > input {
+  min-width: 0;
+}
+
+.kc-login-tooltip .kc-tooltip-text {
+  display: none;
+}
+
 /* The show-password button, in the same outline as its field. */
 .pf-v5-c-button.pf-m-control {
   --pf-v5-c-button--m-control--after--BorderTopColor: var(--field-line);

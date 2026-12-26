@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useAuth } from '../../components/auth-provider';
 import { useText } from '../../components/choices-provider';
 import { MyLinks } from '../../components/home-links';
+import { BlockedPeople } from './blocked-people';
+import { DeleteAccount } from './delete-account';
 import { ProfilePhoto } from './profile-photo';
 import { RoleForm } from './role-form';
 
@@ -26,9 +28,16 @@ export function Account() {
         )}
       </div>
       <RoleForm key={profile.role} role={profile.role} />
+      <BlockedPeople />
+      {profile.isAdmin && (
+        <Link href="/admin/reports" className="button">
+          {t('Reports')}
+        </Link>
+      )}
       <button type="button" onClick={signOut}>
         {t('Sign out')}
       </button>
+      <DeleteAccount />
     </>
   );
 }

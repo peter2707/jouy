@@ -740,6 +740,21 @@ legend {
   justify-content: center;
 }
 
+/* Things that are rarely needed, folded away. */
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.more[open] {
+  padding-bottom: 8px;
+}
+
 /* Stars */
 
 .rating {

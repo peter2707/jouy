@@ -15,7 +15,7 @@ export function Conversation({ taskId }: { taskId: string }) {
   const { callApi } = useAuth();
   const { markSeen } = useUpdates();
   const section = useRef<HTMLElement>(null);
-  const { t, language } = useText();
+  const { t, tMessage, language } = useText();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<string>();
@@ -84,6 +84,11 @@ export function Conversation({ taskId }: { taskId: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input.data),
       });
+      if (response.status === 403) {
+        setError(((await response.json()) as { message: string }).message);
+        setSending(false);
+        return;
+      }
       if (!response.ok) {
         throw new Error(`POST /tasks/:id/messages returned ${response.status}`);
       }
@@ -113,9 +118,13 @@ export function Conversation({ taskId }: { taskId: string }) {
       <ul className="chat" aria-label={t('Messages')} aria-live="polite">
         {messages?.map((message) => (
           <li key={message.id} className={message.mine ? 'bubble bubble-mine' : 'bubble'}>
-            <strong>{message.mine ? t('You') : message.sender.name}</strong>{' '}
+            <strong>{message.mine ? t('You') : tMessage(message.sender.name)}</strong>{' '}
             <small className="muted">{formatDateTime(message.createdAt, language)}</small>
-            <div className="typed">{message.body}</div>
+            {message.body ? (
+              <div className="typed">{message.body}</div>
+            ) : (
+              <em className="muted">{t('Deleted message')}</em>
+            )}
           </li>
         ))}
       </ul>

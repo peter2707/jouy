@@ -7,6 +7,7 @@ import { useAuth } from '../../../components/auth-provider';
 import { Avatar } from '../../../components/avatar';
 import { CategoryIcon } from '../../../components/category-icon';
 import { useText } from '../../../components/choices-provider';
+import { PersonActions } from '../../../components/person-actions';
 import { RatingStars } from '../../../components/stars';
 import { categoryName } from '../../../lib/i18n/translate';
 
@@ -83,7 +84,11 @@ export function WorkerDetails({ workerId }: { workerId: string }) {
             : t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
         </p>
       </section>
-      {profile?.id === workerId && <Link href="/profile">{t('Change your profile')}</Link>}
+      {profile?.id === workerId ? (
+        <Link href="/profile">{t('Change your profile')}</Link>
+      ) : (
+        <PersonActions person={worker} />
+      )}
     </>
   );
 }

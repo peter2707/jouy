@@ -51,7 +51,11 @@ export function OfferForm({ taskId, onSent }: { taskId: string; onSent: () => vo
       setErrors(
         problem.errors
           ? toErrors(problem.errors)
-          : { form: response.status === 409 ? problem.message : "We couldn't send your offer." },
+          : {
+              form: [403, 409].includes(response.status)
+                ? problem.message
+                : "We couldn't send your offer.",
+            },
       );
     } catch (error) {
       console.error(error);

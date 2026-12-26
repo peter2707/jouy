@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { User } from 'oidc-client-ts';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { apiUrl, authConfig } from '../lib/auth-config';
-import { getAccessToken, getManager, signIn, signOut, start } from '../lib/sign-in';
+import { deleteSignIn, getAccessToken, getManager, signIn, signOut, start } from '../lib/sign-in';
 import { useChoices } from './choices-provider';
 
 export interface Profile {
@@ -17,6 +17,8 @@ export interface Profile {
   country: Country;
   /** Null shows the default picture. */
   photoUrl: string | null;
+  /** Whether they may read reports. The API checks this again. */
+  isAdmin: boolean;
 }
 
 type AuthStatus =
@@ -36,6 +38,8 @@ interface Auth {
   /** The sign-in service didn't answer when we tried to go there. */
   signInFailed: boolean;
   signOut: () => void;
+  /** After deleting their Jouy account: goes to delete the sign-in account too. */
+  deleteSignIn: () => void;
   /** Calls our API as the signed-in user. */
   callApi: (path: string, init?: RequestInit) => Promise<Response>;
   /** Loads the profile again, for example after registering. */
@@ -51,6 +55,7 @@ const AuthContext = createContext<Auth>({
   signIn: nothing,
   signInFailed: false,
   signOut: nothing,
+  deleteSignIn: nothing,
   callApi: () => Promise.reject(new Error('Sign-in is not set up')),
   refresh: nothing,
 });
@@ -158,6 +163,7 @@ function ProfileProvider({ children }: { children: ReactNode }) {
       },
       signInFailed,
       signOut: () => void signOut(),
+      deleteSignIn: () => void deleteSignIn(language),
       callApi,
       refresh: () => setAttempt((n) => n + 1),
     }),
