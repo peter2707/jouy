@@ -140,3 +140,8 @@ docs/              Guides and decisions
 2. **iOS and Android apps** on the same API, and phone number sign-in
 3. **Security hardening:** private networking, a threat model and security testing
 4. **AI features**
+
+## Licence
+
+All rights reserved. The code is public so you can see how Jouy is built, but it is not open source. See
+[LICENSE](LICENSE), and ask first if you would like to use any of it.
