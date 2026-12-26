@@ -2,6 +2,10 @@
 # Runs in CI on a clean Ubuntu, never on a real server: sets Jouy up from nothing, attacks it, updates it,
 # breaks it, and restores a backup. Needs the api, migrate and web images of version $1.
 set -euo pipefail
+if [[ ${CI:-} != true ]]; then
+  echo 'Only for CI: it stops whatever uses the web ports, and deletes the data of a running Jouy.' >&2
+  exit 1
+fi
 version=$1
 published=$IMAGES
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -17,6 +21,7 @@ stopped() {
     docker compose version
     docker compose ps -a --format '{{.Service}}: {{.Status}}'
     # Why a container could not even start, such as a port that is already in use.
+    sudo ss -Hltnp 'sport = :80 or sport = :443'
     docker compose ps -aq | xargs docker inspect -f '{{.Name}} {{.State.Error}}' | grep ' .'
     for service in backup caddy migrate api auth; do
       docker compose logs --no-log-prefix --tail 8 "$service" | cut -c 1-300
@@ -55,6 +60,17 @@ release() {
 release first "$published-api:$version"
 git clone -q "$work/origin.git" "$work/home"
 cd "$work/home/infra/server"
+end
+
+step 'Free the web ports'
+# Now and then something on GitHub's machine already uses one of them.
+for port in 80 443; do
+  if user=$(sudo ss -Hltnp "sport = :$port") && [[ -n $user ]]; then
+    echo "::warning::Port $port was in use: $user"
+    sudo fuser -k "$port/tcp" || true
+    sleep 2
+  fi
+done
 end
 
 step 'Set up and start'
