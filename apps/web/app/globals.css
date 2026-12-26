@@ -232,6 +232,74 @@ main > *,
   width: 100%;
 }
 
+/* Pages of plain text */
+
+.info {
+  gap: 28px;
+}
+
+.info section {
+  display: grid;
+  gap: 10px;
+}
+
+.info ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.3em;
+  list-style: disc;
+}
+
+.info ul ::marker {
+  color: var(--green);
+}
+
+.lead {
+  font-size: 1.125rem;
+}
+
+.question {
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.question summary {
+  min-height: 44px;
+  padding: 8px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.question p {
+  padding-bottom: 12px;
+}
+
+/* Bottom of every page */
+
+.site-footer {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 16px;
+}
+
+.site-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+
 /* Buttons. 48px is comfortable for a thumb. */
 
 button,

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { AuthProvider } from '../components/auth-provider';
 import { ChoicesProvider } from '../components/choices-provider';
 import { FirstVisit } from '../components/first-visit';
+import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { UpdatesBar, UpdatesProvider } from '../components/updates-provider';
 import { LANGUAGE_TAGS } from '../lib/i18n/choices';
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <SiteHeader />
                 <UpdatesBar />
                 {children}
+                <SiteFooter />
               </UpdatesProvider>
             </AuthProvider>
           </ChoicesProvider>

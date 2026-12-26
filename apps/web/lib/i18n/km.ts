@@ -314,6 +314,19 @@ export const km = {
   "This didn't work. You can also turn emails off in your account.":
     'មិនបានជោគជ័យទេ។ អ្នកក៏អាចបិទអ៊ីមែលនៅក្នុងគណនីរបស់អ្នកដែរ។',
 
+  // Company pages
+  Questions: 'សំណួរ',
+  'Write to {email}': 'សរសេរទៅ {email}',
+  "Our email address isn't set up yet.": 'អ៊ីមែលរបស់យើងមិនទាន់រៀបចំរួចទេ។',
+  'Jouy is being tested. Please use made-up names and addresses.':
+    'Jouy កំពុងសាកល្បង។ សូមប្រើឈ្មោះ និងអាសយដ្ឋានមិនពិត។',
+  'About Jouy and help': 'អំពី Jouy និងជំនួយ',
+  'By creating an account you agree to these pages:': 'ពេលបង្កើតគណនី អ្នកយល់ព្រមតាមទំព័រទាំងនេះ៖',
+  'Terms of use': 'លក្ខខណ្ឌប្រើប្រាស់',
+  Privacy: 'ឯកជនភាព',
+  'Safety and rules': 'សុវត្ថិភាព និងវិន័យ',
+  'Pay after the work is done, never before.': 'បង់លុយក្រោយពេលការងាររួច កុំបង់មុន។',
+
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
   'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',

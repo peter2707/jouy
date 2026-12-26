@@ -300,6 +300,19 @@ export const zh: Record<Text, string> = {
   "This didn't work. You can also turn emails off in your account.":
     '操作失败。您也可以在账户中关闭邮件。',
 
+  // Company pages
+  Questions: '常见问题',
+  'Write to {email}': '发邮件至 {email}',
+  "Our email address isn't set up yet.": '我们的邮箱尚未设置。',
+  'Jouy is being tested. Please use made-up names and addresses.':
+    'Jouy 正在测试，请使用虚构的姓名和地址。',
+  'About Jouy and help': '关于 Jouy 与帮助',
+  'By creating an account you agree to these pages:': '创建账户即表示您同意以下页面：',
+  'Terms of use': '使用条款',
+  Privacy: '隐私',
+  'Safety and rules': '安全与规则',
+  'Pay after the work is done, never before.': '请在完工后付款，不要提前付款。',
+
   // Worker profiles
   'Your worker profile': '您的接单资料',
   'Worker profile': '接单人资料',
