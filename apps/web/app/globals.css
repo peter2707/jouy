@@ -283,6 +283,77 @@ main > *,
   overflow-wrap: anywhere;
 }
 
+/* One ad, after the page and before the footer. It has a fixed picture size, so nothing jumps. */
+
+.sponsor {
+  display: grid;
+  gap: 4px;
+  max-width: 640px;
+  margin: 16px auto 24px;
+  padding: 0 16px;
+}
+
+.sponsor a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sponsor a > span {
+  display: grid;
+  min-width: 0;
+}
+
+.sponsor a > span > span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.sponsor .adsbygoogle {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  height: 100px;
+  margin: 0 auto;
+}
+
+.consent {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 -4px 16px rgb(21 38 31 / 0.12);
+}
+
+.consent > * {
+  width: 100%;
+  max-width: 608px;
+  margin: 0 auto;
+}
+
+.consent-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sponsor img,
+.sponsor svg {
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
 /* Bottom of every page */
 
 .site-footer {

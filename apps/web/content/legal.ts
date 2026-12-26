@@ -29,7 +29,11 @@ export const privacy: Translated = {
       },
       {
         heading: 'អ្វីដែលយើងមិនធ្វើ',
-        list: ['មិនលក់ទិន្នន័យ។', 'មិនមានពាណិជ្ជកម្ម ឬការតាមដាន។', 'មិនបង្ហាញអ៊ីមែលរបស់អ្នកដល់អ្នកប្រើផ្សេងទេ។'],
+        list: [
+          'មិនលក់ទិន្នន័យ។',
+          'មិនតាមដានអ្នក។ ពាណិជ្ជកម្មមានសម្គាល់ច្បាស់ជានិច្ច ហើយពាណិជ្ជកម្ម Google បង្ហាញតែពេលអ្នកយល់ព្រមប៉ុណ្ណោះ។',
+          'មិនបង្ហាញអ៊ីមែលរបស់អ្នកដល់អ្នកប្រើផ្សេងទេ។',
+        ],
       },
       {
         heading: 'សេវាផ្សេងទៀត',
@@ -37,12 +41,13 @@ export const privacy: Translated = {
           'ផែនទីមកពី OpenFreeMap។ ពេលអ្នកបើកផែនទី ពួកគេឃើញអាសយដ្ឋានអ៊ីនធឺណិត និងតំបន់ដែលអ្នកកំពុងមើល។',
           'សេវាអ៊ីមែលរបស់យើង ទទួលអ៊ីមែលរបស់អ្នក ដើម្បីផ្ញើសារបញ្ជាក់ និងដំណឹង។',
           'Google Maps និង Telegram ទទួលព័ត៌មានតែពេលអ្នកចុចប៊ូតុងរបស់ពួកគេ។',
+          'Google បង្ហាញពាណិជ្ជកម្មនៅលើទំព័រសាធារណៈមួយចំនួន តែបើអ្នកយល់ព្រម។ សូមមើលទំព័រខូគី។',
         ],
       },
       {
         heading: 'នៅលើទូរស័ព្ទរបស់អ្នក',
         text: [
-          'Jouy ប្រើខូគីពីរ ដើម្បីចងចាំភាសា និងប្រទេស។ ទំព័រចូលគណនីប្រើខូគីផ្ទាល់ខ្លួន សម្រាប់តែការចូលគណនីប៉ុណ្ណោះ។ ការចូលគណនីត្រូវបានចងចាំរហូតដល់អ្នកបិទផ្ទាំង។ រូបថតត្រូវបានបង្រួមនៅលើទូរស័ព្ទ ហើយព័ត៌មានលាក់ ដូចជាកន្លែងថត ត្រូវបានយកចេញមុនពេលផ្ញើ។',
+          'Jouy ប្រើខូគីដើម្បីចងចាំភាសា ប្រទេស និងចម្លើយរបស់អ្នកអំពីពាណិជ្ជកម្ម។ ទំព័រខូគីរាយឈ្មោះទាំងអស់។ ទំព័រចូលគណនីប្រើខូគីផ្ទាល់ខ្លួន សម្រាប់តែការចូលគណនីប៉ុណ្ណោះ។ ការចូលគណនីត្រូវបានចងចាំរហូតដល់អ្នកបិទផ្ទាំង។ រូបថតត្រូវបានបង្រួមនៅលើទូរស័ព្ទ ហើយព័ត៌មានលាក់ ដូចជាកន្លែងថត ត្រូវបានយកចេញមុនពេលផ្ញើ។',
         ],
       },
       {
@@ -88,7 +93,7 @@ export const privacy: Translated = {
         heading: "What we don't do",
         list: [
           "We don't sell data.",
-          'No advertising and no tracking.',
+          "We don't track you. Ads are always marked, and Google ads appear only if you say yes.",
           "We don't show your email to other people.",
         ],
       },
@@ -98,12 +103,13 @@ export const privacy: Translated = {
           'Maps come from OpenFreeMap. When you open a map, they see your internet address and the area you look at.',
           'Our email service gets your email address, to send verification messages and news.',
           'Google Maps and Telegram get information only if you press their button.',
+          'Google may show ads on some public pages, only if you say yes. See the cookies page.',
         ],
       },
       {
         heading: 'On your phone',
         text: [
-          'Jouy uses two cookies, to remember your language and country. The sign-in page uses its own cookies, only to sign you in. Your sign-in is remembered until you close the tab. Photos are made smaller on your phone, and hidden details, such as where they were taken, are removed before sending.',
+          'Jouy uses cookies to remember your language, your country and your answer about ads. The cookies page lists them all. The sign-in page uses its own cookies, only to sign you in. Your sign-in is remembered until you close the tab. Photos are made smaller on your phone, and hidden details, such as where they were taken, are removed before sending.',
         ],
       },
       {
@@ -146,7 +152,11 @@ export const privacy: Translated = {
       },
       {
         heading: '我们不会做的事',
-        list: ['不出售数据。', '没有广告，也不跟踪用户。', '不向其他用户显示您的邮箱。'],
+        list: [
+          '不出售数据。',
+          '我们不跟踪您。广告均有明确标示，只有在您同意后才会显示 Google 广告。',
+          '不向其他用户显示您的邮箱。',
+        ],
       },
       {
         heading: '其他服务',
@@ -154,12 +164,13 @@ export const privacy: Translated = {
           '地图由 OpenFreeMap 提供。打开地图时，对方能看到您的网络地址和所查看的区域。',
           '我们的邮件服务会收到您的邮箱地址，用于发送验证邮件和动态。',
           '只有当您点击相应按钮时，Google 地图和 Telegram 才会收到信息。',
+          '只有在您同意后，Google 才会在部分公开页面上显示广告。请参阅 Cookie 页面。',
         ],
       },
       {
         heading: '在您的手机上',
         text: [
-          'Jouy 使用两个 Cookie，用于记住语言和国家。登录页面使用自己的 Cookie，仅用于登录。登录状态保留到您关闭标签页为止。照片会先在手机上缩小，并去除拍摄地点等隐藏信息，然后才发送。',
+          'Jouy 使用 Cookie 记住您的语言、国家和对广告的选择，完整列表见 Cookie 页面。登录页面使用自己的 Cookie，仅用于登录。登录状态保留到您关闭标签页为止。照片会先在手机上缩小，并去除拍摄地点等隐藏信息，然后才发送。',
         ],
       },
       {

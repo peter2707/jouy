@@ -314,7 +314,20 @@ export const km = {
   "This didn't work. You can also turn emails off in your account.":
     'មិនបានជោគជ័យទេ។ អ្នកក៏អាចបិទអ៊ីមែលនៅក្នុងគណនីរបស់អ្នកដែរ។',
 
+  // Ads and cookies
+  Cookies: 'ខូគី',
+  'May Google show one ad here? It uses cookies. Jouy works the same if you say no.':
+    'តើអាចឱ្យ Google បង្ហាញពាណិជ្ជកម្មមួយនៅទីនេះបានទេ? វាប្រើខូគី។ បើអ្នកមិនយល់ព្រម Jouy នៅតែដំណើរការដូចគ្នា។',
+  'No, thanks': 'មិនយល់ព្រម',
+  'Yes, allow': 'យល់ព្រម',
+  'Your answer about Google ads': 'ចម្លើយរបស់អ្នកអំពីពាណិជ្ជកម្ម Google',
+  'You said yes.': 'អ្នកបានយល់ព្រម។',
+  'No Google ads or Google cookies for you.': 'គ្មានពាណិជ្ជកម្ម ឬខូគី Google សម្រាប់អ្នកទេ។',
+
   // Company pages
+  Ad: 'ពាណិជ្ជកម្ម',
+  'Your business could be here': 'អាជីវកម្មរបស់អ្នកអាចនៅទីនេះ',
+  'Support Jouy and be seen by people nearby': 'ឧបត្ថម្ភ Jouy ហើយឱ្យមនុស្សនៅជិតស្គាល់អ្នក',
   'Who is behind Jouy': 'អ្នកនៅពីក្រោយ Jouy',
   "I'm {name}. I started Jouy and run it. Write to me if you want to:":
     'ខ្ញុំឈ្មោះ {name}។ ខ្ញុំជាអ្នកបង្កើត និងដំណើរការ Jouy។ សូមសរសេរមកខ្ញុំ បើអ្នកចង់៖',

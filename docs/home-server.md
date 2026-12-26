@@ -143,6 +143,33 @@ after that backup come back, so delete them again.
   MAKER_GITHUB='https://github.com/your-name'
   ```
 
+- **The ad place:** every page has one small, marked ad after its content, except sign-up. Until you
+  have a sponsor, it invites businesses to become one. Put the sponsor's square picture in
+  `infra/server/sponsor`, add these lines to `.env`, and run `docker compose up -d --wait`. The link
+  must start with `https://`. `ADS='off'` removes the ad place.
+
+  ```
+  SPONSOR_NAME='Example Paint Shop'
+  SPONSOR_URL='https://example.com/?from=jouy'
+  SPONSOR_IMAGE='paint.jpg'
+  SPONSOR_TEXT_KM='...'
+  SPONSOR_TEXT_EN='Paint and tools in Phnom Penh'
+  SPONSOR_TEXT_ZH='...'
+  ```
+
+- **Google ads** use the same ad place, once Google has approved your site. A sponsor comes first. They
+  appear only in English and Chinese, on a few public pages, for people who aren't signed in and who said
+  yes. Google doesn't allow them on Khmer pages. In AdSense, keep **Auto ads off**, or Google adds more ads
+  and puts them anywhere. Create one display ad with a fixed size of 320 x 100.
+
+  ```
+  ADSENSE_CLIENT='ca-pub-0000000000000000'
+  ADSENSE_SLOT='0000000000'
+  ```
+
+  They earn money, so first move away from Tailscale's free plan, which is for non-commercial use, and
+  use your own domain.
+
 - **Demo people and jobs,** so the site isn't empty. Everything is marked as a demo, and nobody can sign in as
   them. Removing them also removes what real people did on demo jobs. Run this in `infra/server`, with
   `add` or `remove`. Remove them before a real launch:

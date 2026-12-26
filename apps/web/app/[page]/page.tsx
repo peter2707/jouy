@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { AdConsentSettings } from '../../components/ad-consent';
 import { MakerCard } from '../../components/maker-card';
 import { INFO_PAGES, type InfoPageName } from '../../content';
 import { getText } from '../../lib/i18n/server';
+import { getAdsenseClient } from '../../lib/network-ad';
 
 /** Where people look for someone to talk to. */
 const PAGES_WITH_MAKER = ['about', 'contact', 'work-with-us', 'sponsors'];
@@ -45,6 +47,13 @@ export default async function InfoPage(props: Props) {
               ))}
             </ul>
           )}
+          {section.links?.map(({ label, url }) => (
+            <p key={url}>
+              <a href={url} target="_blank" rel="noopener">
+                {label}
+              </a>
+            </p>
+          ))}
         </section>
       ))}
       {page.questions && (
@@ -69,6 +78,7 @@ export default async function InfoPage(props: Props) {
         ) : (
           <p className="panel">{t("Our email address isn't set up yet.")}</p>
         ))}
+      {address === 'cookies' && getAdsenseClient() && <AdConsentSettings />}
       {PAGES_WITH_MAKER.includes(address) && <MakerCard />}
     </main>
   );

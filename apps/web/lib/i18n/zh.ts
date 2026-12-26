@@ -300,7 +300,20 @@ export const zh: Record<Text, string> = {
   "This didn't work. You can also turn emails off in your account.":
     '操作失败。您也可以在账户中关闭邮件。',
 
+  // Ads and cookies
+  Cookies: 'Cookie',
+  'May Google show one ad here? It uses cookies. Jouy works the same if you say no.':
+    '可以让 Google 在这里显示一条广告吗？它会使用 Cookie。不同意也不影响使用 Jouy。',
+  'No, thanks': '不同意',
+  'Yes, allow': '同意',
+  'Your answer about Google ads': '您对 Google 广告的选择',
+  'You said yes.': '您已同意。',
+  'No Google ads or Google cookies for you.': '不会向您显示 Google 广告或使用 Google Cookie。',
+
   // Company pages
+  Ad: '广告',
+  'Your business could be here': '您的商家可以展示在这里',
+  'Support Jouy and be seen by people nearby': '赞助 Jouy，让附近的人认识您',
   'Who is behind Jouy': 'Jouy 的创建者',
   "I'm {name}. I started Jouy and run it. Write to me if you want to:":
     '我是 {name}，Jouy 由我创办和运营。如果您想要以下合作，欢迎写信给我：',
