@@ -17,15 +17,21 @@ const PHNOM_PENH: [number, number] = [104.92, 11.56];
 const { west, south, east, north } = CAMBODIA_BOUNDS;
 
 /** A map with one pin. Tap to place it, or drag it. With a keyboard: arrows move, Enter places. */
-export function MapPin({ point, onPick }: { point?: Point; onPick: (point: Point) => void }) {
+export function MapPin(props: {
+  point?: Point;
+  /** Moves the map to the pin at this zoom, for a place the person didn't pick by eye. */
+  zoom?: number;
+  onPick: (point: Point) => void;
+}) {
+  const { point, zoom, onPick } = props;
   const { t } = useText();
   const box = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState<{ map: Map; pin: Marker }>();
   const [failed, setFailed] = useState(false);
-  const pick = useRef(onPick);
+  const latest = useRef({ point, onPick });
   useEffect(() => {
-    pick.current = onPick;
-  }, [onPick]);
+    latest.current = { point, onPick };
+  }, [point, onPick]);
 
   useEffect(() => {
     let map: Map | undefined;
@@ -40,11 +46,12 @@ export function MapPin({ point, onPick }: { point?: Point; onPick: (point: Point
       maplibre.setWorkerUrl(
         new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
       );
+      const saved = latest.current.point;
       map = new maplibre.Map({
         container: box.current,
         style: STYLE,
-        center: PHNOM_PENH,
-        zoom: 11,
+        center: saved ? [saved.longitude, saved.latitude] : PHNOM_PENH,
+        zoom: saved ? 14 : 11,
         maxBounds: [
           [west - 1, south - 1],
           [east + 1, north + 1],
@@ -69,7 +76,7 @@ export function MapPin({ point, onPick }: { point?: Point; onPick: (point: Point
       map.addControl(new maplibre.NavigationControl({ showCompass: false }));
       const pin = new maplibre.Marker({ color: '#0b6b4b', draggable: true });
       const send = ({ lat, lng }: { lat: number; lng: number }) =>
-        pick.current({ latitude: lat, longitude: lng });
+        latest.current.onPick({ latitude: lat, longitude: lng });
       pin.on('dragend', () => send(pin.getLngLat()));
       map.on('click', (event) => send(event.lngLat));
       map.getCanvas().addEventListener('keydown', (event) => {
@@ -99,15 +106,17 @@ export function MapPin({ point, onPick }: { point?: Point; onPick: (point: Point
     const { map, pin } = drawn;
     const place: [number, number] = [point.longitude, point.latitude];
     pin.setLngLat(place).addTo(map);
-    if (!map.getBounds().contains(place) || map.getZoom() < 13) {
-      map.jumpTo({ center: place, zoom: Math.max(map.getZoom(), 15) });
+    if (zoom) {
+      map.jumpTo({ center: place, zoom });
+    } else if (!map.getBounds().contains(place)) {
+      map.jumpTo({ center: place, zoom: 15 });
     }
-  }, [drawn, point]);
+  }, [drawn, point, zoom]);
 
   if (failed) {
     return (
       <p role="alert" className="problem">
-        {t("The map couldn't load. Use the button above instead.")}
+        {t("The map couldn't load. Use the button below instead.")}
       </p>
     );
   }

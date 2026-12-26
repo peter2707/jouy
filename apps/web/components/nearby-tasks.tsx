@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, type NearbyTask } from '@jouy/shared';
+import { ANYWHERE_KM, formatMoney, travelsAnywhere, type NearbyTask } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiUrl } from '../lib/auth-config';
@@ -38,7 +38,9 @@ export function NearbyTasks() {
             title: 'Open tasks in your work area',
             latitude: profile.latitude,
             longitude: profile.longitude,
-            radiusKm: profile.serviceRadiusKm,
+            radiusKm: travelsAnywhere(profile.serviceRadiusKm)
+              ? ANYWHERE_KM
+              : profile.serviceRadiusKm,
           }
         : undefined,
     [profile],
@@ -132,7 +134,9 @@ export function NearbyTasks() {
       )}
       {!loading && tasks?.length === 0 && (
         <p className="panel">
-          {t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
+          {place.radiusKm === ANYWHERE_KM
+            ? t('No open tasks yet.')
+            : t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
         </p>
       )}
       {!loading && tasks && (

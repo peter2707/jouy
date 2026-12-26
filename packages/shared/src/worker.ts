@@ -33,3 +33,6 @@ export interface PublicWorker extends RatingSummary {
   bio: string;
   serviceRadiusKm: number;
 }
+
+/** Whether someone chose "50 km +". */
+export const travelsAnywhere = (serviceRadiusKm: number) => serviceRadiusKm >= MAX_RADIUS_KM;

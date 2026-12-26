@@ -1,6 +1,6 @@
 'use client';
 
-import type { PublicWorker } from '@jouy/shared';
+import { travelsAnywhere, type PublicWorker } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../components/auth-provider';
@@ -73,7 +73,9 @@ export function WorkerDetails({ workerId }: { workerId: string }) {
       <section className="panel">
         {worker.bio && <p className="typed">{worker.bio}</p>}
         <p className="muted">
-          {t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
+          {travelsAnywhere(worker.serviceRadiusKm)
+            ? t('Travels {distance} km or more', { distance: worker.serviceRadiusKm })
+            : t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
         </p>
       </section>
       {profile?.id === workerId && <Link href="/profile">{t('Change your profile')}</Link>}

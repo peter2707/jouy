@@ -76,13 +76,21 @@ export const km = {
   'Finding you…': 'កំពុងរកទីតាំងរបស់អ្នក…',
   "We couldn't get your location. Put a pin on the map instead.":
     'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។ សូមដៅទីតាំងលើផែនទីវិញ។',
-  'Or tap the map to put a pin. You can drag it.': 'ឬចុចលើផែនទី ដើម្បីដៅទីតាំង។ អ្នកអាចអូសវាបាន។',
   'Use two fingers to move the map': 'សូមប្រើម្រាមដៃពីរ ដើម្បីរំកិលផែនទី',
   'Zoom in': 'ពង្រីក',
   'Zoom out': 'បង្រួម',
   Map: 'ផែនទី',
+  'Tap the map to put a pin, or press Locate me. You can drag the pin.':
+    'ចុចលើផែនទី ដើម្បីដៅទីតាំង ឬចុច «រកទីតាំងខ្ញុំ»។ អ្នកអាចអូសវាបាន។',
+  'Locate me': 'រកទីតាំងខ្ញុំ',
+  "The map couldn't load. Use the button below instead.": 'មិនអាចបង្ហាញផែនទីបានទេ។ សូមប្រើប៊ូតុងខាងក្រោមវិញ។',
+  "Your device isn't sure exactly where you are. Drag the pin to the right place.":
+    'ឧបករណ៍របស់អ្នកមិនដឹងទីតាំងពិតប្រាកដទេ។ សូមអូសទៅកន្លែងត្រឹមត្រូវ។',
+  'Check the pin, and drag it if it is not quite right.': 'សូមពិនិត្យទីតាំង ហើយអូសវា បើមិនត្រឹមត្រូវ។',
+  '{distance} km +': '{distance} គ.ម. +',
+  'Travels {distance} km or more': 'ធ្វើដំណើរបាន {distance} គ.ម. ឬឆ្ងាយជាងនេះ',
+  'No open tasks yet.': 'មិនទាន់មានការងារទេ។',
   'Place chosen': 'បានជ្រើសរើសទីតាំង',
-  "The map couldn't load. Use the button above instead.": 'មិនអាចបង្ហាញផែនទីបានទេ។ សូមប្រើប៊ូតុងខាងលើវិញ។',
   'Put a pin on the map, or use your location': 'សូមដៅទីតាំងលើផែនទី ឬប្រើទីតាំងរបស់អ្នក',
   'Enter the address': 'សូមបំពេញអាសយដ្ឋាន',
   "We couldn't load the address. Please refresh the page.":
@@ -205,7 +213,6 @@ export const km = {
   'Save profile': 'រក្សាទុក',
   'Your profile is saved.': 'ប្រវត្តិរូបរបស់អ្នកបានរក្សាទុកហើយ។',
   'See what other people see': 'មើលអ្វីដែលអ្នកដទៃឃើញ',
-  'Find tasks in your work area': 'រកការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
   'Change your profile': 'កែប្រវត្តិរូបរបស់អ្នក',
   Skills: 'ជំនាញ',
   'Travels up to {distance} km': 'ធ្វើដំណើរបានដល់ {distance} គ.ម.',

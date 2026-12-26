@@ -4,7 +4,11 @@ import { locationFields } from './location';
 import { amountSchema } from './money';
 import type { Photo } from './photo';
 
+/** The furthest a worker can choose. It means "this far or more", see travelsAnywhere. */
 export const MAX_RADIUS_KM = 50;
+
+/** Further than any two places in Cambodia, so a search with it finds the whole country. */
+export const ANYWHERE_KM = 1000;
 
 // Cambodia is UTC+7 all year. Dates are YYYY-MM-DD, so they compare correctly as text.
 const todayInCambodia = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -48,7 +52,7 @@ export const nearbyTasksSchema = z.object({
     .number()
     .positive()
     .default(10)
-    .transform((km) => Math.min(km, MAX_RADIUS_KM)),
+    .transform((km) => Math.min(km, ANYWHERE_KM)),
   /** A category slug, such as "cleaning". */
   category: z.string().max(50).optional(),
 });

@@ -174,9 +174,13 @@ describe('Tasks API', () => {
     expect(await search({ ...fiveKmNorth, radiusKm: 2 })).toEqual([]);
   });
 
-  it('caps the radius at 50 km', async () => {
+  it('can search the whole country, and caps the radius there', async () => {
     await post();
-    expect(await search({ lat: 11.5564 + 60 / 110.6, lng: 104.9282, radiusKm: 500 })).toEqual([]);
+    const farNorth = { lat: 14.6, lng: 107.6 };
+    expect(await search({ ...farNorth, radiusKm: 50 })).toEqual([]);
+    expect(await search({ ...farNorth, radiusKm: 1000 })).toHaveLength(1);
+    const london = { lat: 51.5, lng: -0.12 };
+    expect(await search({ ...london, radiusKm: 99999 })).toEqual([]);
   });
 
   it('lists only open tasks, newest first, filtered by category', async () => {

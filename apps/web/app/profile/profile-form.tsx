@@ -1,7 +1,12 @@
 'use client';
 
-import { MAX_RADIUS_KM, workerProfileSchema, type WorkerProfile } from '@jouy/shared';
-import Link from 'next/link';
+import {
+  MAX_RADIUS_KM,
+  travelsAnywhere,
+  workerProfileSchema,
+  type WorkerProfile,
+} from '@jouy/shared';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
 import { CategoryIcon } from '../../components/category-icon';
@@ -32,16 +37,15 @@ export function ProfileForm() {
 }
 
 function Fields({ start }: { start: WorkerProfile | null }) {
-  const { callApi, profile: account } = useAuth();
+  const { callApi } = useAuth();
+  const router = useRouter();
   const { t, language } = useText();
   const { categories, failed: categoriesFailed } = useCategories();
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(false);
     const data = new FormData(event.currentTarget);
     const input = workerProfileSchema.safeParse({
       skills: data.getAll('skills'),
@@ -69,7 +73,8 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       } else if (!response.ok) {
         throw new Error(`PUT /me/worker-profile returned ${response.status}`);
       } else {
-        setSaved(true);
+        router.push('/?saved=profile');
+        return; // keeps the button off until the page changes
       }
     } catch (error) {
       console.error(error);
@@ -126,7 +131,9 @@ function Fields({ start }: { start: WorkerProfile | null }) {
         >
           {DISTANCES.map((distance) => (
             <option key={distance} value={distance}>
-              {t('{distance} km', { distance })}
+              {travelsAnywhere(distance)
+                ? t('{distance} km +', { distance })
+                : t('{distance} km', { distance })}
             </option>
           ))}
         </select>
@@ -135,13 +142,6 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Saving…') : t('Save profile')}
       </button>
-      {saved && (
-        <div role="status" className="panel">
-          <strong>{t('Your profile is saved.')}</strong>
-          <Link href={`/workers/${account?.id}`}>{t('See what other people see')}</Link>
-          <Link href="/">{t('Find tasks in your work area')}</Link>
-        </div>
-      )}
     </form>
   );
 }

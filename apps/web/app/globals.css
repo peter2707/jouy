@@ -382,6 +382,40 @@ legend {
   border-radius: 0;
 }
 
+/* On the map. Without a map it is an ordinary button below the message. */
+.locate {
+  gap: 8px;
+}
+
+.map-box {
+  position: relative;
+}
+
+.map-box:has(.map) .locate {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.unsure {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffefc4;
+  color: #5a4100;
+  font-weight: 600;
+}
+
+.banner {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
 .picked {
   color: var(--green-dark);
   font-weight: 650;
