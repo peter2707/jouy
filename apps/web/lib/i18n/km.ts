@@ -20,9 +20,9 @@ export const km = {
 
   // Home
   'Post a task and get offers from people nearby.': 'ប្រកាសការងារ ហើយទទួលសំណើពីអ្នកនៅជិត។',
-  'Get your task done by someone nearby': 'រកអ្នកនៅជិតជួយធ្វើការងាររបស់អ្នក',
+  'Get your task done by someone nearby': 'រកអ្នកជួយធ្វើការងាររបស់អ្នក',
   'Post a task, compare offers from local workers, and pick the one you like.':
-    'ប្រកាសការងារ ប្រៀបធៀបសំណើពីអ្នកធ្វើការនៅជិត រួចជ្រើសរើសមួយដែលអ្នកពេញចិត្ត។',
+    'ប្រកាសការងារ ប្រៀបធៀបតម្លៃ រួចជ្រើសរើសមួយដែលអ្នកពេញចិត្ត។',
   'Post a task': 'ប្រកាសការងារ',
   'Open tasks near Phnom Penh': 'ការងារនៅជិតភ្នំពេញ',
   'Open tasks near you': 'ការងារនៅជិតអ្នក',
