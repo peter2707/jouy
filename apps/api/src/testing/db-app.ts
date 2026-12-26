@@ -69,6 +69,7 @@ export async function addTask(app: INestApplication, categoryId: string, user = 
     latitude: 11.5564,
     longitude: 104.9282,
     addressText: 'BKK1, Phnom Penh',
+    address: '12 Street 278',
   });
   return res.body.id as string;
 }

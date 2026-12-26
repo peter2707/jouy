@@ -7,7 +7,7 @@ import { useAuth } from '../../../components/auth-provider';
 import { useText } from '../../../components/choices-provider';
 import { Field } from '../../../components/field';
 import { FieldError } from '../../../components/field-error';
-import { LocationFields, toNumber } from '../../../components/location-fields';
+import { LocationPicker, toNumber } from '../../../components/location-picker';
 import {
   moneyHint,
   toErrors,
@@ -112,14 +112,22 @@ export function TaskForm() {
       <Field
         label={t('Area')}
         name="addressText"
-        hint={t('Everyone can see this, so leave out the house number.')}
+        hint={t('Such as BKK1, Phnom Penh. Everyone can see this.')}
         error={errors.addressText}
       >
         <input id="addressText" name="addressText" maxLength={200} />
       </Field>
-      <LocationFields
+      <Field
+        label={t('Address')}
+        name="address"
+        hint={t('House number, street and floor. Only the worker you accept can see it.')}
+        error={errors.address}
+      >
+        <input id="address" name="address" maxLength={200} autoComplete="street-address" />
+      </Field>
+      <LocationPicker
         legend="Location"
-        hint="Other people see it only to about 1 km."
+        hint="Only the worker you accept sees the exact place."
         errors={errors}
       />
       <Field label={t('Due date (optional)')} name="dueDate" error={errors.dueDate}>

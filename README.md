@@ -58,7 +58,8 @@ Docker, Terraform and GitHub Actions.
 - **The API enforces every rule,** not only the website, so a future phone app gets the same protection.
 - **No passwords in the app.** The sign-in provider keeps them. The API checks each token's signature,
   issuer, audience and expiry.
-- **Locations are private.** Other people see a task's place only to about 1 km. A worker's area is
+- **Locations are private.** Everyone sees a task's general area. Only the accepted worker gets the address
+  and exact pin, and only until the task is done. A worker's area is
   rounded before it is saved, and only they can read it.
 - **Photos lose their hidden details,** such as GPS position, before they leave the phone. The storage is
   private and opened only through links that expire.

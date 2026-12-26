@@ -46,6 +46,12 @@ export class TasksController {
     return this.tasks.get(id);
   }
 
+  @Get(':id/place')
+  @UseGuards(AuthGuard)
+  getPlace(@CurrentUser() user: TokenUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.tasks.getPlace(user.subject, id);
+  }
+
   @Post(':id/complete')
   @HttpCode(204)
   @UseGuards(AuthGuard)

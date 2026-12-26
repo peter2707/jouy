@@ -10,6 +10,7 @@ import type {
   NearbyTask,
   NearbyTasksQuery,
   TaskDetail,
+  TaskPlace,
   TaskStatus,
 } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
@@ -52,11 +53,11 @@ export class TasksService {
     // PostGIS takes longitude first.
     const [task] = await this.prisma.$queryRaw<{ id: string }[]>`
       INSERT INTO tasks (poster_id, category_id, title, description, budget_amount, currency,
-                         location, address_text, due_date, status)
+                         location, address_text, address, due_date, status)
       VALUES (${posterId}::uuid, ${category.id}::uuid, ${input.title}, ${input.description},
               ${input.budgetAmount}, ${input.currency}::currency,
               ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
-              ${input.addressText}, ${input.dueDate ?? null}::date, 'open')
+              ${input.addressText}, ${input.address}, ${input.dueDate ?? null}::date, 'open')
       RETURNING id`;
     return this.get(task.id);
   }
@@ -78,6 +79,31 @@ export class TasksService {
     }
     const photos = await this.photos.list(id);
     return { ...task, createdAt: task.createdAt.toISOString(), photos };
+  }
+
+  /**
+   * The exact place. It may be someone's home, so a worker sees it only while the task is theirs:
+   * after their offer is accepted, and until the task is completed or cancelled.
+   */
+  async getPlace(authSubject: string, id: string): Promise<TaskPlace> {
+    const userId = await this.users.requireId(authSubject);
+    const [task] = await this.prisma.$queryRaw<(TaskPlace & { allowed: boolean })[]>`
+      SELECT t.address, ST_Y(t.location::geometry) AS latitude,
+             ST_X(t.location::geometry) AS longitude,
+             t.poster_id = ${userId}::uuid OR (t.status = 'assigned' AND EXISTS (
+               SELECT 1 FROM offers o
+               WHERE o.task_id = t.id AND o.worker_id = ${userId}::uuid AND o.status = 'accepted'
+             )) AS allowed
+      FROM tasks t
+      WHERE t.id = ${id}::uuid`;
+    if (!task) {
+      throw new NotFoundException('Task not found');
+    }
+    const { allowed, ...place } = task;
+    if (!allowed) {
+      throw new ForbiddenException('Only the poster and the accepted worker can see the address');
+    }
+    return place;
   }
 
   /** The poster says the work is done. */

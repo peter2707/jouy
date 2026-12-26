@@ -367,6 +367,26 @@ legend {
   font-size: 0.9375rem;
 }
 
+.map {
+  height: 300px;
+  overflow: hidden;
+  border: 1.5px solid var(--field-line);
+  border-radius: var(--radius);
+  font-family: var(--font);
+}
+
+/* The map's own small controls, not our big buttons. */
+.map button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.picked {
+  color: var(--green-dark);
+  font-weight: 650;
+}
+
 /* First visit */
 
 .first-visit {

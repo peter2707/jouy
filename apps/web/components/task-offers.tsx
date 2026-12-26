@@ -19,6 +19,7 @@ import { OfferForm } from './offer-form';
 import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
+import { TaskPlace } from './task-place';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
 
@@ -240,6 +241,7 @@ function OfferSummary({ offer }: { offer: Offer }) {
 function AfterAccepting(props: { taskId: string; taskStatus: TaskStatus }) {
   return (
     <>
+      {props.taskStatus === 'assigned' && <TaskPlace taskId={props.taskId} />}
       {props.taskStatus === 'completed' && <Reviews taskId={props.taskId} />}
       <Conversation taskId={props.taskId} />
     </>

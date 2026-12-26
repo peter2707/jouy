@@ -21,13 +21,24 @@ export const createTaskSchema = z.object({
   budgetAmount: amountSchema,
   currency: z.enum(CURRENCIES, 'Choose US dollars or riel'),
   ...locationFields,
+  /** The general area. Everyone sees it. */
   addressText: z.string().trim().min(1, 'Enter the area').max(200, 'Use 200 characters or fewer'),
+  /** Only the poster and the accepted worker see it. */
+  address: z.string().trim().min(1, 'Enter the address').max(200, 'Use 200 characters or fewer'),
   dueDate: z.iso
     .date('Enter a date')
     .refine((date) => date > todayInCambodia(), 'Choose a date after today')
     .optional(),
 });
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+
+/** Exactly where the work is. */
+export interface TaskPlace {
+  /** Null for tasks posted before addresses were asked for. */
+  address: string | null;
+  latitude: number;
+  longitude: number;
+}
 
 /** The query string of GET /tasks, so every value arrives as text. */
 export const nearbyTasksSchema = z.object({

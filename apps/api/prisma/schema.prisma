@@ -113,7 +113,10 @@ model Task {
   currency     Currency
   /// Longitude, latitude. Prisma has no PostGIS type, so read and write it with raw SQL.
   location     Unsupported("geography(Point, 4326)")
+  /// The general area, for everyone.
   addressText  String                                @map("address_text")
+  /// The full address, for the accepted worker only.
+  address      String?
   dueDate      DateTime?                             @map("due_date") @db.Date
   status       TaskStatus                            @default(open)
   createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz(3)

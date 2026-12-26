@@ -8,7 +8,7 @@ import { CategoryIcon } from '../../components/category-icon';
 import { useText } from '../../components/choices-provider';
 import { Field } from '../../components/field';
 import { FieldError } from '../../components/field-error';
-import { LocationFields, toNumber } from '../../components/location-fields';
+import { LocationPicker, toNumber } from '../../components/location-picker';
 import { toErrors, toProblems, type FieldProblem, type FormErrors } from '../../lib/form-errors';
 import { categoryName } from '../../lib/i18n/translate';
 import { useCategories } from '../../lib/use-categories';
@@ -108,7 +108,7 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       >
         <textarea id="bio" name="bio" rows={4} maxLength={500} defaultValue={start?.bio} />
       </Field>
-      <LocationFields
+      <LocationPicker
         legend="Where do you work?"
         hint="Nobody else sees this place. We keep it only to about 1 km."
         errors={errors}
