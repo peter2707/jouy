@@ -287,24 +287,42 @@ main > *,
 
 .site-footer {
   display: grid;
-  gap: 16px;
+  gap: 8px;
   max-width: 640px;
   margin: 0 auto;
-  padding: 24px 16px 40px;
+  padding: 14px 16px 24px;
   border-top: 1px solid var(--line);
+  font-size: 0.875rem;
 }
 
-.site-footer ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 0 16px;
+.site-footer .unsure {
+  padding: 6px 12px;
+  font-size: inherit;
 }
 
-.site-footer a {
+.site-footer ul,
+.site-footer .made-by {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+/* Smaller than a button, but still tall enough for a thumb. */
+.site-footer a {
+  display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 34px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
   color: var(--ink);
+  text-decoration: underline;
+}
+
+.site-footer .made-by {
+  align-items: center;
 }
 
 /* Buttons. 48px is comfortable for a thumb. */
