@@ -169,6 +169,14 @@ after that backup come back, so delete them again.
   They earn money, so first move away from Tailscale's free plan, which is for non-commercial use, and
   use your own domain.
 
+- **Demo people and jobs,** so the site isn't empty. Everything is marked as a demo, and nobody can sign in as
+  them. Removing them also removes what real people did on demo jobs. Run this in `infra/server`, with
+  `add` or `remove`. Remove them before a real launch:
+
+  ```
+  docker compose run --rm migrate node dist/database/demo.js add
+  ```
+
 - **The "being tested" notice** on every page stays until `TEST_NOTICE='off'` is in `.env`.
 
 ## Security choices

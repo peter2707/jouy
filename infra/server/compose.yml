@@ -101,6 +101,10 @@ services:
     command: sh -c "node_modules/.bin/prisma migrate deploy && node dist/database/seed.js"
     environment:
       DATABASE_URL: postgresql://jouy_owner:${OWNER_DB_PASSWORD:?}@db:5432/jouy
+      # Only for the demo pictures.
+      PHOTOS_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=jouy;AccountKey=${PHOTOS_KEY:?};BlobEndpoint=http://storage:10000/jouy
+      PHOTOS_CONTAINER: task-photos
+      TEST_NOTICE: ${TEST_NOTICE:-on} # demo data is refused once this is off
     depends_on:
       db: { condition: service_healthy }
 
