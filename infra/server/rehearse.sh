@@ -115,15 +115,17 @@ expect 200 /help
 end
 
 step 'Lose everything, then restore'
-sql "UPDATE categories SET name_en = 'Before the disaster' WHERE slug = 'cleaning'"
+# A person, because the categories are written again at every start.
+sql "INSERT INTO users (auth_subject, email, name, role, language, country)
+     VALUES ('rehearsal', 'dara@example.test', 'Dara', 'both', 'km', 'KH')"
 docker compose run --rm backup now
 saved=$(./restore.sh | tail -n 1)
 export JOUY_VERSION=$good
 docker compose down -v
 docker compose up -d --wait --no-build
-[[ $(sql "SELECT name_en FROM categories WHERE slug = 'cleaning'") == Cleaning ]] || fail 'Not empty'
+[[ $(sql 'SELECT count(*) FROM users') == 0 ]] || fail 'The data was not really gone'
 echo yes | ./restore.sh "$saved"
-[[ $(sql "SELECT name_en FROM categories WHERE slug = 'cleaning'") == 'Before the disaster' ]] ||
+[[ $(sql 'SELECT name FROM users') == Dara ]] ||
   fail 'The restore did not bring the data back'
 expect 200 /api/health
 end
