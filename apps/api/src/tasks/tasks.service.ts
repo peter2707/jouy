@@ -145,7 +145,7 @@ export class TasksService {
             currency = ${input.currency}::currency,
             location = ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
             address_text = ${input.addressText}, address = ${input.address},
-            due_date = ${input.dueDate ?? null}::date, updated_at = now()
+            due_date = ${input.dueDate ?? null}::date, updated_at = clock_timestamp()
         WHERE id = ${id}::uuid`;
     });
     return this.get(id);

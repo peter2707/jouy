@@ -10,6 +10,9 @@ datasource db {
   provider = "postgresql"
 }
 
+// Every created_at comes from the database's clock, not the API's. Two clocks never agree exactly,
+// and "is this message newer than what they saw?" needs a single one.
+
 enum UserRole {
   poster
   worker
@@ -68,7 +71,7 @@ model User {
   country         Country
   /// Their picture in storage. Null shows the default one.
   photoPath       String?        @map("photo_path")
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
   messages        Message[]
@@ -122,8 +125,8 @@ model Task {
   address      String?
   dueDate      DateTime?                             @map("due_date") @db.Date
   status       TaskStatus                            @default(open)
-  createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime                              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt    DateTime                              @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                              @default(dbgenerated("clock_timestamp()")) @updatedAt @map("updated_at") @db.Timestamptz(3)
   poster       User                                  @relation(fields: [posterId], references: [id])
   category     Category                              @relation(fields: [categoryId], references: [id])
   offers       Offer[]
@@ -146,7 +149,7 @@ model Offer {
   currency  Currency
   message   String
   status    OfferStatus @default(pending)
-  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime    @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task        @relation(fields: [taskId], references: [id])
   worker    User        @relation(fields: [workerId], references: [id])
 
@@ -162,7 +165,7 @@ model Message {
   taskId    String   @map("task_id") @db.Uuid
   senderId  String   @map("sender_id") @db.Uuid
   body      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation(fields: [taskId], references: [id])
   sender    User     @relation(fields: [senderId], references: [id])
 
@@ -179,7 +182,7 @@ model Review {
   /// 1 to 5. The migration adds a check for this.
   rating     Int
   comment    String
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task       Task     @relation(fields: [taskId], references: [id])
   reviewer   User     @relation("reviewer", fields: [reviewerId], references: [id])
   reviewee   User     @relation("reviewee", fields: [revieweeId], references: [id])
@@ -208,7 +211,7 @@ model TaskPhoto {
   blobPath  String   @unique @map("blob_path")
   /// Whether a small copy is stored next to it.
   hasSmall  Boolean  @default(false) @map("has_small")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation(fields: [taskId], references: [id])
 
   @@index([taskId])
