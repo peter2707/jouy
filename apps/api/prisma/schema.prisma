@@ -80,6 +80,8 @@ model User {
   language        Language
   country         Country
   /// Their picture in storage. Null shows the default one.
+  /// Whether to email them about news on their tasks and jobs.
+  emailUpdates    Boolean        @default(true) @map("email_updates")
   photoPath       String?        @map("photo_path")
   createdAt       DateTime       @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
@@ -89,6 +91,7 @@ model User {
   reviewsReceived Review[]       @relation("reviewee")
   workerProfile   WorkerProfile?
   seen            TaskSeen[]
+  emailed         TaskEmail[]
   blocking        Block[]        @relation("blocker")
   blockedBy       Block[]        @relation("blocked")
   reportsMade     Report[]       @relation("reporter")
@@ -148,6 +151,7 @@ model Task {
   photos       TaskPhoto[]
   seen         TaskSeen[]
   reports      Report[]
+  emailed      TaskEmail[]
   reviews      Review[]
 
   @@index([location], type: Gist)
@@ -250,6 +254,18 @@ model Report {
 
   @@index([handledAt, createdAt])
   @@map("reports")
+}
+
+/// The last time someone was emailed about a task, so they get one email until they look.
+model TaskEmail {
+  taskId String   @map("task_id") @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  sentAt DateTime @map("sent_at") @db.Timestamptz(3)
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@map("task_emails")
 }
 
 model TaskPhoto {

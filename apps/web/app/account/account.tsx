@@ -6,6 +6,7 @@ import { useText } from '../../components/choices-provider';
 import { MyLinks } from '../../components/home-links';
 import { BlockedPeople } from './blocked-people';
 import { DeleteAccount } from './delete-account';
+import { EmailSwitch } from './email-switch';
 import { ProfilePhoto } from './profile-photo';
 import { RoleForm } from './role-form';
 
@@ -28,6 +29,7 @@ export function Account() {
         )}
       </div>
       <RoleForm key={profile.role} role={profile.role} />
+      <EmailSwitch key={String(profile.emailUpdates)} on={profile.emailUpdates} />
       <BlockedPeople />
       {profile.isAdmin && (
         <Link href="/admin/reports" className="button">

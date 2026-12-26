@@ -17,6 +17,8 @@ export interface Profile {
   country: Country;
   /** Null shows the default picture. */
   photoUrl: string | null;
+  /** Whether to email them about news. */
+  emailUpdates: boolean;
   /** Whether they may read reports. The API checks this again. */
   isAdmin: boolean;
 }

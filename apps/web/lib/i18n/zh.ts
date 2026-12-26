@@ -289,6 +289,17 @@ export const zh: Record<Text, string> = {
   Task: '任务',
   'Mark as handled': '标记为已处理',
 
+  // Emails
+  Emails: '电子邮件',
+  'Email me about new offers, messages and accepted offers':
+    '有新报价、新消息或报价被接受时，发邮件通知我',
+  'Stop emails': '停止接收邮件',
+  "We won't email you about news any more. You can turn it on again in your account.":
+    '我们不会再发送动态邮件。您可以在账户中重新开启。',
+  'You will still see news when you open Jouy.': '打开 Jouy 时，您仍会看到新动态。',
+  "This didn't work. You can also turn emails off in your account.":
+    '操作失败。您也可以在账户中关闭邮件。',
+
   // Worker profiles
   'Your worker profile': '您的接单资料',
   'Worker profile': '接单人资料',

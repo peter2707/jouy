@@ -50,6 +50,7 @@ export class DeleteAccountService {
       const currentIds = current.map((task) => task.id);
       await tx.message.deleteMany({ where: { taskId: { in: currentIds } } });
       await tx.taskSeen.deleteMany({ where: { taskId: { in: currentIds } } });
+      await tx.taskEmail.deleteMany({ where: { taskId: { in: currentIds } } });
       await tx.task.updateMany({ where: { id: { in: currentIds } }, data: { status: 'open' } });
       await tx.offer.deleteMany({
         where: {
@@ -66,6 +67,7 @@ export class DeleteAccountService {
 
       await tx.workerProfile.deleteMany({ where: { userId: id } });
       await tx.taskSeen.deleteMany({ where: { userId: id } });
+      await tx.taskEmail.deleteMany({ where: { userId: id } });
       await tx.block.deleteMany({ where: { OR: [{ blockerId: id }, { blockedId: id }] } });
       // Reports stay, so deleting an account can't hide a scam.
       await tx.user.update({
@@ -75,6 +77,7 @@ export class DeleteAccountService {
           email: `${id}@deleted.invalid`,
           authSubject: `deleted:${id}`,
           photoPath: null,
+          emailUpdates: false,
         },
       });
       return [

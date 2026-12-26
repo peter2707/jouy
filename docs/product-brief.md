@@ -52,6 +52,8 @@ browsing open tasks near a location.
 - Blocking works both ways: no offers or messages between the two people.
 - People can delete their account themselves. What only they had is erased. Finished jobs keep the
   other person's history, without the name, address or words of the person who left.
+- People get an email about news they haven't seen in Jouy after two minutes: one per task until they
+  look, never with the message text. They can turn this off.
 - People see a mark on every page when an offer is accepted, or a new offer or message arrives.
 - Only the poster can edit a task, and only while it is open. Workers who already made an offer are
   told it changed.

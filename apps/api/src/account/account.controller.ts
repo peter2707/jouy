@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
 import {
   addPhotoSchema,
-  changeRoleSchema,
+  updateAccountSchema,
   type AddPhotoInput,
-  type ChangeRoleInput,
+  type UpdateAccountInput,
 } from '@jouy/shared';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
@@ -22,12 +22,12 @@ export class AccountController {
 
   @Patch()
   @HttpCode(204)
-  @LimitPerUser(20, HOUR)
-  changeRole(
+  @LimitPerUser(40, HOUR)
+  update(
     @CurrentUser() user: TokenUser,
-    @Body(new ZodValidationPipe(changeRoleSchema)) body: ChangeRoleInput,
+    @Body(new ZodValidationPipe(updateAccountSchema)) body: UpdateAccountInput,
   ) {
-    return this.account.changeRole(user.subject, body);
+    return this.account.update(user.subject, body);
   }
 
   @Delete()

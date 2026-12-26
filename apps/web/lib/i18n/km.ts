@@ -303,6 +303,17 @@ export const km = {
   Task: 'ការងារ',
   'Mark as handled': 'សម្គាល់ថាបានដោះស្រាយ',
 
+  // Emails
+  Emails: 'អ៊ីមែល',
+  'Email me about new offers, messages and accepted offers':
+    'ផ្ញើអ៊ីមែលមកខ្ញុំ ពេលមានសំណើថ្មី សារថ្មី ឬសំណើត្រូវបានយល់ព្រម',
+  'Stop emails': 'ឈប់ទទួលអ៊ីមែល',
+  "We won't email you about news any more. You can turn it on again in your account.":
+    'យើងនឹងមិនផ្ញើអ៊ីមែលអំពីដំណឹងថ្មីទៀតទេ។ អ្នកអាចបើកវាវិញនៅក្នុងគណនីរបស់អ្នក។',
+  'You will still see news when you open Jouy.': 'អ្នកនៅតែឃើញដំណឹងថ្មី ពេលអ្នកបើក Jouy។',
+  "This didn't work. You can also turn emails off in your account.":
+    'មិនបានជោគជ័យទេ។ អ្នកក៏អាចបិទអ៊ីមែលនៅក្នុងគណនីរបស់អ្នកដែរ។',
+
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
   'Worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការ',

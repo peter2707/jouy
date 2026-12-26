@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ConflictException, Injectable } from '@nestjs/common';
-import type { ChangeRoleInput, PhotoUpload } from '@jouy/shared';
+import type { UpdateAccountInput, PhotoUpload } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { PhotoStorage } from '../photos/photo-storage.service';
@@ -15,11 +15,12 @@ export class AccountService {
   ) {}
 
   /**
-   * Keeps any worker profile, but hides it while the person only posts tasks. Someone who only
+   * Changing how they use Jouy keeps any worker profile, but hides it while the person only posts tasks. Someone who only
    * does tasks can't see their own, and the other way round, so nothing unfinished may be left.
    */
-  async changeRole(authSubject: string, { role }: ChangeRoleInput): Promise<void> {
+  async update(authSubject: string, input: UpdateAccountInput): Promise<void> {
     const id = await this.users.requireId(authSubject);
+    const { role } = input;
     if (role === 'worker') {
       const unfinished = await this.prisma.task.count({
         where: { posterId: id, status: { in: ['open', 'assigned'] } },
@@ -36,7 +37,7 @@ export class AccountService {
         throw new ConflictException('Finish the jobs you were accepted for first');
       }
     }
-    await this.prisma.user.update({ where: { id }, data: { role } });
+    await this.prisma.user.update({ where: { id }, data: input });
   }
 
   /** Step 1: a link for the browser to upload a picture straight to storage. */

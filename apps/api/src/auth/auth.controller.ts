@@ -26,6 +26,7 @@ const PROFILE = {
   role: true,
   language: true,
   country: true,
+  emailUpdates: true,
 } as const;
 
 @Controller()

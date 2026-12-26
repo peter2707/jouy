@@ -61,11 +61,12 @@ services:
       interval: 5s
       retries: 30
 
-  # Mailpit catches Keycloak's emails instead of sending them. Read them at http://localhost:8025
+  # Mailpit catches Keycloak's and the API's emails instead of sending them. Read them at http://localhost:8025
   mail:
     image: axllent/mailpit:v1.35.1
     ports:
       - '127.0.0.1:8025:8025'
+      - '127.0.0.1:1025:1025' # for the API's emails
 
 volumes:
   db-data:
