@@ -10,8 +10,19 @@ work=$(mktemp -d)
 step() { echo "::group::$1"; }
 end() { echo '::endgroup::'; }
 fail() { echo "::error::$1"; exit 1; }
-# Says where it stopped on the run's page, so nobody has to dig through the log.
-trap 'echo "::error::Stopped at line $LINENO: $BASH_COMMAND"' ERR
+# Says where it stopped and why on the run's page, so nobody has to dig through the log.
+stopped() {
+  local report
+  report=$(
+    docker compose version
+    docker compose ps -a --format '{{.Service}}: {{.Status}}'
+    for service in auth api migrate caddy; do
+      docker compose logs --no-log-prefix --tail 8 "$service" | cut -c 1-300
+    done
+  ) 2>&1 || true
+  echo "::error::Stopped at line $1: $2%0A${report//$'\n'/%0A}"
+}
+trap 'stopped "$LINENO" "$BASH_COMMAND"' ERR
 
 # A store for images and a repository of our own, in place of GitHub's.
 step 'Prepare'
