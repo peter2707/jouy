@@ -3,7 +3,7 @@
 #   pnpm dev:auth  sign-in (Keycloak) and a mailbox that catches its emails
 services:
   db:
-    image: postgis/postgis:16-3.4
+    image: postgis/postgis:18-3.7
     environment:
       POSTGRES_USER: jouy
       POSTGRES_PASSWORD: jouy # local only, never used in Azure
