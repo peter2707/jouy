@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { INFO_PAGES, type InfoPageName } from '../content';
 import { getText } from '../lib/i18n/server';
+import { getMaker } from '../lib/maker';
 
 export async function SiteFooter() {
   const { t, language } = await getText();
+  const maker = getMaker();
   return (
     <footer className="site-footer">
       {process.env.TEST_NOTICE === 'on' && (
@@ -20,7 +22,14 @@ export async function SiteFooter() {
           ))}
         </ul>
       </nav>
-      <p className="muted small">© 2026 Jouy</p>
+      <p className="muted small">
+        © 2026 Jouy
+        {maker && (
+          <Link href="/about#maker">
+            {t('Made by {name} · Get in touch', { name: maker.name })}
+          </Link>
+        )}
+      </p>
     </footer>
   );
 }
