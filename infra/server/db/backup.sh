@@ -49,7 +49,7 @@ case "${1:-}" in
   daily)
     # Looks often, so a computer that was off or asleep catches up soon after it wakes.
     while true; do
-      is_fresh '24 hours' || "$0" now || echo 'The backup failed. Trying again in ten minutes.' >&2
+      is_fresh '24 hours' || bash "$0" now || echo 'The backup failed. Trying again in ten minutes.' >&2
       sleep 600
     done
     ;;

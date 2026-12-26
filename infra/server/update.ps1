@@ -1,19 +1,6 @@
 # Starts Jouy, or updates it to the newest version on main whose tests passed on GitHub.
-#   update.ps1              do it now
-#   update.ps1 -EveryHour   also do it every hour while you are signed in to Windows
-param([switch]$EveryHour)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-
-if ($EveryHour) {
-  $run = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"& '$PSCommandPath' *>> '$PSScriptRoot\update.log'`""
-  $first = (Get-Date).AddMinutes(5)
-  Register-ScheduledTask -TaskName 'Update Jouy' -Force `
-    -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument $run) `
-    -Trigger (New-ScheduledTaskTrigger -Once -At $first -RepetitionInterval (New-TimeSpan -Hours 1)) `
-    -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)) | Out-Null
-  Write-Host 'Jouy will look for a new version every hour. See update.log.'
-}
 
 function Invoke-Checked([scriptblock]$Command) {
   & $Command
