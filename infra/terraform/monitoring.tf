@@ -29,8 +29,11 @@ resource "azurerm_monitor_action_group" "email" {
   }
 }
 
-# Checks GET /health on the API every 5 minutes from two nearby locations.
+# Checks GET /health on the API every 5 minutes from two nearby locations. Off by default, because
+# each check costs money and the visits keep the API from scaling to zero.
 resource "azurerm_application_insights_standard_web_test" "api_health" {
+  count = var.health_check_enabled ? 1 : 0
+
   name                    = "webtest-${local.name}-api-health"
   resource_group_name     = azurerm_resource_group.main.name
   location                = azurerm_resource_group.main.location
@@ -49,10 +52,12 @@ resource "azurerm_application_insights_standard_web_test" "api_health" {
 }
 
 resource "azurerm_monitor_metric_alert" "api_down" {
+  count = var.health_check_enabled ? 1 : 0
+
   name                = "alert-${local.name}-api-down"
   resource_group_name = azurerm_resource_group.main.name
   scopes = [
-    azurerm_application_insights_standard_web_test.api_health.id,
+    azurerm_application_insights_standard_web_test.api_health[0].id,
     azurerm_application_insights.main.id,
   ]
   description = "The API health check failed from both test locations."
@@ -60,7 +65,7 @@ resource "azurerm_monitor_metric_alert" "api_down" {
   tags        = local.tags
 
   application_insights_web_test_location_availability_criteria {
-    web_test_id           = azurerm_application_insights_standard_web_test.api_health.id
+    web_test_id           = azurerm_application_insights_standard_web_test.api_health[0].id
     component_id          = azurerm_application_insights.main.id
     failed_location_count = 2
   }
