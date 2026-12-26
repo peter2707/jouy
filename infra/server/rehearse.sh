@@ -16,6 +16,9 @@ stopped() {
   report=$(
     docker compose version
     docker compose ps -a --format '{{.Service}}: {{.Status}}'
+    # Why a container could not even start, such as a port that is already in use.
+    docker compose ps -aq | xargs docker inspect -f '{{.Name}} {{.State.Error}}' | grep ' .'
+    sudo ss -ltnup
     for service in auth api migrate caddy; do
       docker compose logs --no-log-prefix --tail 8 "$service" | cut -c 1-300
     done
