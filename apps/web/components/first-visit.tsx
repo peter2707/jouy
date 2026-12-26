@@ -11,6 +11,7 @@ import {
   saveChoice,
 } from '../lib/i18n/choices';
 import { getTranslator, type Text } from '../lib/i18n/translate';
+import { Logo } from './logo';
 
 const COUNTRY_NAMES: Record<Country, Text> = { KH: 'Cambodia' };
 
@@ -18,7 +19,9 @@ function Brand() {
   return (
     <div>
       <div className="krama" />
-      <p className="brand">Jouy</p>
+      <p className="brand">
+        <Logo size={48} /> Jouy
+      </p>
     </div>
   );
 }

@@ -9,12 +9,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { registerSchema, type RegisterInput } from '@jouy/shared';
+import { isAdmin } from '../safety/admin.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { PeopleService } from '../people/people.service';
 import { AuthGuard, CurrentUser } from './auth.guard';
 import type { TokenUser } from './token-verifier.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 // Only what the person needs to see about themselves. auth_subject stays internal.
 const PROFILE = {
@@ -24,6 +26,7 @@ const PROFILE = {
   role: true,
   language: true,
   country: true,
+  emailUpdates: true,
 } as const;
 
 @Controller()
@@ -36,6 +39,7 @@ export class AuthController {
 
   /** Creates the users row after someone's first sign-in. */
   @Post('auth/register')
+  @LimitPerUser(10, HOUR)
   async register(
     @CurrentUser() user: TokenUser,
     @Body(new ZodValidationPipe(registerSchema)) body: RegisterInput,
@@ -67,6 +71,10 @@ export class AuthController {
       throw new NotFoundException('Not registered yet');
     }
     const { photoPath, ...profile } = found;
-    return { ...profile, photoUrl: await this.people.photoUrl(photoPath) };
+    return {
+      ...profile,
+      photoUrl: await this.people.photoUrl(photoPath),
+      isAdmin: isAdmin(user),
+    };
   }
 }

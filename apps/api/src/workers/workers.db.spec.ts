@@ -69,6 +69,7 @@ describe('Worker profiles API', () => {
     const res = await get(`/workers/${workerId}`, 'poster');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
+      id: workerId,
       name: 'Test worker',
       skills: [{ slug: 'cleaning', nameEn: 'Cleaning', nameKm: 'សម្អាត', nameZh: '清洁' }],
       bio: 'I have my own supplies',

@@ -90,6 +90,7 @@ export const km = {
   '{distance} km +': '{distance} គ.ម. +',
   'Travels {distance} km or more': 'ធ្វើដំណើរបាន {distance} គ.ម. ឬឆ្ងាយជាងនេះ',
   'No open tasks yet.': 'មិនទាន់មានការងារទេ។',
+  'Show the map': 'បង្ហាញផែនទី',
   'Place chosen': 'បានជ្រើសរើសទីតាំង',
   'Put a pin on the map, or use your location': 'សូមដៅទីតាំងលើផែនទី ឬប្រើទីតាំងរបស់អ្នក',
   'Enter the address': 'សូមបំពេញអាសយដ្ឋាន',
@@ -106,6 +107,16 @@ export const km = {
     'យើងមិនអាចបង្ហាញប្រភេទការងារបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't post your task. Please try again.":
     'យើងមិនអាចប្រកាសការងាររបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Search and share
+  'Search tasks': 'ស្វែងរកការងារ',
+  All: 'ទាំងអស់',
+  'No tasks match. Try other words, or All.': 'រកមិនឃើញការងារទេ។ សូមសាកពាក្យផ្សេង ឬជ្រើសរើស «ទាំងអស់»។',
+  'Share this task': 'ចែករំលែកការងារនេះ',
+  Share: 'ចែករំលែក',
+  'Copy link': 'ចម្លងតំណ',
+  'Link copied': 'បានចម្លងតំណ',
+  "We couldn't copy the link.": 'មិនអាចចម្លងតំណបានទេ។',
 
   // A task
   'Area: {area}': 'តំបន់៖ {area}',
@@ -252,6 +263,69 @@ export const km = {
   'your job': 'ការងាររបស់អ្នក',
   'Your offer: {price}': 'សំណើរបស់អ្នក៖ {price}',
   'Finish the jobs you were accepted for first': 'សូមបញ្ចប់ការងារដែលអ្នកទទួលធ្វើជាមុនសិន',
+
+  // Safety
+  'Report or block': 'រាយការណ៍ ឬទប់ស្កាត់',
+  'Report this task': 'រាយការណ៍ការងារនេះ',
+  "Block {name}? You won't get offers or messages from each other.":
+    'ទប់ស្កាត់ {name} មែនទេ? អ្នកទាំងពីរនឹងមិនអាចផ្ញើសំណើ ឬសារទៅគ្នាបានទេ។',
+  'Block this person': 'ទប់ស្កាត់អ្នកនេះ',
+  'Blocked. You can undo this in your account.': 'បានទប់ស្កាត់។ អ្នកអាចដោះវិញនៅក្នុងគណនីរបស់អ្នក។',
+  "What's wrong?": 'មានបញ្ហាអ្វី?',
+  'A scam, or asks for money first': 'បោកប្រាស់ ឬសុំលុយមុន',
+  'Unsafe or illegal': 'គ្រោះថ្នាក់ ឬខុសច្បាប់',
+  'Rude or threatening': 'ឈ្លើយ ឬគំរាមកំហែង',
+  'Fake or misleading': 'ក្លែងក្លាយ ឬបំភាន់',
+  'Something else': 'ផ្សេងទៀត',
+  'What happened? (optional)': 'តើមានរឿងអ្វីកើតឡើង? (មិនបាច់បំពេញក៏បាន)',
+  "They won't know that you reported this.": 'ពួកគេនឹងមិនដឹងថាអ្នកបានរាយការណ៍ទេ។',
+  'Send report': 'ផ្ញើរបាយការណ៍',
+  'Thank you. We will look at your report.': 'សូមអរគុណ។ យើងនឹងពិនិត្យរបាយការណ៍របស់អ្នក។',
+  'Choose a reason': 'សូមជ្រើសរើសមូលហេតុ',
+  "You can't make an offer on this task": 'អ្នកមិនអាចដាក់សំណើលើការងារនេះបានទេ',
+  "You can't send messages to this person": 'អ្នកមិនអាចផ្ញើសារទៅអ្នកនេះបានទេ',
+  'People you blocked': 'អ្នកដែលអ្នកបានទប់ស្កាត់',
+  Unblock: 'ដោះការទប់ស្កាត់',
+  'Deleted account': 'គណនីដែលបានលុប',
+  'Deleted message': 'សារដែលបានលុប',
+  'Delete my account': 'លុបគណនីរបស់ខ្ញុំ',
+  'This erases your name, picture, tasks, address, messages and worker profile for good.':
+    'វានឹងលុបឈ្មោះ រូប ការងារ អាសយដ្ឋាន សារ និងប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក ជារៀងរហូត។',
+  'Stars you gave to others stay, without your name. Jobs in progress are cancelled or opened to other workers.':
+    'ផ្កាយដែលអ្នកបានឱ្យគេនៅដដែល ដោយគ្មានឈ្មោះអ្នក។ ការងារដែលកំពុងធ្វើនឹងត្រូវលុបចោល ឬបើកឱ្យអ្នកធ្វើការផ្សេង។',
+  "I understand that this can't be undone": 'ខ្ញុំយល់ថា មិនអាចយកមកវិញបានទេ',
+  Reports: 'របាយការណ៍',
+  'Only for admins': 'សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ',
+  'No reports.': 'គ្មានរបាយការណ៍ទេ។',
+  Handled: 'បានដោះស្រាយ',
+  New: 'ថ្មី',
+  Person: 'មនុស្ស',
+  Task: 'ការងារ',
+  'Mark as handled': 'សម្គាល់ថាបានដោះស្រាយ',
+
+  // Emails
+  Emails: 'អ៊ីមែល',
+  'Email me about new offers, messages and accepted offers':
+    'ផ្ញើអ៊ីមែលមកខ្ញុំ ពេលមានសំណើថ្មី សារថ្មី ឬសំណើត្រូវបានយល់ព្រម',
+  'Stop emails': 'ឈប់ទទួលអ៊ីមែល',
+  "We won't email you about news any more. You can turn it on again in your account.":
+    'យើងនឹងមិនផ្ញើអ៊ីមែលអំពីដំណឹងថ្មីទៀតទេ។ អ្នកអាចបើកវាវិញនៅក្នុងគណនីរបស់អ្នក។',
+  'You will still see news when you open Jouy.': 'អ្នកនៅតែឃើញដំណឹងថ្មី ពេលអ្នកបើក Jouy។',
+  "This didn't work. You can also turn emails off in your account.":
+    'មិនបានជោគជ័យទេ។ អ្នកក៏អាចបិទអ៊ីមែលនៅក្នុងគណនីរបស់អ្នកដែរ។',
+
+  // Company pages
+  Questions: 'សំណួរ',
+  'Write to {email}': 'សរសេរទៅ {email}',
+  "Our email address isn't set up yet.": 'អ៊ីមែលរបស់យើងមិនទាន់រៀបចំរួចទេ។',
+  'Jouy is being tested. Please use made-up names and addresses.':
+    'Jouy កំពុងសាកល្បង។ សូមប្រើឈ្មោះ និងអាសយដ្ឋានមិនពិត។',
+  'About Jouy and help': 'អំពី Jouy និងជំនួយ',
+  'By creating an account you agree to these pages:': 'ពេលបង្កើតគណនី អ្នកយល់ព្រមតាមទំព័រទាំងនេះ៖',
+  'Terms of use': 'លក្ខខណ្ឌប្រើប្រាស់',
+  Privacy: 'ឯកជនភាព',
+  'Safety and rules': 'សុវត្ថិភាព និងវិន័យ',
+  'Pay after the work is done, never before.': 'បង់លុយក្រោយពេលការងាររួច កុំបង់មុន។',
 
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',

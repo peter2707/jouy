@@ -64,6 +64,20 @@ export function signIn(language: Language): Promise<void> {
   });
 }
 
+/**
+ * Keycloak shows its own "delete your account" page when asked like this. Entra has no such page, so
+ * there the person is signed out, and their sign-in account is removed on request.
+ */
+export function deleteSignIn(language: Language): Promise<void> {
+  if (!authConfig?.authority.includes('/realms/')) {
+    return signOut();
+  }
+  return getManager().signinRedirect({
+    ui_locales: LANGUAGE_TAGS[language],
+    extraQueryParams: { kc_action: 'delete_account' },
+  });
+}
+
 export function signOut(): Promise<void> {
   return getManager().signoutRedirect();
 }

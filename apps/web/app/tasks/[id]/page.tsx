@@ -1,39 +1,35 @@
-import { formatMoney, type TaskDetail } from '@jouy/shared';
+import { formatMoney } from '@jouy/shared';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
 import { CategoryIcon } from '../../../components/category-icon';
+import { ShareTask } from '../../../components/share-task';
 import { TaskOffers } from '../../../components/task-offers';
-import { apiUrl } from '../../../lib/auth-config';
 import { formatDate } from '../../../lib/format-date';
+import { getTask } from '../../../lib/get-task';
 import { getText } from '../../../lib/i18n/server';
 import { categoryName } from '../../../lib/i18n/translate';
 
 type Props = { params: Promise<{ id: string }> };
 
-// Runs on the server. cache() shares one API call between the title and the page.
-const getTask = cache(async (id: string): Promise<TaskDetail> => {
-  const url = `${process.env.API_URL ?? apiUrl}/tasks/${encodeURIComponent(id)}`;
-  const response = await fetch(url, { cache: 'no-store' });
-  if (response.status === 404 || response.status === 400) {
-    notFound();
-  }
-  if (!response.ok) {
-    throw new Error(`GET /tasks/:id returned ${response.status}`);
-  }
-  return (await response.json()) as TaskDetail;
-});
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const task = await getTask((await params).id);
-  return { title: `${task.title} · Jouy` };
+  const { id } = await params;
+  const task = (await getTask(id)) ?? notFound();
+  const title = `${task.title} · Jouy`;
+  const description = `${formatMoney(task.budgetAmount, task.currency)} · ${task.addressText}`;
+  // What Telegram and others show with a shared link.
+  return {
+    title,
+    description,
+    openGraph: { title, description, siteName: 'Jouy', images: `/tasks/${id}/photo` },
+    twitter: { card: 'summary_large_image' },
+  };
 }
 
 export default async function TaskPage({ params }: Props) {
-  const task = await getTask((await params).id);
-  const { t, language } = await getText();
+  const task = (await getTask((await params).id)) ?? notFound();
+  const { t, tMessage, language } = await getText();
 
   return (
     <main>
@@ -52,15 +48,16 @@ export default async function TaskPage({ params }: Props) {
       {task.photos.length > 0 && (
         <div className="photos">
           {task.photos.map((photo, index) => (
-            // Links expire after an hour, so Next.js can't optimise and cache these.
-            <Image
-              key={photo.id}
-              src={photo.url}
-              alt={t('Photo {number} of the task', { number: index + 1 })}
-              width={280}
-              height={210}
-              unoptimized
-            />
+            // Opens the full photo. Links expire after an hour, so Next.js can't cache these.
+            <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
+              <Image
+                src={photo.smallUrl}
+                alt={t('Photo {number} of the task', { number: index + 1 })}
+                width={280}
+                height={210}
+                unoptimized
+              />
+            </a>
           ))}
         </div>
       )}
@@ -70,11 +67,12 @@ export default async function TaskPage({ params }: Props) {
         {task.dueDate && <p>{t('Due: {date}', { date: formatDate(task.dueDate, language) })}</p>}
         <p className="muted small">
           {t('Posted by {name} on {date}', {
-            name: task.poster.name,
+            name: tMessage(task.poster.name),
             date: formatDate(task.createdAt, language),
           })}
         </p>
       </section>
+      {task.status === 'open' && <ShareTask title={task.title} />}
       <TaskOffers taskId={task.id} taskStatus={task.status} photos={task.photos} />
     </main>
   );

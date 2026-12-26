@@ -1,6 +1,11 @@
-// Works with any OpenID Connect provider. We use Keycloak locally and on the free server, and
+// Works with any OpenID Connect provider. We use Keycloak locally and on the home server, and
 // Entra External ID on Azure. Only these settings differ, see docs/sign-in.md.
-const authority = process.env.NEXT_PUBLIC_AUTH_AUTHORITY;
+// On the home server everything has one address, so settings can start with "/".
+const setting = process.env.NEXT_PUBLIC_AUTH_AUTHORITY;
+const authority =
+  setting?.startsWith('/') && typeof window !== 'undefined'
+    ? `${window.location.origin}${setting}`
+    : setting;
 const clientId = process.env.NEXT_PUBLIC_AUTH_CLIENT_ID;
 const apiScope = process.env.NEXT_PUBLIC_AUTH_API_SCOPE;
 

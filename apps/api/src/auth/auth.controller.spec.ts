@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { LimitsModule } from '../limits/limits.module';
 import { AuthenticatedRequest, AuthGuard } from './auth.guard';
 import { AuthModule } from './auth.module';
 import type { TokenUser } from './token-verifier.service';
@@ -23,7 +24,9 @@ describe('AuthController', () => {
   let user: TokenUser;
 
   const start = async (fakeGuard: boolean) => {
-    const builder = Test.createTestingModule({ imports: [FakeDatabaseModule, AuthModule] });
+    const builder = Test.createTestingModule({
+      imports: [FakeDatabaseModule, LimitsModule, AuthModule],
+    });
     if (fakeGuard) {
       builder.overrideGuard(AuthGuard).useValue({
         canActivate: (context: ExecutionContext) => {
@@ -104,7 +107,7 @@ describe('AuthController', () => {
     prisma.user.findUnique.mockResolvedValueOnce({ id: '1', name: 'Sokha' });
     const res = await api.get('/me');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ id: '1', name: 'Sokha', photoUrl: null });
+    expect(res.body).toEqual({ id: '1', name: 'Sokha', photoUrl: null, isAdmin: false });
     expect(prisma.user.findUnique.mock.calls[0][0].where).toEqual({ authSubject: 'user-1' });
   });
 });

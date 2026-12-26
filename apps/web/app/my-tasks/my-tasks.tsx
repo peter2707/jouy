@@ -54,6 +54,7 @@ export function MyTasks() {
     setBusy(true);
     setProblem('');
     setDeleted(false);
+    let gone = false;
     try {
       const response = await callApi(`/tasks/${task.id}`, { method: 'DELETE' });
       if (response.status === 409) {
@@ -61,9 +62,10 @@ export function MyTasks() {
       } else if (!response.ok && response.status !== 404) {
         throw new Error(`DELETE /tasks/:id returned ${response.status}`);
       } else {
-        setDeleted(true); // 404 means it was already gone
+        gone = true; // 404 means it was already gone
       }
       setTasks(await load());
+      setDeleted(gone);
     } catch (error) {
       console.error(error);
       setProblem('Something went wrong. Please try again.');

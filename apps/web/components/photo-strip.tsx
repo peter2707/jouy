@@ -38,7 +38,7 @@ export function PhotoStrip({ task }: { task: ListedTask }) {
           <Link key={photo.id} href={href} tabIndex={-1}>
             {/* Links expire after an hour, so Next.js can't optimise and cache these. */}
             <Image
-              src={photo.url}
+              src={photo.smallUrl}
               alt={t('Photo {number} of the task', { number: i + 1 })}
               fill
               unoptimized

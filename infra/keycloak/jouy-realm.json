@@ -27,6 +27,158 @@
     "password": "${JOUY_SMTP_PASSWORD}",
     "starttls": "${JOUY_SMTP_STARTTLS}"
   },
+  "roles": {
+    "realm": [
+      {
+        "name": "default-roles-jouy",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization"],
+          "client": {
+            "account": ["manage-account", "view-profile", "delete-account"]
+          }
+        }
+      },
+      {
+        "name": "offline_access"
+      },
+      {
+        "name": "uma_authorization"
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-jouy",
+    "composite": true
+  },
+  "requiredActions": [
+    {
+      "alias": "TERMS_AND_CONDITIONS",
+      "name": "Terms and Conditions",
+      "providerId": "TERMS_AND_CONDITIONS",
+      "enabled": false,
+      "defaultAction": false,
+      "priority": 20,
+      "config": {}
+    },
+    {
+      "alias": "UPDATE_PROFILE",
+      "name": "Update Profile",
+      "providerId": "UPDATE_PROFILE",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 40,
+      "config": {}
+    },
+    {
+      "alias": "VERIFY_EMAIL",
+      "name": "Verify Email",
+      "providerId": "VERIFY_EMAIL",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 50,
+      "config": {}
+    },
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 54,
+      "config": {}
+    },
+    {
+      "alias": "UPDATE_PASSWORD",
+      "name": "Update Password",
+      "providerId": "UPDATE_PASSWORD",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 57,
+      "config": {}
+    },
+    {
+      "alias": "delete_account",
+      "name": "Delete Account",
+      "providerId": "delete_account",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 60,
+      "config": {}
+    },
+    {
+      "alias": "UPDATE_EMAIL",
+      "name": "Update Email",
+      "providerId": "UPDATE_EMAIL",
+      "enabled": false,
+      "defaultAction": false,
+      "priority": 70,
+      "config": {}
+    },
+    {
+      "alias": "webauthn-register",
+      "name": "Webauthn Register",
+      "providerId": "webauthn-register",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 80,
+      "config": {}
+    },
+    {
+      "alias": "webauthn-register-passwordless",
+      "name": "Webauthn Register Passwordless",
+      "providerId": "webauthn-register-passwordless",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 90,
+      "config": {}
+    },
+    {
+      "alias": "VERIFY_PROFILE",
+      "name": "Verify Profile",
+      "providerId": "VERIFY_PROFILE",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 100,
+      "config": {}
+    },
+    {
+      "alias": "delete_credential",
+      "name": "Delete Credential",
+      "providerId": "delete_credential",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 110,
+      "config": {}
+    },
+    {
+      "alias": "idp_link",
+      "name": "Linking Identity Provider",
+      "providerId": "idp_link",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 120,
+      "config": {}
+    },
+    {
+      "alias": "CONFIGURE_RECOVERY_AUTHN_CODES",
+      "name": "Recovery Authentication Codes",
+      "providerId": "CONFIGURE_RECOVERY_AUTHN_CODES",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 130,
+      "config": {}
+    },
+    {
+      "alias": "update_user_locale",
+      "name": "Update User Locale",
+      "providerId": "update_user_locale",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 1000,
+      "config": {}
+    }
+  ],
   "clients": [
     {
       "clientId": "jouy-web",
@@ -150,7 +302,18 @@
       "passwordResetBody": "មានគេស្នើសុំប្ដូរពាក្យសម្ងាត់គណនី {2} របស់អ្នក។ បើជាអ្នក សូមចុចលើតំណខាងក្រោម។\n\n{0}\n\nតំណនេះនឹងផុតកំណត់ក្នុងរយៈពេល {1} នាទី។\n\nបើអ្នកមិនបានស្នើសុំទេ សូមកុំខ្វល់នឹងសារនេះ។",
       "passwordResetBodyHtml": "<p>មានគេស្នើសុំប្ដូរពាក្យសម្ងាត់គណនី {2} របស់អ្នក។ បើជាអ្នក សូមចុចលើតំណខាងក្រោម។</p><p><a href=\"{0}\">កំណត់ពាក្យសម្ងាត់ថ្មី</a></p><p>តំណនេះនឹងផុតកំណត់ក្នុងរយៈពេល {1} នាទី។</p><p>បើអ្នកមិនបានស្នើសុំទេ សូមកុំខ្វល់នឹងសារនេះ។</p>",
       "locale_en": "English",
-      "locale_zh-CN": "中文"
+      "locale_zh-CN": "中文",
+      "deletingAccountForbidden": "អ្នកមិនមានសិទ្ធិលុបគណនីនេះទេ។",
+      "deleteAccountConfirm": "បញ្ជាក់ការលុបគណនី",
+      "deletingImplies": "ការលុបគណនីមានន័យថា៖",
+      "loggingOutImmediately": "អ្នកនឹងចាកចេញភ្លាមៗ",
+      "errasingData": "ទិន្នន័យទាំងអស់របស់អ្នកនឹងត្រូវលុប",
+      "finalDeletionConfirmation": "បើអ្នកលុបគណនី អ្នកមិនអាចយកមកវិញបានទេ។ ដើម្បីរក្សាទុក សូមចុចបោះបង់។",
+      "irreversibleAction": "សកម្មភាពនេះមិនអាចកែវិញបានទេ",
+      "doConfirmDelete": "បញ្ជាក់ការលុប",
+      "doCancel": "បោះបង់",
+      "userDeletedSuccessfully": "គណនីត្រូវបានលុបហើយ",
+      "reauthenticate": "សូមបំពេញពាក្យសម្ងាត់ម្ដងទៀត ដើម្បីបន្ត"
     },
     "en": {
       "locale_km": "ខ្មែរ",

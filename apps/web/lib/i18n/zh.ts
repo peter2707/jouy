@@ -84,6 +84,7 @@ export const zh: Record<Text, string> = {
   '{distance} km +': '{distance} 公里以上',
   'Travels {distance} km or more': '可前往 {distance} 公里或更远',
   'No open tasks yet.': '暂无任务。',
+  'Show the map': '显示地图',
   'Place chosen': '已选择位置',
   'Put a pin on the map, or use your location': '请在地图上标记位置，或使用您的位置',
   'Enter the address': '请填写地址',
@@ -97,6 +98,16 @@ export const zh: Record<Text, string> = {
   'Please check the form.': '请检查填写的内容。',
   "We couldn't load the categories. Please refresh the page.": '无法加载类别，请刷新页面。',
   "We couldn't post your task. Please try again.": '无法发布您的任务，请重试。',
+
+  // Search and share
+  'Search tasks': '搜索任务',
+  All: '全部',
+  'No tasks match. Try other words, or All.': '没有匹配的任务。请换个词，或选择“全部”。',
+  'Share this task': '分享此任务',
+  Share: '分享',
+  'Copy link': '复制链接',
+  'Link copied': '链接已复制',
+  "We couldn't copy the link.": '无法复制链接。',
 
   // A task
   'Area: {area}': '区域：{area}',
@@ -238,6 +249,69 @@ export const zh: Record<Text, string> = {
   'your job': '您的任务',
   'Your offer: {price}': '您的报价：{price}',
   'Finish the jobs you were accepted for first': '请先完成您接的任务',
+
+  // Safety
+  'Report or block': '举报或屏蔽',
+  'Report this task': '举报此任务',
+  "Block {name}? You won't get offers or messages from each other.":
+    '屏蔽 {name} 吗？你们将无法互相报价或发消息。',
+  'Block this person': '屏蔽此人',
+  'Blocked. You can undo this in your account.': '已屏蔽。您可以在账户中取消。',
+  "What's wrong?": '出了什么问题？',
+  'A scam, or asks for money first': '诈骗，或要求先付款',
+  'Unsafe or illegal': '不安全或违法',
+  'Rude or threatening': '粗鲁或威胁',
+  'Fake or misleading': '虚假或误导',
+  'Something else': '其他',
+  'What happened? (optional)': '发生了什么？（选填）',
+  "They won't know that you reported this.": '对方不会知道是您举报的。',
+  'Send report': '提交举报',
+  'Thank you. We will look at your report.': '谢谢，我们会查看您的举报。',
+  'Choose a reason': '请选择原因',
+  "You can't make an offer on this task": '您无法对此任务报价',
+  "You can't send messages to this person": '您无法向此人发送消息',
+  'People you blocked': '您屏蔽的人',
+  Unblock: '取消屏蔽',
+  'Deleted account': '已注销账户',
+  'Deleted message': '已删除的消息',
+  'Delete my account': '注销我的账户',
+  'This erases your name, picture, tasks, address, messages and worker profile for good.':
+    '这将永久删除您的姓名、头像、任务、地址、消息和接单资料。',
+  'Stars you gave to others stay, without your name. Jobs in progress are cancelled or opened to other workers.':
+    '您给他人的星级会保留，但不显示您的姓名。进行中的任务会被取消，或重新开放给其他接单人。',
+  "I understand that this can't be undone": '我明白此操作无法撤销',
+  Reports: '举报',
+  'Only for admins': '仅限管理员',
+  'No reports.': '没有举报。',
+  Handled: '已处理',
+  New: '新',
+  Person: '用户',
+  Task: '任务',
+  'Mark as handled': '标记为已处理',
+
+  // Emails
+  Emails: '电子邮件',
+  'Email me about new offers, messages and accepted offers':
+    '有新报价、新消息或报价被接受时，发邮件通知我',
+  'Stop emails': '停止接收邮件',
+  "We won't email you about news any more. You can turn it on again in your account.":
+    '我们不会再发送动态邮件。您可以在账户中重新开启。',
+  'You will still see news when you open Jouy.': '打开 Jouy 时，您仍会看到新动态。',
+  "This didn't work. You can also turn emails off in your account.":
+    '操作失败。您也可以在账户中关闭邮件。',
+
+  // Company pages
+  Questions: '常见问题',
+  'Write to {email}': '发邮件至 {email}',
+  "Our email address isn't set up yet.": '我们的邮箱尚未设置。',
+  'Jouy is being tested. Please use made-up names and addresses.':
+    'Jouy 正在测试，请使用虚构的姓名和地址。',
+  'About Jouy and help': '关于 Jouy 与帮助',
+  'By creating an account you agree to these pages:': '创建账户即表示您同意以下页面：',
+  'Terms of use': '使用条款',
+  Privacy: '隐私',
+  'Safety and rules': '安全与规则',
+  'Pay after the work is done, never before.': '请在完工后付款，不要提前付款。',
 
   // Worker profiles
   'Your worker profile': '您的接单资料',

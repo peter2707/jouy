@@ -12,8 +12,8 @@ works in Khmer, English and Chinese.
 
 _The people and tasks in these pictures are made up._
 
-> **Status:** all the stage 1 features work on a local computer. Jouy isn't online yet. The free server
-> setup has been tested on a PC, and the Azure setup still needs its final deployment steps.
+> **Status:** all the stage 1 features work on a local computer. Jouy isn't online yet. The home server
+> setup has been rehearsed from start to restore, and the Azure setup still needs its final deployment steps.
 
 ## What it does
 
@@ -25,6 +25,10 @@ _The people and tasks in these pictures are made up._
 - **News on every page** when an offer is accepted, or a new offer or message arrives.
 - **Worker profiles** with skills, a short bio and travel distance.
 - **Pictures and star ratings** for everyone, so both sides know who they are dealing with.
+- **Emails about news** people haven't seen yet, in their language, with an off switch.
+- **Search and share** tasks, with a picture and price in the link preview.
+- **Safety:** report a task or person, block someone, or delete your account.
+- **Help, safety, privacy and company pages** in all three languages.
 - **Language and country first,** so nobody has to read a language they don't know. The sign-in pages and
   emails follow the same choice.
 
@@ -43,13 +47,13 @@ flowchart LR
 
 The same code is built for two setups, chosen by settings:
 
-|              | Free server, for demos                     | Azure, for the real launch                 |
+|              | Home server, for demos                     | Azure, for the real launch                 |
 | ------------ | ------------------------------------------ | ------------------------------------------ |
-| **Runs on**  | One Linux server with Docker Compose       | Azure Container Apps, defined in Terraform |
+| **Runs on**  | One PC with Docker, behind a secure tunnel | Azure Container Apps, defined in Terraform |
 | **Sign-in**  | Keycloak                                   | Microsoft Entra External ID                |
 | **Database** | PostgreSQL in a container                  | Azure Database for PostgreSQL              |
 | **Photos**   | Azurite, Microsoft's test storage          | Azure Blob Storage                         |
-| **Guide**    | [docs/free-server.md](docs/free-server.md) | [docs/deployment.md](docs/deployment.md)   |
+| **Guide**    | [docs/home-server.md](docs/home-server.md) | [docs/deployment.md](docs/deployment.md)   |
 
 The reasons for each choice are in [docs/architecture.md](docs/architecture.md).
 
@@ -71,7 +75,12 @@ Docker, Terraform and GitHub Actions.
 - **No stored cloud passwords.** The Azure setup uses managed identity, Key Vault, and OpenID Connect from
   GitHub Actions.
 
-Known gaps: there is no rate limiting yet, and backups on the free server are done by hand.
+- **Requests are limited** per visitor and per person, and Keycloak slows down password guessing.
+- **Tested updates and backups.** The home server installs only versions that passed CI, undoes one that
+  doesn't start, and copies its data every day. The restore was rehearsed on an empty server.
+
+Known gaps: the privacy page and terms need a lawyer's check, and the home server is one PC, so it is only
+for demos with made-up data.
 
 ## Run it locally
 
@@ -105,7 +114,7 @@ pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm --filter @jouy/api test:db                # real queries, in a separate jouy_test database
 ```
 
-GitHub Actions runs all of these on every push, builds both Docker images and validates the Terraform.
+GitHub Actions runs all of these on every push, builds the Docker images and validates the Terraform.
 The permission rules are tested from both sides: the right person can, and everyone else can't.
 
 ## Find your way around
@@ -115,14 +124,14 @@ apps/api/          API: tasks, offers, messages, reviews, photos, workers, sign-
 apps/web/          Website, with the Khmer and Chinese texts in lib/i18n
 packages/shared/   Types and validation rules used by both
 infra/terraform/   Azure setup
-infra/server/      Free server setup
+infra/server/      Home server setup, with updates and backups
 infra/keycloak/    Sign-in rules, Khmer texts and theme
 docs/              Guides and decisions
 ```
 
 - [Product brief](docs/product-brief.md): who it is for, the rules, and what is left out
 - [Architecture](docs/architecture.md) and [data model](docs/data-model.md)
-- [Sign-in](docs/sign-in.md), [free server](docs/free-server.md) and [deploying to Azure](docs/deployment.md)
+- [Sign-in](docs/sign-in.md), [home server](docs/home-server.md) and [deploying to Azure](docs/deployment.md)
 - [First feature guide](docs/first-feature.md): sign-up and posting a task
 
 ## Roadmap

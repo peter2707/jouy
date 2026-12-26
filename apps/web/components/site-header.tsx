@@ -5,6 +5,7 @@ import { useAuth } from './auth-provider';
 import { Avatar } from './avatar';
 import { useText } from './choices-provider';
 import { LanguageMenu } from './language-menu';
+import { Logo } from './logo';
 
 export function SiteHeader() {
   const { status, profile, signIn, signInFailed, signOut, refresh } = useAuth();
@@ -14,7 +15,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link href="/" className="brand">
-          Jouy
+          <Logo size={32} /> Jouy
         </Link>
         {status === 'not-configured' && (
           <span className="muted small">{t("Sign-in isn't set up yet")}</span>
@@ -47,7 +48,12 @@ export function SiteHeader() {
           </Link>
         )}
         {(status === 'ready' || status === 'unregistered' || status === 'error') && (
-          <button type="button" className="quiet" onClick={signOut}>
+          <button
+            type="button"
+            // On a small phone it is on the account page instead, behind the picture.
+            className={status === 'ready' ? 'quiet wide-only' : 'quiet'}
+            onClick={signOut}
+          >
             {t('Sign out')}
           </button>
         )}

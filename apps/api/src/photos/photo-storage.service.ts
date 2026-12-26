@@ -37,7 +37,7 @@ export class PhotoStorage implements OnModuleInit {
   private readonly service = connect();
   private key?: { value: UserDelegationKey; expires: number };
 
-  /** Azurite, used locally and on the free server, starts empty. In Azure, Terraform creates the container and its CORS rule. */
+  /** Azurite, used locally and on the home server, starts empty. In Azure, Terraform creates the container and its CORS rule. */
   async onModuleInit() {
     if (!this.local || !this.service) {
       return;
@@ -90,14 +90,25 @@ export class PhotoStorage implements OnModuleInit {
 
   /** Checks what someone really uploaded, whatever they claimed. Deletes anything else. */
   async requireJpeg(path: string): Promise<void> {
-    const file = await this.inspect(path);
-    if (!file) {
+    if (!(await this.inspect(path))) {
       throw new BadRequestException('Upload the photo first');
     }
-    if (file.size > MAX_PHOTO_BYTES || !file.start.equals(JPEG_START)) {
-      await this.delete(path);
+    if (!(await this.isJpeg(path, MAX_PHOTO_BYTES))) {
       throw new BadRequestException('Photos must be JPEG files of 5 MB or less');
     }
+  }
+
+  /** Whether a real JPEG of at most this size is there. Deletes anything else. */
+  async isJpeg(path: string, maxBytes: number): Promise<boolean> {
+    const file = await this.inspect(path);
+    if (!file) {
+      return false;
+    }
+    const good = file.size <= maxBytes && file.start.equals(JPEG_START);
+    if (!good) {
+      await this.delete(path);
+    }
+    return good;
   }
 
   /** Deletes files nothing points to any more. One left behind can't be reached by anyone. */
@@ -124,9 +135,13 @@ export class PhotoStorage implements OnModuleInit {
 
   private async sign(path: string, options: BlobGenerateSasUrlOptions): Promise<string> {
     const blob = this.container().getBlobClient(path);
-    return this.local
-      ? blob.generateSasUrl(options)
-      : blob.generateUserDelegationSasUrl(options, await this.delegationKey());
+    if (!this.local) {
+      return blob.generateUserDelegationSasUrl(options, await this.delegationKey());
+    }
+    const url = await blob.generateSasUrl(options);
+    // On the home server, visitors reach the storage through our own address.
+    const publicUrl = process.env.PHOTOS_PUBLIC_URL;
+    return publicUrl ? url.replace(this.service!.url.replace(/\/$/, ''), publicUrl) : url;
   }
 
   // Asking Azure for a key takes a network call, so one key signs many links. It must outlive them.

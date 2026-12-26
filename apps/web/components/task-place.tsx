@@ -1,6 +1,7 @@
 'use client';
 
 import type { TaskPlace as Place } from '@jouy/shared';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
@@ -56,6 +57,10 @@ export function TaskPlace({ taskId }: { taskId: string }) {
             {t('Open in Google Maps')}
           </a>
           <p className="muted small">{t('Only the two of you can see this address.')}</p>
+          <p className="unsure">
+            {t('Pay after the work is done, never before.')}{' '}
+            <Link href="/safety">{t('Safety and rules')}</Link>
+          </p>
         </>
       )}
     </section>

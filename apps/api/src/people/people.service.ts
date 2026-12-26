@@ -30,6 +30,7 @@ export class PeopleService {
     const people = new Map<string, PersonSummary>();
     for (const { id, name, photoPath } of users) {
       people.set(id, {
+        id,
         name,
         photoUrl: await this.photoUrl(photoPath),
         averageRating: ratingOf.get(id)?._avg.rating ?? null,

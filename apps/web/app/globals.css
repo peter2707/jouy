@@ -118,6 +118,20 @@ main > *,
   gap: 10px;
 }
 
+.side-by-side {
+  display: flex;
+  gap: 10px;
+}
+
+.side-by-side:empty {
+  display: none;
+}
+
+.side-by-side > * {
+  flex: 1;
+  padding-inline: 10px;
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -173,6 +187,9 @@ main > *,
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-right: auto;
   color: var(--green);
   font-size: 1.5rem;
@@ -198,6 +215,10 @@ main > *,
 
 /* On a small phone the picture is enough, and the name is still read out. */
 @media (max-width: 479px) {
+  .wide-only {
+    display: none;
+  }
+
   .site-header .person > span:last-child {
     position: absolute;
     width: 1px;
@@ -209,6 +230,74 @@ main > *,
 .site-header .notice {
   order: 1;
   width: 100%;
+}
+
+/* Pages of plain text */
+
+.info {
+  gap: 28px;
+}
+
+.info section {
+  display: grid;
+  gap: 10px;
+}
+
+.info ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 1.3em;
+  list-style: disc;
+}
+
+.info ul ::marker {
+  color: var(--green);
+}
+
+.lead {
+  font-size: 1.125rem;
+}
+
+.question {
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.question summary {
+  min-height: 44px;
+  padding: 8px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.question p {
+  padding-bottom: 12px;
+}
+
+/* Bottom of every page */
+
+.site-footer {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 16px;
+}
+
+.site-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
 }
 
 /* Buttons. 48px is comfortable for a thumb. */
@@ -389,8 +478,14 @@ legend {
   font-family: var(--font);
 }
 
+.map-waiting {
+  display: grid;
+  place-items: center;
+  background: var(--krama) #b9d8ca;
+}
+
 /* The map's own small controls, not our big buttons. */
-.map button {
+.map:not(.map-waiting) button {
   min-height: 0;
   padding: 0;
   border-radius: 0;
@@ -458,6 +553,42 @@ legend {
 .first-visit .big {
   min-height: 72px;
   font-size: 1.375rem;
+}
+
+/* Search */
+
+/* One row to swipe on a phone, so the tasks stay close to the top. */
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-color: var(--field-line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #ffffff;
+}
+
+.chip .icon {
+  width: 24px;
+  height: 24px;
+  background: none;
+  color: inherit;
 }
 
 /* Home */
@@ -677,6 +808,21 @@ legend {
   justify-content: center;
 }
 
+/* Things that are rarely needed, folded away. */
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.more[open] {
+  padding-bottom: 8px;
+}
+
 /* Stars */
 
 .rating {
@@ -776,12 +922,16 @@ legend {
   scroll-snap-type: x proximity;
 }
 
-.photos img {
+.photos a {
   flex: none;
+  scroll-snap-align: center;
+}
+
+.photos img {
+  display: block;
   border-radius: var(--radius);
   background: var(--line);
   object-fit: cover;
-  scroll-snap-align: center;
 }
 
 .thumb {

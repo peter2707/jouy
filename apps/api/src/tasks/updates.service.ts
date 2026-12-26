@@ -43,7 +43,7 @@ export class UpdatesService {
     await this.prisma.$executeRaw`
       INSERT INTO task_seen (task_id, user_id, seen_at)
       VALUES (${taskId}::uuid, ${userId}::uuid,
-              least(now(), coalesce(${at}::timestamptz, 'epoch')))
+              least(clock_timestamp(), coalesce(${at}::timestamptz, 'epoch')))
       ON CONFLICT (task_id, user_id) DO UPDATE
       SET seen_at = greatest(task_seen.seen_at, EXCLUDED.seen_at)`;
   }

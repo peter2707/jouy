@@ -16,3 +16,5 @@ export default function setup() {
   process.env.PHOTOS_CONTAINER = 'test-photos';
   execSync('pnpm exec prisma migrate deploy', { stdio: 'pipe' });
 }
+
+process.env.RATE_LIMITS = 'off'; // limits.db.spec.ts turns them on

@@ -4,6 +4,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { WorkersService } from './workers.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -17,6 +18,7 @@ export class WorkersController {
   }
 
   @Put('me/worker-profile')
+  @LimitPerUser(30, HOUR)
   saveOwn(
     @CurrentUser() user: TokenUser,
     @Body(new ZodValidationPipe(workerProfileSchema)) body: WorkerProfile,

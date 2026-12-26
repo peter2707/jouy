@@ -12,7 +12,7 @@ import { StarPicker, Stars } from './stars';
 /** Reviews of a completed task, with a form until you have written yours. */
 export function Reviews({ taskId }: { taskId: string }) {
   const { callApi } = useAuth();
-  const { t } = useText();
+  const { t, tMessage } = useText();
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -87,7 +87,7 @@ export function Reviews({ taskId }: { taskId: string }) {
         {reviews?.map((review) => (
           <li key={review.id} className="item">
             <div>
-              <strong>{review.mine ? t('You') : review.reviewer.name}</strong>{' '}
+              <strong>{review.mine ? t('You') : tMessage(review.reviewer.name)}</strong>{' '}
               <Stars rating={review.rating} />
             </div>
             <div className="typed">{review.comment}</div>

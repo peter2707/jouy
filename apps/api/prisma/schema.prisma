@@ -10,6 +10,19 @@ datasource db {
   provider = "postgresql"
 }
 
+// Every created_at comes from the database's clock, not the API's. Two clocks never agree exactly,
+// and "is this message newer than what they saw?" needs a single one.
+
+enum ReportReason {
+  scam
+  unsafe
+  rude
+  fake
+  other
+
+  @@map("report_reason")
+}
+
 enum UserRole {
   poster
   worker
@@ -67,8 +80,10 @@ model User {
   language        Language
   country         Country
   /// Their picture in storage. Null shows the default one.
+  /// Whether to email them about news on their tasks and jobs.
+  emailUpdates    Boolean        @default(true) @map("email_updates")
   photoPath       String?        @map("photo_path")
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
   messages        Message[]
@@ -76,6 +91,11 @@ model User {
   reviewsReceived Review[]       @relation("reviewee")
   workerProfile   WorkerProfile?
   seen            TaskSeen[]
+  emailed         TaskEmail[]
+  blocking        Block[]        @relation("blocker")
+  blockedBy       Block[]        @relation("blocked")
+  reportsMade     Report[]       @relation("reporter")
+  reportsAbout    Report[]       @relation("person")
 
   @@map("users")
 }
@@ -122,14 +142,16 @@ model Task {
   address      String?
   dueDate      DateTime?                             @map("due_date") @db.Date
   status       TaskStatus                            @default(open)
-  createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime                              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt    DateTime                              @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                              @default(dbgenerated("clock_timestamp()")) @updatedAt @map("updated_at") @db.Timestamptz(3)
   poster       User                                  @relation(fields: [posterId], references: [id])
   category     Category                              @relation(fields: [categoryId], references: [id])
   offers       Offer[]
   messages     Message[]
   photos       TaskPhoto[]
   seen         TaskSeen[]
+  reports      Report[]
+  emailed      TaskEmail[]
   reviews      Review[]
 
   @@index([location], type: Gist)
@@ -146,7 +168,7 @@ model Offer {
   currency  Currency
   message   String
   status    OfferStatus @default(pending)
-  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime    @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task        @relation(fields: [taskId], references: [id])
   worker    User        @relation(fields: [workerId], references: [id])
 
@@ -162,7 +184,7 @@ model Message {
   taskId    String   @map("task_id") @db.Uuid
   senderId  String   @map("sender_id") @db.Uuid
   body      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation(fields: [taskId], references: [id])
   sender    User     @relation(fields: [senderId], references: [id])
 
@@ -179,7 +201,7 @@ model Review {
   /// 1 to 5. The migration adds a check for this.
   rating     Int
   comment    String
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task       Task     @relation(fields: [taskId], references: [id])
   reviewer   User     @relation("reviewer", fields: [reviewerId], references: [id])
   reviewee   User     @relation("reviewee", fields: [revieweeId], references: [id])
@@ -201,12 +223,59 @@ model TaskSeen {
   @@map("task_seen")
 }
 
+/// Two people who won't deal with each other. Works in both directions.
+model Block {
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id])
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id])
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocks")
+}
+
+/// About a task or a person. Kept when the task is deleted.
+model Report {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId String       @map("reporter_id") @db.Uuid
+  taskId     String?      @map("task_id") @db.Uuid
+  personId   String?      @map("person_id") @db.Uuid
+  reason     ReportReason
+  details    String
+  /// The task's title or the person's name at that moment.
+  about      String
+  createdAt  DateTime     @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  handledAt  DateTime?    @map("handled_at") @db.Timestamptz(3)
+  reporter   User         @relation("reporter", fields: [reporterId], references: [id])
+  person     User?        @relation("person", fields: [personId], references: [id])
+  task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([handledAt, createdAt])
+  @@map("reports")
+}
+
+/// The last time someone was emailed about a task, so they get one email until they look.
+model TaskEmail {
+  taskId String   @map("task_id") @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  sentAt DateTime @map("sent_at") @db.Timestamptz(3)
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@map("task_emails")
+}
+
 model TaskPhoto {
   /// Also the file's name in storage.
   id        String   @id @db.Uuid
   taskId    String   @map("task_id") @db.Uuid
   blobPath  String   @unique @map("blob_path")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Whether a small copy is stored next to it.
+  hasSmall  Boolean  @default(false) @map("has_small")
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
   task      Task     @relation(fields: [taskId], references: [id])
 
   @@index([taskId])

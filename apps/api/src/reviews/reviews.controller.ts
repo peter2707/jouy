@@ -4,6 +4,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { ReviewsService } from './reviews.service';
+import { HOUR, LimitPerUser } from '../limits/user-limit.guard';
 
 @Controller('tasks/:id/reviews')
 @UseGuards(AuthGuard)
@@ -16,6 +17,7 @@ export class ReviewsController {
   }
 
   @Post()
+  @LimitPerUser(20, HOUR)
   create(
     @CurrentUser() user: TokenUser,
     @Param('id', ParseUUIDPipe) taskId: string,

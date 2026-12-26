@@ -20,7 +20,7 @@ import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { PeopleService } from '../people/people.service';
 import { PhotoStorage } from '../photos/photo-storage.service';
-import { PhotosService } from '../photos/photos.service';
+import { filesOf, PhotosService } from '../photos/photos.service';
 import { lockTask } from './lock-task';
 import { justAccepted, unreadMessages } from './unseen';
 
@@ -145,7 +145,7 @@ export class TasksService {
             currency = ${input.currency}::currency,
             location = ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography,
             address_text = ${input.addressText}, address = ${input.address},
-            due_date = ${input.dueDate ?? null}::date, updated_at = now()
+            due_date = ${input.dueDate ?? null}::date, updated_at = clock_timestamp()
         WHERE id = ${id}::uuid`;
     });
     return this.get(id);
@@ -166,7 +166,7 @@ export class TasksService {
       await tx.taskPhoto.deleteMany({ where: { taskId: id } });
       await tx.offer.deleteMany({ where: { taskId: id } });
       await tx.task.delete({ where: { id } });
-      return photos.map((photo) => photo.blobPath);
+      return photos.flatMap((photo) => filesOf(photo.blobPath));
     });
     // Only after the task is really gone, so a failure above can't leave it without its photos.
     await this.storage.deleteAll(files);
@@ -228,7 +228,7 @@ export class TasksService {
   }
 
   /** Open tasks within the radius, newest first. */
-  async findNearby({ lat, lng, radiusKm, category }: NearbyTasksQuery): Promise<NearbyTask[]> {
+  async findNearby({ lat, lng, radiusKm, category, q }: NearbyTasksQuery): Promise<NearbyTask[]> {
     const here = Prisma.sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
     const inCategory = category ? Prisma.sql`AND c.slug = ${category}` : Prisma.empty;
     const tasks = await this.prisma.$queryRaw<Omit<Row<NearbyTask>, 'photos'>[]>`
@@ -238,6 +238,7 @@ export class TasksService {
       WHERE t.status = 'open'
         AND ST_DWithin(t.location, ${here}, ${radiusKm * 1000})
         ${inCategory}
+        ${withWords(q)}
       ORDER BY t.created_at DESC
       LIMIT ${MAX_RESULTS}`;
     return this.withPhotos(tasks);
@@ -269,4 +270,18 @@ export class TasksService {
       });
     }
   }
+}
+
+/**
+ * Every word must appear somewhere in the title, description or area. Looks inside words, because
+ * Khmer and Chinese don't put spaces between them.
+ */
+function withWords(q = '') {
+  const words = q.split(/\s+/).filter(Boolean);
+  const conditions = words.map((word) => {
+    const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`; // these mean something else to LIKE
+    return Prisma.sql`AND (t.title ILIKE ${pattern} OR t.description ILIKE ${pattern}
+                       OR t.address_text ILIKE ${pattern})`;
+  });
+  return conditions.length > 0 ? Prisma.join(conditions, ' ') : Prisma.empty;
 }

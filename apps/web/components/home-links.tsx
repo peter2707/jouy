@@ -16,7 +16,9 @@ export function HomeLinks() {
           {t('Post a task')}
         </Link>
       )}
-      <MyLinks />
+      <div className="side-by-side">
+        <MyLinks />
+      </div>
     </>
   );
 }

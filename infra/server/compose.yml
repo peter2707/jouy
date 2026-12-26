@@ -1,64 +1,83 @@
-# Everything on one small server: a free alternative to the Azure setup in infra/terraform.
-# Settings come from .env, which setup.sh writes on the server. See docs/free-server.md.
+# Everything on one computer, such as your own PC, behind a secure tunnel. For demos, until the Azure
+# setup in infra/terraform. Settings come from .env, which setup.ps1 writes. See docs/home-server.md.
 name: jouy-server
 
+x-service: &service
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  logging:
+    options: { max-size: 10m, max-file: '3' } # old logs can't fill the disk
+
 services:
-  # The only service open to the internet. Gets HTTPS certificates by itself.
+  # The only way in. It listens on this computer only, and the tunnel brings visitors to it.
   caddy:
+    <<: *service
     image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      DOMAIN: ${DOMAIN:?}
-      ACME_EMAIL: ${ACME_EMAIL:?}
+    mem_limit: 128m
     ports:
-      - '80:80'
-      - '443:443'
+      - '127.0.0.1:${PORT:-8090}:8000'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-    networks:
-      default:
-        # Lets the API reach these public addresses without leaving the server.
-        aliases: ['auth.${DOMAIN}', 'photos.${DOMAIN}']
+    depends_on:
+      web: { condition: service_started }
+      api: { condition: service_healthy }
     healthcheck:
-      # Passes once the certificate for the photos address is ready.
-      test: ['CMD-SHELL', 'wget -q -O /dev/null https://photos.$$DOMAIN/healthz']
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8000/healthz']
       interval: 5s
-      retries: 60
+      retries: 12
 
   web:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/peter2707/jouy}-web:${JOUY_VERSION:-local}
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
-      # Built into the pages that browsers download, so none of these are secret.
-      args:
-        NEXT_PUBLIC_API_URL: https://api.${DOMAIN}
-        NEXT_PUBLIC_AUTH_AUTHORITY: https://auth.${DOMAIN}/realms/jouy
-        NEXT_PUBLIC_AUTH_CLIENT_ID: jouy-web
-        NEXT_PUBLIC_AUTH_API_SCOPE: email
-    restart: unless-stopped
+    mem_limit: 512m
+    cap_drop: [ALL]
     environment:
       API_URL: http://api:3000
+      SITE_URL: ${PUBLIC_URL:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      TEST_NOTICE: ${TEST_NOTICE:-on}
 
   api:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/peter2707/jouy}-api:${JOUY_VERSION:-local}
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
+    mem_limit: 512m
+    cap_drop: [ALL]
     environment:
       DATABASE_URL: postgresql://jouy_api:${API_DB_PASSWORD:?}@db:5432/jouy
-      WEB_ORIGIN: https://${DOMAIN}
-      AUTH_ISSUER_URL: https://auth.${DOMAIN}/realms/jouy
+      WEB_ORIGIN: ${PUBLIC_URL:?}
+      SITE_URL: ${PUBLIC_URL:?}
+      AUTH_ISSUER_URL: ${PUBLIC_URL:?}/auth/realms/jouy
+      AUTH_INTERNAL_URL: http://auth:8080/auth/realms/jouy
       AUTH_AUDIENCE: jouy-api
-      PHOTOS_CONNECTION_STRING: DefaultEndpointsProtocol=https;AccountName=jouy;AccountKey=${PHOTOS_KEY:?};BlobEndpoint=https://photos.${DOMAIN}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      PHOTOS_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=jouy;AccountKey=${PHOTOS_KEY:?};BlobEndpoint=http://storage:10000/jouy
+      PHOTOS_PUBLIC_URL: ${PUBLIC_URL:?}/photos
       PHOTOS_CONTAINER: task-photos
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:?}
+      SMTP_FROM: ${SMTP_FROM:?}
+      SMTP_USER: ${SMTP_USER?}
+      SMTP_PASSWORD: ${SMTP_PASSWORD?}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      EMAIL_SECRET: ${EMAIL_SECRET:?}
     depends_on:
       migrate: { condition: service_completed_successfully }
-      caddy: { condition: service_healthy }
+      storage: { condition: service_started }
       auth: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/health']
+      interval: 5s
+      retries: 20
 
   # Updates the tables and categories, then stops. The API starts only if this succeeds.
   migrate:
+    image: ${IMAGES:-ghcr.io/peter2707/jouy}-migrate:${JOUY_VERSION:-local}
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
@@ -71,8 +90,10 @@ services:
       db: { condition: service_healthy }
 
   db:
+    <<: *service
+    image: jouy-server-db
     build: ./db
-    restart: unless-stopped
+    mem_limit: 1g
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?}
@@ -87,22 +108,24 @@ services:
       retries: 20
 
   auth:
+    <<: *service
     image: quay.io/keycloak/keycloak:26.8.4
     command: start --import-realm
-    restart: unless-stopped
     mem_limit: 1536m
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://db:5432/keycloak
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
-      KC_HOSTNAME: https://auth.${DOMAIN}
-      KC_HOSTNAME_ADMIN: http://localhost:8080
-      KC_HTTP_ENABLED: 'true' # Caddy handles HTTPS
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_HOSTNAME: ${PUBLIC_URL:?}/auth
+      KC_HOSTNAME_ADMIN: http://localhost:${ADMIN_PORT:-8081}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true' # the API asks for keys without leaving this computer
+      KC_HTTP_ENABLED: 'true' # the tunnel handles HTTPS
       KC_PROXY_HEADERS: xforwarded
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
-      JOUY_WEB_URL: https://${DOMAIN}
+      JOUY_WEB_URL: ${PUBLIC_URL:?}
       JOUY_SMTP_HOST: ${SMTP_HOST:?}
       JOUY_SMTP_PORT: ${SMTP_PORT:?}
       JOUY_SMTP_FROM: ${SMTP_FROM:?}
@@ -111,7 +134,7 @@ services:
       JOUY_SMTP_PASSWORD: ${SMTP_PASSWORD?}
       JOUY_SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
     ports:
-      - '127.0.0.1:8080:8080' # admin pages, reached through an SSH tunnel only
+      - '127.0.0.1:${ADMIN_PORT:-8081}:8080' # admin pages, on this computer only
     volumes:
       - ../keycloak:/opt/keycloak/data/import:ro
       - ../keycloak/themes:/opt/keycloak/themes:ro
@@ -123,7 +146,7 @@ services:
         - CMD-SHELL
         - >-
           exec 3<>/dev/tcp/127.0.0.1/8080 &&
-          printf 'GET /realms/jouy HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          printf 'GET /auth/realms/jouy HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
           head -n 1 <&3 | grep -q ' 200 '
       interval: 5s
       retries: 60
@@ -131,15 +154,39 @@ services:
   # Azurite is Microsoft's test version of Blob Storage. Good enough for a demo with made-up data.
   # A real launch uses Azure Blob Storage, with the same API code.
   storage:
+    <<: *service
     image: mcr.microsoft.com/azure-storage/azurite:3.38.0
-    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck
-    restart: unless-stopped
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck --disableProductStyleUrl
+    mem_limit: 512m
     environment:
       AZURITE_ACCOUNTS: jouy:${PHOTOS_KEY:?}
     volumes:
       - storage-data:/data
 
+  # Copies both databases and the photos every day, and deletes copies after 14 days.
+  backup:
+    <<: *service
+    image: jouy-server-db
+    init: true
+    entrypoint: ['bash', '/usr/local/bin/backup.sh']
+    command: daily
+    mem_limit: 256m
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - storage-data:/photos
+      - ${BACKUP_FOLDER:?}:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      # "Unhealthy" in Docker Desktop means there is no copy from the last day.
+      test: ['CMD', 'bash', '/usr/local/bin/backup.sh', 'check']
+      interval: 60s
+      start_period: 120s
+      start_interval: 5s
+
 volumes:
-  caddy-data:
   db-data:
   storage-data:

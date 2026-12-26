@@ -1,6 +1,7 @@
 'use client';
 
 import { registerSchema } from '@jouy/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
@@ -78,6 +79,11 @@ export function RegisterForm() {
         ))}
         <FieldError id="role-error" message={errors.role} />
       </fieldset>
+      <p className="muted small">
+        {t('By creating an account you agree to these pages:')}{' '}
+        <Link href="/terms">{t('Terms of use')}</Link>, <Link href="/privacy">{t('Privacy')}</Link>,{' '}
+        <Link href="/safety">{t('Safety and rules')}</Link>
+      </p>
       <FieldError id="form-error" message={errors.form} />
       <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Creating…') : t('Create account')}

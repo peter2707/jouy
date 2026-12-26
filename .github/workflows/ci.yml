@@ -1,7 +1,8 @@
 name: CI
 
 # Runs on every push and pull request: lint, type-check, test and build the apps,
-# build both Docker images, and check the Terraform. Nothing is deployed here.
+# build the Docker images, and check the Terraform. On main, the images are published for the home
+# server, which fetches them itself. GitHub has no way into that computer.
 on:
   push:
   pull_request:
@@ -39,13 +40,25 @@ jobs:
   docker:
     name: Build Docker images
     runs-on: ubuntu-latest
-    needs: apps
+    needs: [apps, terraform]
+    permissions:
+      contents: read
+      packages: write # to publish the images
+    env:
+      IMAGES: ghcr.io/${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
       - name: Build API image
-        run: docker build -f apps/api/Dockerfile -t jouy-api:${{ github.sha }} .
+        run: docker build -f apps/api/Dockerfile -t "$IMAGES-api:${{ github.sha }}" .
+      - name: Build the image that updates the database
+        run: docker build -f apps/api/Dockerfile --target build -t "$IMAGES-migrate:${{ github.sha }}" .
       - name: Build website image
-        run: docker build -f apps/web/Dockerfile -t jouy-web:${{ github.sha }} .
+        run: docker build -f apps/web/Dockerfile -t "$IMAGES-web:${{ github.sha }}" .
+      - name: Publish the images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for name in api migrate web; do docker push "$IMAGES-$name:${{ github.sha }}"; done
 
   terraform:
     name: Check Terraform

@@ -15,7 +15,9 @@ import { useText } from './choices-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
 import { Person } from './person';
+import { PersonActions } from './person-actions';
 import { PhotoEditor } from './photo-editor';
+import { ReportForm } from './report-form';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
 import { TaskPlace } from './task-place';
@@ -149,6 +151,11 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
     <section className="panel">
       <h2>{t('Posted by')}</h2>
       <Person person={poster} />
+      <PersonActions person={poster} onBlocked={reload} />
+      <details className="more">
+        <summary>{t('Report this task')}</summary>
+        <ReportForm taskId={taskId} />
+      </details>
     </section>
   );
   if (isPoster) {
@@ -169,6 +176,7 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
                   href={offer.worker.hasProfile ? `/workers/${offer.worker.id}` : undefined}
                 />
                 <OfferSummary offer={offer} />
+                <PersonActions person={offer.worker} onBlocked={reload} />
                 {taskStatus === 'open' && offer.status === 'pending' && (
                   <button
                     type="button"

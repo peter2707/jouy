@@ -13,6 +13,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { TokenUser } from '../auth/token-verifier.service';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { OffersService } from './offers.service';
+import { DAY, LimitPerUser } from '../limits/user-limit.guard';
 
 @Controller()
 @UseGuards(AuthGuard)
@@ -20,6 +21,7 @@ export class OffersController {
   constructor(private readonly offers: OffersService) {}
 
   @Post('tasks/:id/offers')
+  @LimitPerUser(60, DAY)
   create(
     @CurrentUser() user: TokenUser,
     @Param('id', ParseUUIDPipe) taskId: string,

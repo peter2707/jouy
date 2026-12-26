@@ -5,7 +5,7 @@ the API checks. Any OpenID Connect provider works, and we support two:
 
 | Provider                            | Used for                          | Cost                                    |
 | ----------------------------------- | --------------------------------- | --------------------------------------- |
-| **Keycloak** (Red Hat, open source) | Your computer and the free server | Free, but we run and update it          |
+| **Keycloak** (Red Hat, open source) | Your computer and the home server | Free, but we run and update it          |
 | **Entra External ID** (Microsoft)   | Azure, when we launch for real    | Free for small numbers of monthly users |
 
 The code is the same for both. Only the settings below differ.
@@ -56,6 +56,17 @@ asks for it in `zh.ts` too.
 The sign-in pages use our own theme in [infra/keycloak/themes/jouy](../infra/keycloak/themes/jouy). It
 adds only CSS to Keycloak's pages. The colours and fonts repeat those in `apps/web/app/globals.css`, so
 change both together.
+
+## Deleting an account
+
+Jouy erases its own data first, then sends the person to Keycloak's "delete your account" page, which
+asks for the password again. Entra has no such page, so on Azure someone must delete the sign-in
+account by hand until that is automated.
+
+## Admins
+
+`ADMIN_EMAILS` in the API's settings is a list of email addresses, separated by commas. Those people see a
+Reports button on their account page. Leave it empty and there are no admins.
 
 ## Good to know
 

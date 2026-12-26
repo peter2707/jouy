@@ -1,0 +1,16 @@
+# Opens pull requests when something we use has a new version. CI tests them like any other change.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker-compose
+    directories: [/, /infra/server]
+    schedule: { interval: monthly }
