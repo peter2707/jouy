@@ -58,7 +58,13 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for name in api migrate web; do docker push "$IMAGES-$name:${{ github.sha }}"; done
+          for name in api migrate web; do
+            if ! docker push "$IMAGES-$name:${{ github.sha }}" > push.log 2>&1; then
+              cat push.log
+              echo "::error::Could not publish $name: $(tail -n 1 push.log)" # shown on the run's page
+              exit 1
+            fi
+          done
 
   terraform:
     name: Check Terraform
