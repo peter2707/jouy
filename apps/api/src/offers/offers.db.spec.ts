@@ -83,6 +83,21 @@ describe('Offers API', () => {
     ]);
   });
 
+  it('refuses someone who only posts tasks, until they switch', async () => {
+    const offer = () =>
+      request(app.getHttpServer())
+        .post(`/tasks/${taskId}/offers`)
+        .set('x-test-user', 'worker')
+        .send({ amount: 1000, currency: 'USD', message: 'I can help' });
+    const setRole = (role: 'poster' | 'both') =>
+      prisma.user.update({ where: { authSubject: 'worker' }, data: { role } });
+    await setRole('poster');
+    expect((await offer()).status).toBe(403);
+    expect(await prisma.offer.count()).toBe(0);
+    await setRole('both');
+    expect((await offer()).status).toBe(201);
+  });
+
   it('shows offers only to the poster, without emails', async () => {
     await offer('worker');
     expect((await get(`/tasks/${taskId}/offers`, 'worker')).status).toBe(403);
@@ -94,13 +109,16 @@ describe('Offers API', () => {
       id: expect.any(String),
       name: 'Test worker',
       hasProfile: false,
+      photoUrl: null,
       averageRating: null,
       reviewCount: 0,
     });
     expect(JSON.stringify(res.body)).not.toContain('@');
     expect((await get(`/tasks/${taskId}/viewer`, 'poster')).body).toEqual({
       isPoster: true,
+      poster: { name: 'Test poster', photoUrl: null, averageRating: null, reviewCount: 0 },
       myOffer: null,
+      changedSinceOffer: false,
     });
   });
 

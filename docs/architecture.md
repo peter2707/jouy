@@ -39,20 +39,21 @@ page describes the Azure version.
 
 ## The pieces and why each was chosen
 
-| Piece           | Choice                                                       | Why                                                                                              |
-| --------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Website         | Next.js on Azure Container Apps                              | One framework for pages and server rendering. Container Apps scales to zero when nobody uses it. |
-| API             | NestJS (Node.js, TypeScript) on Container Apps               | Clear modules for auth, tasks and offers. The stage 2 mobile app reuses the same API.            |
-| Database        | PostgreSQL Flexible Server, smallest burstable tier, PostGIS | Relational data fits users, tasks and offers. PostGIS answers "tasks near me" with an index.     |
-| Database access | Prisma, with raw SQL for location queries                    | Typed queries and versioned migrations that run in the pipeline.                                 |
-| Photos          | Blob Storage, private container                              | The browser uploads straight to storage with a short-lived link, so big files skip the API.      |
-| Sign-in         | Microsoft Entra External ID                                  | No passwords stored by the app. Keycloak replaces it away from Azure, see [sign-in](sign-in.md). |
-| Secrets         | Key Vault, read through a user-assigned managed identity     | No password in code, pipeline settings or container settings.                                    |
-| Images          | Container Registry, Basic tier                               | Private home for the images, pulled by the apps with the managed identity.                       |
-| Monitoring      | Application Insights and Log Analytics                       | Traces, logs and alerts, plus an optional availability test on /health.                          |
-| Infrastructure  | Terraform, state in an Azure Storage account                 | The whole environment rebuilds from code, and staging is one variables file away.                |
-| Pipeline        | GitHub Actions with OpenID Connect                           | No long-lived Azure secret in GitHub.                                                            |
-| Region          | Southeast Asia (Singapore)                                   | Closest Azure region to users in Cambodia.                                                       |
+| Piece           | Choice                                                       | Why                                                                                                                                             |
+| --------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website         | Next.js on Azure Container Apps                              | One framework for pages and server rendering. Container Apps scales to zero when nobody uses it.                                                |
+| API             | NestJS (Node.js, TypeScript) on Container Apps               | Clear modules for auth, tasks and offers. The stage 2 mobile app reuses the same API.                                                           |
+| Database        | PostgreSQL Flexible Server, smallest burstable tier, PostGIS | Relational data fits users, tasks and offers. PostGIS answers "tasks near me" with an index.                                                    |
+| Database access | Prisma, with raw SQL for location queries                    | Typed queries and versioned migrations that run in the pipeline.                                                                                |
+| Photos          | Blob Storage, private container                              | The browser uploads straight to storage with a short-lived link, so big files skip the API.                                                     |
+| Sign-in         | Microsoft Entra External ID                                  | No passwords stored by the app. Keycloak replaces it away from Azure, see [sign-in](sign-in.md).                                                |
+| Map             | MapLibre with OpenFreeMap                                    | People drop a pin instead of typing coordinates. Free, with no account or key. The visitor's browser asks OpenFreeMap for the area it looks at. |
+| Secrets         | Key Vault, read through a user-assigned managed identity     | No password in code, pipeline settings or container settings.                                                                                   |
+| Images          | Container Registry, Basic tier                               | Private home for the images, pulled by the apps with the managed identity.                                                                      |
+| Monitoring      | Application Insights and Log Analytics                       | Traces, logs and alerts, plus an optional availability test on /health.                                                                         |
+| Infrastructure  | Terraform, state in an Azure Storage account                 | The whole environment rebuilds from code, and staging is one variables file away.                                                               |
+| Pipeline        | GitHub Actions with OpenID Connect                           | No long-lived Azure secret in GitHub.                                                                                                           |
+| Region          | Southeast Asia (Singapore)                                   | Closest Azure region to users in Cambodia.                                                                                                      |
 
 ## Security decisions
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { locationFields } from './location';
+import type { PersonSummary } from './person';
 import { MAX_RADIUS_KM, type Category } from './task';
 
 export const workerProfileSchema = z.object({
@@ -20,16 +21,12 @@ export const workerProfileSchema = z.object({
 /** A person's own profile. Only they see where their work area is, and only to about 1 km. */
 export type WorkerProfile = z.infer<typeof workerProfileSchema>;
 
-/** The average of someone's reviews. Null until they have one. */
-export interface RatingSummary {
-  averageRating: number | null;
-  reviewCount: number;
-}
-
 /** A worker as other signed-in people see them: no email, and no location. */
-export interface PublicWorker extends RatingSummary {
-  name: string;
+export interface PublicWorker extends PersonSummary {
   skills: Omit<Category, 'id'>[];
   bio: string;
   serviceRadiusKm: number;
 }
+
+/** Whether someone chose "50 km +". */
+export const travelsAnywhere = (serviceRadiusKm: number) => serviceRadiusKm >= MAX_RADIUS_KM;

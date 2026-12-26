@@ -8,17 +8,19 @@ import {
   type TaskStatus,
   type TaskViewer,
 } from '@jouy/shared';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { ratingText } from '../lib/i18n/translate';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { Conversation } from './conversation';
 import { OfferForm } from './offer-form';
+import { Person } from './person';
 import { PhotoEditor } from './photo-editor';
 import { Reviews } from './reviews';
 import { TaskActions } from './task-actions';
+import { TaskPlace } from './task-place';
+import { useUpdates } from './updates-provider';
+import { WrongRole } from './wrong-role';
 
 type Loaded = TaskViewer & { offers: ReceivedOffer[] };
 
@@ -28,8 +30,9 @@ type Loaded = TaskViewer & { offers: ReceivedOffer[] };
  */
 export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; photos: Photo[] }) {
   const { taskId, taskStatus, photos } = props;
-  const { status, signIn, callApi } = useAuth();
+  const { status, profile: account, signIn, callApi } = useAuth();
   const { t, tMessage } = useText();
+  const { markSeen } = useUpdates();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState('');
@@ -68,6 +71,17 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
       current = false;
     };
   }, [status, load]);
+
+  // The poster has now seen these offers. Times compare correctly as text.
+  const newestOffer = loaded?.offers
+    .map((offer) => offer.createdAt)
+    .sort()
+    .at(-1);
+  useEffect(() => {
+    if (newestOffer) {
+      void markSeen(taskId, newestOffer);
+    }
+  }, [newestOffer, markSeen, taskId]);
 
   // Shows the latest offers, and the latest task status from the server.
   async function reload() {
@@ -129,7 +143,14 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
     );
   }
 
-  const { isPoster, myOffer, offers } = loaded;
+  const { isPoster, poster, myOffer, offers } = loaded;
+  // Workers can see who they would work for.
+  const postedBy = (
+    <section className="panel">
+      <h2>{t('Posted by')}</h2>
+      <Person person={poster} />
+    </section>
+  );
   if (isPoster) {
     return (
       <>
@@ -143,16 +164,10 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
           <ul>
             {offers.map((offer) => (
               <li key={offer.id} className="item">
-                <div>
-                  {offer.worker.hasProfile ? (
-                    <Link href={`/workers/${offer.worker.id}`}>
-                      <strong>{offer.worker.name}</strong>
-                    </Link>
-                  ) : (
-                    <strong>{offer.worker.name}</strong>
-                  )}{' '}
-                  <span className="muted small">{ratingText(offer.worker, t)}</span>
-                </div>
+                <Person
+                  person={offer.worker}
+                  href={offer.worker.hasProfile ? `/workers/${offer.worker.id}` : undefined}
+                />
                 <OfferSummary offer={offer} />
                 {taskStatus === 'open' && offer.status === 'pending' && (
                   <button
@@ -187,9 +202,15 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   if (myOffer) {
     return (
       <>
+        {postedBy}
         <section className="panel">
           <h2>{t('Your offer')}</h2>
           {alert}
+          {loaded.changedSinceOffer && myOffer.status === 'pending' && (
+            <p role="status" className="unsure">
+              {t('This task has changed since your offer. Please read it again.')}
+            </p>
+          )}
           <OfferSummary offer={myOffer} />
           {myOffer.status === 'pending' && (
             <button
@@ -212,14 +233,21 @@ export function TaskOffers(props: { taskId: string; taskStatus: TaskStatus; phot
   }
 
   if (taskStatus !== 'open') {
-    return null;
+    return postedBy;
   }
   return (
-    <section className="panel">
-      <h2>{t('Make an offer')}</h2>
-      {alert}
-      <OfferForm taskId={taskId} onSent={reload} />
-    </section>
+    <>
+      {postedBy}
+      <section className="panel">
+        <h2>{t('Make an offer')}</h2>
+        {alert}
+        {account?.role === 'poster' ? (
+          <WrongRole why="Only workers can make an offer. To do tasks too, change how you use Jouy." />
+        ) : (
+          <OfferForm taskId={taskId} onSent={reload} />
+        )}
+      </section>
+    </>
   );
 }
 
@@ -240,6 +268,7 @@ function OfferSummary({ offer }: { offer: Offer }) {
 function AfterAccepting(props: { taskId: string; taskStatus: TaskStatus }) {
   return (
     <>
+      {props.taskStatus === 'assigned' && <TaskPlace taskId={props.taskId} />}
       {props.taskStatus === 'completed' && <Reviews taskId={props.taskId} />}
       <Conversation taskId={props.taskId} />
     </>

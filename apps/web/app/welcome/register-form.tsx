@@ -1,19 +1,13 @@
 'use client';
 
-import { registerSchema, type UserRole } from '@jouy/shared';
+import { registerSchema } from '@jouy/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
 import { useChoices, useText } from '../../components/choices-provider';
 import { Field } from '../../components/field';
 import { FieldError } from '../../components/field-error';
-import type { Text } from '../../lib/i18n/translate';
-
-const ROLES: { value: UserRole; label: Text }[] = [
-  { value: 'poster', label: 'I need help with tasks' },
-  { value: 'worker', label: 'I want to do tasks' },
-  { value: 'both', label: 'Both' },
-];
+import { ROLES } from '../../lib/roles';
 
 type Errors = Partial<Record<string, string>>;
 

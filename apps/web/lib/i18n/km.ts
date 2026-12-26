@@ -20,9 +20,9 @@ export const km = {
 
   // Home
   'Post a task and get offers from people nearby.': 'ប្រកាសការងារ ហើយទទួលសំណើពីអ្នកនៅជិត។',
-  'Get your task done by someone nearby': 'រកអ្នកនៅជិតជួយធ្វើការងាររបស់អ្នក',
+  'Get your task done by someone nearby': 'រកអ្នកជួយធ្វើការងាររបស់អ្នក',
   'Post a task, compare offers from local workers, and pick the one you like.':
-    'ប្រកាសការងារ ប្រៀបធៀបសំណើពីអ្នកធ្វើការនៅជិត រួចជ្រើសរើសមួយដែលអ្នកពេញចិត្ត។',
+    'ប្រកាសការងារ ប្រៀបធៀបតម្លៃ រួចជ្រើសរើសមួយដែលអ្នកពេញចិត្ត។',
   'Post a task': 'ប្រកាសការងារ',
   'Open tasks near Phnom Penh': 'ការងារនៅជិតភ្នំពេញ',
   'Open tasks near you': 'ការងារនៅជិតអ្នក',
@@ -66,19 +66,44 @@ export const km = {
   'US dollars ($)': 'ដុល្លារ ($)',
   'Riel (៛)': 'រៀល (៛)',
   Area: 'តំបន់',
-  'Everyone can see this, so leave out the house number.': 'អ្នករាល់គ្នាអាចមើលឃើញ ដូច្នេះកុំដាក់លេខផ្ទះ។',
   Location: 'ទីតាំង',
-  'Other people see it only to about 1 km.': 'អ្នកដទៃឃើញត្រឹមទីតាំងប្រហាក់ប្រហែល ក្នុងរង្វង់ 1 គ.ម.។',
-  Latitude: 'រយៈទទឹង',
-  Longitude: 'រយៈបណ្ដោយ',
-  'Due date (optional)': 'ថ្ងៃកំណត់ (មិនបាច់បំពេញក៏បាន)',
+  'Such as BKK1, Phnom Penh. Everyone can see this.': 'ឧទាហរណ៍ បឹងកេងកង១ ភ្នំពេញ។ អ្នករាល់គ្នាអាចមើលឃើញ។',
+  Address: 'អាសយដ្ឋាន',
+  'House number, street and floor. Only the worker you accept can see it.':
+    'លេខផ្ទះ ផ្លូវ និងជាន់។ មានតែអ្នកធ្វើការដែលអ្នកយល់ព្រមទេ ទើបមើលឃើញ។',
+  'Only the worker you accept sees the exact place.':
+    'មានតែអ្នកធ្វើការដែលអ្នកយល់ព្រមទេ ទើបឃើញទីតាំងពិតប្រាកដ។',
+  'Finding you…': 'កំពុងរកទីតាំងរបស់អ្នក…',
+  "We couldn't get your location. Put a pin on the map instead.":
+    'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។ សូមដៅទីតាំងលើផែនទីវិញ។',
+  'Use two fingers to move the map': 'សូមប្រើម្រាមដៃពីរ ដើម្បីរំកិលផែនទី',
+  'Zoom in': 'ពង្រីក',
+  'Zoom out': 'បង្រួម',
+  Map: 'ផែនទី',
+  'Tap the map to put a pin, or press Locate me. You can drag the pin.':
+    'ចុចលើផែនទី ដើម្បីដៅទីតាំង ឬចុច «រកទីតាំងខ្ញុំ»។ អ្នកអាចអូសវាបាន។',
+  'Locate me': 'រកទីតាំងខ្ញុំ',
+  "The map couldn't load. Use the button below instead.": 'មិនអាចបង្ហាញផែនទីបានទេ។ សូមប្រើប៊ូតុងខាងក្រោមវិញ។',
+  "Your device isn't sure exactly where you are. Drag the pin to the right place.":
+    'ឧបករណ៍របស់អ្នកមិនដឹងទីតាំងពិតប្រាកដទេ។ សូមអូសទៅកន្លែងត្រឹមត្រូវ។',
+  'Check the pin, and drag it if it is not quite right.': 'សូមពិនិត្យទីតាំង ហើយអូសវា បើមិនត្រឹមត្រូវ។',
+  '{distance} km +': '{distance} គ.ម. +',
+  'Travels {distance} km or more': 'ធ្វើដំណើរបាន {distance} គ.ម. ឬឆ្ងាយជាងនេះ',
+  'No open tasks yet.': 'មិនទាន់មានការងារទេ។',
+  'Place chosen': 'បានជ្រើសរើសទីតាំង',
+  'Put a pin on the map, or use your location': 'សូមដៅទីតាំងលើផែនទី ឬប្រើទីតាំងរបស់អ្នក',
+  'Enter the address': 'សូមបំពេញអាសយដ្ឋាន',
+  "We couldn't load the address. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញអាសយដ្ឋានបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  'Open in Google Maps': 'បើកក្នុង Google Maps',
+  'Only the two of you can see this address.': 'មានតែអ្នកទាំងពីរទេ ដែលមើលឃើញអាសយដ្ឋាននេះ។',
+  'Due date (optional)': 'ថ្ងៃកំណត់ (គួរតែបំពេញ)',
   'You can add photos after posting.': 'អ្នកអាចបន្ថែមរូបថតបាន បន្ទាប់ពីប្រកាសរួច។',
   'Post task': 'ប្រកាស',
   'Posting…': 'កំពុងប្រកាស…',
   'Please check the form.': 'សូមពិនិត្យព័ត៌មានដែលបានបំពេញម្ដងទៀត។',
   "We couldn't load the categories. Please refresh the page.":
     'យើងមិនអាចបង្ហាញប្រភេទការងារបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
-  "We couldn't get your location. Type it instead.": 'យើងរកទីតាំងរបស់អ្នកមិនឃើញទេ។ សូមបំពេញដោយខ្លួនឯង។',
   "We couldn't post your task. Please try again.":
     'យើងមិនអាចប្រកាសការងាររបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
 
@@ -99,6 +124,28 @@ export const km = {
   'Cancel task': 'លុបចោលការងារ',
   "Cancel this task? You can't undo this.": 'តើអ្នកចង់លុបចោលការងារនេះមែនទេ? អ្នកមិនអាចកែវិញបានទេ។',
   'Something went wrong. Please try again.': 'មានបញ្ហាអ្វីមួយ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // Your own tasks
+  'My tasks': 'ការងាររបស់ខ្ញុំ',
+  'Sign in to see your tasks.': 'សូមចូលគណនី ដើម្បីមើលការងាររបស់អ្នក។',
+  "You haven't posted any tasks yet.": 'អ្នកមិនទាន់បានប្រកាសការងារទេ។',
+  'Offers waiting: {count}': 'សំណើរង់ចាំ៖ {count}',
+  Edit: 'កែប្រែ',
+  'Edit task': 'កែប្រែការងារ',
+  Delete: 'លុប',
+  "Delete “{title}” for good? Its photos and offers go too. You can't undo this.":
+    'លុប «{title}» ជារៀងរហូតមែនទេ? រូបថត និងសំណើក៏ត្រូវលុបដែរ។ អ្នកមិនអាចយកមកវិញបានទេ។',
+  'The task is deleted.': 'ការងារត្រូវបានលុបហើយ។',
+  'Sign in to change your task.': 'សូមចូលគណនី ដើម្បីកែប្រែការងាររបស់អ្នក។',
+  'Only the person who posted this task can change it': 'មានតែអ្នកប្រកាសការងារនេះទេ ដែលអាចកែប្រែវាបាន',
+  'Only an open task can be changed': 'អ្នកអាចកែប្រែបានតែការងារដែលកំពុងរកអ្នកធ្វើប៉ុណ្ណោះ',
+  'A task with an accepted offer can only be cancelled': 'ការងារដែលមានអ្នកធ្វើហើយ មិនអាចលុបបានទេ',
+  'Save changes': 'រក្សាទុក',
+  "We couldn't save your changes. Please try again.": 'យើងមិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  'This task has changed since your offer. Please read it again.':
+    'ការងារនេះត្រូវបានកែប្រែ បន្ទាប់ពីអ្នកដាក់សំណើ។ សូមអានម្ដងទៀត។',
+  'Previous photo': 'រូបថតមុន',
+  'Next photo': 'រូបថតបន្ទាប់',
 
   // Photos
   'Your photos': 'រូបថតរបស់អ្នក',
@@ -133,8 +180,6 @@ export const km = {
   declined: 'បានបដិសេធ',
   withdrawn: 'បានដកវិញ',
   'no reviews yet': 'មិនទាន់មានការវាយតម្លៃ',
-  '{rating} out of 5, 1 review': '{rating} លើ 5 ការវាយតម្លៃ 1',
-  '{rating} out of 5, {count} reviews': '{rating} លើ 5 ការវាយតម្លៃ {count}',
   "We couldn't load the offers. Please refresh the page.":
     'យើងមិនអាចបង្ហាញសំណើបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't send your offer.": 'យើងមិនអាចផ្ញើសំណើរបស់អ្នកបានទេ។',
@@ -157,17 +202,56 @@ export const km = {
   '{rating} out of 5': '{rating} លើ 5',
   Rating: 'ពិន្ទុ',
   'Choose a rating': 'ជ្រើសរើសពិន្ទុ',
-  '5 – Excellent': '5 – ល្អឥតខ្ចោះ',
-  '4 – Good': '4 – ល្អ',
-  '3 – OK': '3 – ធម្មតា',
-  '2 – Poor': '2 – មិនសូវល្អ',
-  '1 – Very poor': '1 – មិនល្អសោះ',
   Comment: 'មតិ',
   'Leave review': 'ផ្ញើការវាយតម្លៃ',
   "We couldn't load the reviews. Please refresh the page.":
     'យើងមិនអាចបង្ហាញការវាយតម្លៃបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
   "We couldn't save your review. Please try again.":
     'យើងមិនអាចរក្សាទុកការវាយតម្លៃរបស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+
+  // People and stars
+  Excellent: 'ល្អឥតខ្ចោះ',
+  Good: 'ល្អ',
+  OK: 'ធម្មតា',
+  Poor: 'មិនសូវល្អ',
+  'Very poor': 'មិនល្អសោះ',
+  '1 review': 'ការវាយតម្លៃ 1',
+  '{count} reviews': 'ការវាយតម្លៃ {count}',
+  'Posted by': 'ប្រកាសដោយ',
+  'Your account': 'គណនីរបស់អ្នក',
+  'Sign in to see your account.': 'សូមចូលគណនី ដើម្បីមើលគណនីរបស់អ្នក។',
+  'Signed-in people can see your picture and name.': 'អ្នកដែលបានចូលគណនី អាចមើលឃើញរូប និងឈ្មោះរបស់អ្នក។',
+  'Add a picture': 'បន្ថែមរូប',
+  'Change picture': 'ប្ដូររូប',
+  'Remove picture': 'លុបរូប',
+  "We couldn't read this photo. Try a JPEG or PNG photo.":
+    'យើងមិនអាចបើករូបថតនេះបានទេ។ សូមសាករូបថតប្រភេទ JPEG ឬ PNG។',
+  'If you only need help, your worker profile is hidden. Nothing is deleted.':
+    'បើអ្នកគ្រាន់តែត្រូវការគេជួយ ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នកនឹងត្រូវលាក់។ គ្មានអ្វីត្រូវបានលុបទេ។',
+  'This page is for workers. To do tasks too, change how you use Jouy.':
+    'ទំព័រនេះសម្រាប់អ្នកធ្វើការ។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
+
+  'Only workers can make an offer. To do tasks too, change how you use Jouy.':
+    'មានតែអ្នកធ្វើការទេ ដែលអាចដាក់សំណើបាន។ បើអ្នកចង់ធ្វើការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
+
+  'This page is for people who need help. To post tasks too, change how you use Jouy.':
+    'ទំព័រនេះសម្រាប់អ្នកដែលត្រូវការគេជួយ។ បើអ្នកចង់ប្រកាសការងារដែរ សូមប្ដូររបៀបប្រើ Jouy របស់អ្នក។',
+  'Finish or cancel the tasks you posted first': 'សូមបញ្ចប់ ឬលុបចោលការងារដែលអ្នកបានប្រកាសជាមុនសិន',
+
+  // Jobs and news
+  'My jobs': 'ការងារដែលខ្ញុំទទួលធ្វើ',
+  'Sign in to see your jobs.': 'សូមចូលគណនី ដើម្បីមើលការងារដែលអ្នកទទួលធ្វើ។',
+  'News on your jobs': 'ដំណឹងថ្មីពីការងារដែលអ្នកទទួលធ្វើ',
+  'News on your tasks': 'ដំណឹងថ្មីពីការងារដែលអ្នកប្រកាស',
+  "You haven't made any offers yet.": 'អ្នកមិនទាន់បានដាក់សំណើទេ។',
+  'Find tasks': 'រកការងារ',
+  "We couldn't load your jobs. Please refresh the page.":
+    'យើងមិនអាចបង្ហាញការងាររបស់អ្នកបានទេ។ សូមបើកទំព័រនេះម្ដងទៀត។',
+  'Your offer was accepted! Open it for the address and messages.':
+    'សំណើរបស់អ្នកត្រូវបានយល់ព្រមហើយ! ចុចសារ ដើម្បីមើលអាសយដ្ឋាន និងនិយាយគ្នា។',
+  'your job': 'ការងាររបស់អ្នក',
+  'Your offer: {price}': 'សំណើរបស់អ្នក៖ {price}',
+  'Finish the jobs you were accepted for first': 'សូមបញ្ចប់ការងារដែលអ្នកទទួលធ្វើជាមុនសិន',
 
   // Worker profiles
   'Your worker profile': 'ប្រវត្តិរូបអ្នកធ្វើការរបស់អ្នក',
@@ -177,7 +261,7 @@ export const km = {
   "Sign in to see this worker's profile.": 'សូមចូលគណនី ដើម្បីមើលប្រវត្តិរូបអ្នកធ្វើការនេះ។',
   "This person hasn't set up a worker profile": 'អ្នកនេះមិនទាន់មានប្រវត្តិរូបអ្នកធ្វើការទេ',
   'What can you do?': 'តើអ្នកចេះធ្វើអ្វីខ្លះ?',
-  'About you (optional)': 'អំពីអ្នក (មិនបាច់បំពេញក៏បាន)',
+  'About you (optional)': 'អំពីអ្នក (គួរតែបំពេញ)',
   'Your experience, tools and when you are free. Leave out your phone number.':
     'បទពិសោធន៍ ឧបករណ៍ និងពេលទំនេររបស់អ្នក។ កុំដាក់លេខទូរស័ព្ទ។',
   'Where do you work?': 'តើអ្នកធ្វើការនៅឯណា?',
@@ -188,7 +272,6 @@ export const km = {
   'Save profile': 'រក្សាទុក',
   'Your profile is saved.': 'ប្រវត្តិរូបរបស់អ្នកបានរក្សាទុកហើយ។',
   'See what other people see': 'មើលអ្វីដែលអ្នកដទៃឃើញ',
-  'Find tasks in your work area': 'រកការងារក្នុងតំបន់ធ្វើការរបស់អ្នក',
   'Change your profile': 'កែប្រវត្តិរូបរបស់អ្នក',
   Skills: 'ជំនាញ',
   'Travels up to {distance} km': 'ធ្វើដំណើរបានដល់ {distance} គ.ម.',
@@ -217,8 +300,6 @@ export const km = {
   'Enter a smaller amount': 'សូមបំពេញចំនួនតូចជាងនេះ',
   'Choose US dollars or riel': 'សូមជ្រើសរើសដុល្លារ ឬរៀល',
   'Enter the area': 'សូមបំពេញតំបន់',
-  'Enter a latitude, or use your location': 'សូមបំពេញរយៈទទឹង ឬប្រើទីតាំងរបស់អ្នក',
-  'Enter a longitude, or use your location': 'សូមបំពេញរយៈបណ្ដោយ ឬប្រើទីតាំងរបស់អ្នក',
   'Choose a place in Cambodia': 'សូមជ្រើសរើសទីតាំងនៅក្នុងប្រទេសកម្ពុជា',
   'Enter a date': 'សូមបំពេញកាលបរិច្ឆេទ',
   'Choose a date after today': 'សូមជ្រើសរើសថ្ងៃបន្ទាប់ពីថ្ងៃនេះ',

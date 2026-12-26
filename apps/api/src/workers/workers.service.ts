@@ -2,18 +2,21 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { PublicWorker, WorkerProfile } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
-import { getRatings } from '../reviews/ratings';
+import { PeopleService } from '../people/people.service';
+
+const WORKERS_ONLY = 'Only workers have a worker profile';
 
 @Injectable()
 export class WorkersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
+    private readonly people: PeopleService,
   ) {}
 
   /** The signed-in person's own profile, with their work area. */
   async getOwn(authSubject: string): Promise<WorkerProfile> {
-    const userId = await this.users.requireId(authSubject);
+    const userId = await this.users.requireWorkerId(authSubject, WORKERS_ONLY);
     const [profile] = await this.prisma.$queryRaw<WorkerProfile[]>`
       SELECT skills, bio, service_radius_km AS "serviceRadiusKm",
              ST_Y(service_location::geometry) AS latitude,
@@ -28,7 +31,7 @@ export class WorkersService {
 
   /** Creates or replaces the signed-in person's own profile. */
   async saveOwn(authSubject: string, input: WorkerProfile): Promise<WorkerProfile> {
-    const userId = await this.users.requireId(authSubject);
+    const userId = await this.users.requireWorkerId(authSubject, WORKERS_ONLY);
     const known = await this.prisma.category.count({ where: { slug: { in: input.skills } } });
     if (known !== input.skills.length) {
       throw new BadRequestException({
@@ -58,21 +61,21 @@ export class WorkersService {
   async getPublic(authSubject: string, workerId: string): Promise<PublicWorker> {
     await this.users.requireId(authSubject);
     const profile = await this.prisma.workerProfile.findUnique({
-      where: { userId: workerId },
-      select: { skills: true, bio: true, serviceRadiusKm: true, user: { select: { name: true } } },
+      // Hidden while the person only posts tasks.
+      where: { userId: workerId, user: { role: { not: 'poster' } } },
+      select: { skills: true, bio: true, serviceRadiusKm: true },
     });
     if (!profile) {
       throw new NotFoundException('Worker not found');
     }
-    const { user, ...rest } = profile;
-    const [skills, ratingOf] = await Promise.all([
+    const [skills, people] = await Promise.all([
       this.prisma.category.findMany({
         where: { slug: { in: profile.skills } },
         select: { slug: true, nameEn: true, nameKm: true, nameZh: true },
         orderBy: { nameEn: 'asc' },
       }),
-      getRatings(this.prisma, [workerId]),
+      this.people.summaries([workerId]),
     ]);
-    return { ...rest, name: user.name, skills, ...ratingOf(workerId) };
+    return { ...profile, skills, ...people.get(workerId)! };
   }
 }

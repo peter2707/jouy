@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
-import { PhotoStorage } from './photo-storage.service';
 import { PhotosController } from './photos.controller';
 import { PhotosService } from './photos.service';
+import { StorageModule } from './storage.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, StorageModule],
   controllers: [PhotosController],
-  providers: [PhotosService, PhotoStorage],
-  exports: [PhotosService],
+  providers: [PhotosService],
+  exports: [PhotosService, StorageModule],
 })
 export class PhotosModule {}

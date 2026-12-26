@@ -78,7 +78,7 @@ database.
    - `GET /tasks/:id`: return the task with its category and the poster's name only, never their
      email.
    - `GET /tasks?lat=&lng=&radiusKm=&category=`: open tasks within the radius, newest first, using
-     `ST_DWithin`. Cap radiusKm at 50 and return at most 50 rows.
+     `ST_DWithin`. Cap radiusKm at 1,000, which covers the whole country, and return at most 50 rows.
 3. Only registered users can post: if the token has no `users` row yet, return 403.
 
 **Test it:**

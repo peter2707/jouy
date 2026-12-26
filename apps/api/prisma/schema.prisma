@@ -66,6 +66,8 @@ model User {
   role            UserRole
   language        Language
   country         Country
+  /// Their picture in storage. Null shows the default one.
+  photoPath       String?        @map("photo_path")
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks           Task[]
   offers          Offer[]
@@ -73,6 +75,7 @@ model User {
   reviewsWritten  Review[]       @relation("reviewer")
   reviewsReceived Review[]       @relation("reviewee")
   workerProfile   WorkerProfile?
+  seen            TaskSeen[]
 
   @@map("users")
 }
@@ -113,7 +116,10 @@ model Task {
   currency     Currency
   /// Longitude, latitude. Prisma has no PostGIS type, so read and write it with raw SQL.
   location     Unsupported("geography(Point, 4326)")
+  /// The general area, for everyone.
   addressText  String                                @map("address_text")
+  /// The full address, for the accepted worker only.
+  address      String?
   dueDate      DateTime?                             @map("due_date") @db.Date
   status       TaskStatus                            @default(open)
   createdAt    DateTime                              @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -123,6 +129,7 @@ model Task {
   offers       Offer[]
   messages     Message[]
   photos       TaskPhoto[]
+  seen         TaskSeen[]
   reviews      Review[]
 
   @@index([location], type: Gist)
@@ -180,6 +187,18 @@ model Review {
   @@unique([taskId, reviewerId])
   @@index([revieweeId])
   @@map("reviews")
+}
+
+/// How far someone has read on a task they posted or were accepted for.
+model TaskSeen {
+  taskId String   @map("task_id") @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  seenAt DateTime @map("seen_at") @db.Timestamptz(3)
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@map("task_seen")
 }
 
 model TaskPhoto {

@@ -18,10 +18,13 @@ _The people and tasks in these pictures are made up._
 ## What it does
 
 - **Post a task** with a budget in US dollars or riel, a location and up to five photos.
-- **Find work nearby**, listed by distance. Workers start with their own work area.
+- **Manage your tasks** in one place: edit while open, or delete if nobody was accepted.
+- **Find work nearby**, with photos to swipe and the distance. Workers start with their own work area.
 - **Make and accept offers.** Accepting one declines the rest and assigns the task.
 - **Message** once an offer is accepted, and **review** each other when the task is done.
-- **Worker profiles** with skills, a short bio, travel distance and rating.
+- **News on every page** when an offer is accepted, or a new offer or message arrives.
+- **Worker profiles** with skills, a short bio and travel distance.
+- **Pictures and star ratings** for everyone, so both sides know who they are dealing with.
 - **Language and country first,** so nobody has to read a language they don't know. The sign-in pages and
   emails follow the same choice.
 
@@ -58,7 +61,8 @@ Docker, Terraform and GitHub Actions.
 - **The API enforces every rule,** not only the website, so a future phone app gets the same protection.
 - **No passwords in the app.** The sign-in provider keeps them. The API checks each token's signature,
   issuer, audience and expiry.
-- **Locations are private.** Other people see a task's place only to about 1 km. A worker's area is
+- **Locations are private.** Everyone sees a task's general area. Only the accepted worker gets the address
+  and exact pin, and only until the task is done. A worker's area is
   rounded before it is saved, and only they can read it.
 - **Photos lose their hidden details,** such as GPS position, before they leave the phone. The storage is
   private and opened only through links that expire.

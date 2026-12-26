@@ -1,15 +1,14 @@
 'use client';
 
-import { formatMoney, type NearbyTask } from '@jouy/shared';
+import { ANYWHERE_KM, travelsAnywhere, type NearbyTask } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiUrl } from '../lib/auth-config';
 import { getBrowserLocation } from '../lib/browser-location';
 import { categoryName, type Text } from '../lib/i18n/translate';
 import { useWorkerProfile } from '../lib/use-worker-profile';
-import { useAuth } from './auth-provider';
-import { CategoryIcon } from './category-icon';
 import { useText } from './choices-provider';
+import { TaskCard } from './task-card';
 
 interface Place {
   title: Text;
@@ -27,7 +26,6 @@ const PHNOM_PENH: Place = {
 
 export function NearbyTasks() {
   const { t, language } = useText();
-  const { profile: account } = useAuth();
   const { profile } = useWorkerProfile();
   const [chosen, setPlace] = useState<Place>();
   // Workers start with their own area, until they ask for somewhere else.
@@ -38,7 +36,9 @@ export function NearbyTasks() {
             title: 'Open tasks in your work area',
             latitude: profile.latitude,
             longitude: profile.longitude,
-            radiusKm: profile.serviceRadiusKm,
+            radiusKm: travelsAnywhere(profile.serviceRadiusKm)
+              ? ANYWHERE_KM
+              : profile.serviceRadiusKm,
           }
         : undefined,
     [profile],
@@ -98,7 +98,7 @@ export function NearbyTasks() {
 
   return (
     <section className="stack">
-      {profile === null && account?.role !== 'poster' && (
+      {profile === null && (
         <div className="panel">
           <p>{t('Want more work? Tell people what you can do.')}</p>
           <Link href="/profile" className="button">
@@ -132,25 +132,26 @@ export function NearbyTasks() {
       )}
       {!loading && tasks?.length === 0 && (
         <p className="panel">
-          {t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
+          {place.radiusKm === ANYWHERE_KM
+            ? t('No open tasks yet.')
+            : t('No open tasks within {distance} km yet.', { distance: place.radiusKm })}
         </p>
       )}
       {!loading && tasks && (
         <ul className="stack">
           {tasks.map((task) => (
-            <li key={task.id}>
-              <Link href={`/tasks/${task.id}`} className="task-card">
-                <CategoryIcon slug={task.category.slug} />
-                <span className="title">{task.title}</span>
-                <span className="price">{formatMoney(task.budgetAmount, task.currency)}</span>
-                <span className="detail muted small">
+            <TaskCard
+              key={task.id}
+              task={task}
+              detail={
+                <>
                   {categoryName(task.category, language)} ·{' '}
                   {task.distanceKm < 1
                     ? t('under 1 km away')
                     : t('{distance} km away', { distance: task.distanceKm })}
-                </span>
-              </Link>
-            </li>
+                </>
+              }
+            />
           ))}
         </ul>
       )}

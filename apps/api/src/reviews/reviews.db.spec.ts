@@ -106,6 +106,7 @@ describe('Reviews API', () => {
       id: expect.any(String),
       name: 'Test worker',
       hasProfile: false,
+      photoUrl: null,
       averageRating: 4.5,
       reviewCount: 2,
     });

@@ -7,6 +7,7 @@ import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 import { Field } from './field';
 import { FieldError } from './field-error';
+import { StarPicker, Stars } from './stars';
 
 /** Reviews of a completed task, with a form until you have written yours. */
 export function Reviews({ taskId }: { taskId: string }) {
@@ -87,9 +88,7 @@ export function Reviews({ taskId }: { taskId: string }) {
           <li key={review.id} className="item">
             <div>
               <strong>{review.mine ? t('You') : review.reviewer.name}</strong>{' '}
-              <span className="muted small">
-                {t('{rating} out of 5', { rating: review.rating })}
-              </span>
+              <Stars rating={review.rating} />
             </div>
             <div className="typed">{review.comment}</div>
           </li>
@@ -97,18 +96,7 @@ export function Reviews({ taskId }: { taskId: string }) {
       </ul>
       {reviews && !reviews.some((review) => review.mine) && (
         <form onSubmit={submit} noValidate className="stack">
-          <Field label={t('Rating')} name="rating" error={errors.rating}>
-            <select id="rating" name="rating" defaultValue="">
-              <option value="" disabled>
-                {t('Choose a rating')}
-              </option>
-              <option value="5">{t('5 – Excellent')}</option>
-              <option value="4">{t('4 – Good')}</option>
-              <option value="3">{t('3 – OK')}</option>
-              <option value="2">{t('2 – Poor')}</option>
-              <option value="1">{t('1 – Very poor')}</option>
-            </select>
-          </Field>
+          <StarPicker error={errors.rating} />
           <Field label={t('Comment')} name="comment" error={errors.comment}>
             <textarea id="comment" name="comment" rows={3} maxLength={1000} />
           </Field>

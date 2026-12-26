@@ -12,6 +12,7 @@ import { registerSchema, type RegisterInput } from '@jouy/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { PeopleService } from '../people/people.service';
 import { AuthGuard, CurrentUser } from './auth.guard';
 import type { TokenUser } from './token-verifier.service';
 
@@ -28,7 +29,10 @@ const PROFILE = {
 @Controller()
 @UseGuards(AuthGuard)
 export class AuthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly people: PeopleService,
+  ) {}
 
   /** Creates the users row after someone's first sign-in. */
   @Post('auth/register')
@@ -55,13 +59,14 @@ export class AuthController {
   /** 404 means signed in but not registered yet. */
   @Get('me')
   async me(@CurrentUser() user: TokenUser) {
-    const profile = await this.prisma.user.findUnique({
+    const found = await this.prisma.user.findUnique({
       where: { authSubject: user.subject },
-      select: PROFILE,
+      select: { ...PROFILE, photoPath: true },
     });
-    if (!profile) {
+    if (!found) {
       throw new NotFoundException('Not registered yet');
     }
-    return profile;
+    const { photoPath, ...profile } = found;
+    return { ...profile, photoUrl: await this.people.photoUrl(photoPath) };
   }
 }

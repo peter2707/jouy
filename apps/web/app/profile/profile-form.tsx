@@ -1,14 +1,20 @@
 'use client';
 
-import { MAX_RADIUS_KM, workerProfileSchema, type WorkerProfile } from '@jouy/shared';
-import Link from 'next/link';
+import {
+  MAX_RADIUS_KM,
+  travelsAnywhere,
+  workerProfileSchema,
+  type WorkerProfile,
+} from '@jouy/shared';
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../../components/auth-provider';
 import { CategoryIcon } from '../../components/category-icon';
 import { useText } from '../../components/choices-provider';
 import { Field } from '../../components/field';
 import { FieldError } from '../../components/field-error';
-import { LocationFields, toNumber } from '../../components/location-fields';
+import { LocationPicker, toNumber } from '../../components/location-picker';
+import { WrongRole } from '../../components/wrong-role';
 import { toErrors, toProblems, type FieldProblem, type FormErrors } from '../../lib/form-errors';
 import { categoryName } from '../../lib/i18n/translate';
 import { useCategories } from '../../lib/use-categories';
@@ -17,9 +23,13 @@ import { useWorkerProfile } from '../../lib/use-worker-profile';
 const DISTANCES = [2, 5, 10, 20, MAX_RADIUS_KM];
 
 export function ProfileForm() {
+  const { profile: account } = useAuth();
   const { t } = useText();
   const { profile, failed } = useWorkerProfile();
 
+  if (account?.role === 'poster') {
+    return <WrongRole why="This page is for workers. To do tasks too, change how you use Jouy." />;
+  }
   if (failed) {
     return (
       <p role="alert" className="problem">
@@ -32,16 +42,15 @@ export function ProfileForm() {
 }
 
 function Fields({ start }: { start: WorkerProfile | null }) {
-  const { callApi, profile: account } = useAuth();
+  const { callApi } = useAuth();
+  const router = useRouter();
   const { t, language } = useText();
   const { categories, failed: categoriesFailed } = useCategories();
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(false);
     const data = new FormData(event.currentTarget);
     const input = workerProfileSchema.safeParse({
       skills: data.getAll('skills'),
@@ -69,7 +78,8 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       } else if (!response.ok) {
         throw new Error(`PUT /me/worker-profile returned ${response.status}`);
       } else {
-        setSaved(true);
+        router.push('/?saved=profile');
+        return; // keeps the button off until the page changes
       }
     } catch (error) {
       console.error(error);
@@ -80,6 +90,7 @@ function Fields({ start }: { start: WorkerProfile | null }) {
 
   return (
     <form onSubmit={submit} noValidate className="stack">
+      <p className="muted">{t('People see this when you make an offer.')}</p>
       <fieldset aria-describedby="skills-error">
         <legend>{t('What can you do?')}</legend>
         {categoriesFailed && (
@@ -108,7 +119,7 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       >
         <textarea id="bio" name="bio" rows={4} maxLength={500} defaultValue={start?.bio} />
       </Field>
-      <LocationFields
+      <LocationPicker
         legend="Where do you work?"
         hint="Nobody else sees this place. We keep it only to about 1 km."
         errors={errors}
@@ -126,7 +137,9 @@ function Fields({ start }: { start: WorkerProfile | null }) {
         >
           {DISTANCES.map((distance) => (
             <option key={distance} value={distance}>
-              {t('{distance} km', { distance })}
+              {travelsAnywhere(distance)
+                ? t('{distance} km +', { distance })
+                : t('{distance} km', { distance })}
             </option>
           ))}
         </select>
@@ -135,13 +148,6 @@ function Fields({ start }: { start: WorkerProfile | null }) {
       <button type="submit" className="primary" disabled={saving}>
         {saving ? t('Saving…') : t('Save profile')}
       </button>
-      {saved && (
-        <div role="status" className="panel">
-          <strong>{t('Your profile is saved.')}</strong>
-          <Link href={`/workers/${account?.id}`}>{t('See what other people see')}</Link>
-          <Link href="/">{t('Find tasks in your work area')}</Link>
-        </div>
-      )}
     </form>
   );
 }

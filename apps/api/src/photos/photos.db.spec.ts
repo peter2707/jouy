@@ -55,6 +55,22 @@ describe('Photos API', () => {
 
   afterAll(() => app?.close());
 
+  it('shows photos in the public list, oldest first, on the right task', async () => {
+    await addTask(app, categoryId);
+    const ids = [];
+    for (let i = 0; i < 2; i++) {
+      const photoId = await upload();
+      await post('', 'poster', { photoId });
+      ids.push(photoId);
+    }
+    const list = (
+      await request(app.getHttpServer()).get('/tasks').query({ lat: 11.5564, lng: 104.9282 })
+    ).body as { id: string; photos: { id: string }[] }[];
+    const photos = Object.fromEntries(list.map((t) => [t.id, t.photos.map((p) => p.id)]));
+    expect(photos[taskId]).toEqual(ids);
+    expect(Object.values(photos)).toContainEqual([]);
+  });
+
   it('uploads a photo that anyone can then view, always as an image', async () => {
     const photoId = await upload(JPEG, 'text/html');
     expect((await post('', 'poster', { photoId })).status).toBe(201);

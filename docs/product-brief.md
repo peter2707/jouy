@@ -32,12 +32,26 @@ browsing open tasks near a location.
 
 ## Rules the API enforces
 
+- Everyone sees a task's general area. The full address and exact pin are only for the poster, and for
+  the accepted worker until the task is completed or cancelled.
+- Someone who only posts tasks has no worker profile. If they switch to that later, their profile is
+  hidden, not deleted.
+- Profile pictures are only for signed-in people.
 - Only signed-in people can open a worker's profile, and it never shows where they are or their email.
 - Only the poster sees the offers on a task and accepts one.
 - Only the poster and the accepted worker can message each other.
 - A task can be cancelled while it is open or assigned.
 - Reviews unlock once a task is completed, one each way, between those two people only.
 - A worker can't make an offer on their own task.
+- Someone who only posts tasks can't make an offer until they switch to doing tasks too.
+- Someone who only does tasks can't post one or open My tasks until they switch to posting too. They
+  can switch to only doing tasks once the tasks they posted are completed or cancelled. Switching to
+  only posting works the same way for jobs they were accepted for.
+- People see a mark on every page when an offer is accepted, or a new offer or message arrives.
+- Only the poster can edit a task, and only while it is open. Workers who already made an offer are
+  told it changed.
+- Only the poster can delete a task, and only if no offer was ever accepted. After that it can only be
+  cancelled, because the messages and reviews are also the worker's.
 
 These checks live in the API, not only in the website, so the mobile app gets the same protection.
 

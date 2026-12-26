@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '../database/prisma.service';
-import { addCategory, addUser, clearDatabase, startTestApp } from '../testing/db-app';
+import { addCategory, addTask, addUser, clearDatabase, startTestApp } from '../testing/db-app';
 
 describe('Tasks API', () => {
   let app: INestApplication;
@@ -38,6 +38,7 @@ describe('Tasks API', () => {
       latitude: 11.5564,
       longitude: 104.9282,
       addressText: 'BKK1, Phnom Penh',
+      address: '12 Street 278',
       dueDate: '2099-12-31',
     };
   });
@@ -95,6 +96,69 @@ describe('Tasks API', () => {
     });
   });
 
+  describe('exact place', () => {
+    let taskId: string;
+    const place = (user: string) => api().get(`/tasks/${taskId}/place`).set('x-test-user', user);
+    const setStatus = (status: 'assigned' | 'completed' | 'cancelled') =>
+      prisma.task.update({ where: { id: taskId }, data: { status } });
+
+    beforeEach(async () => {
+      taskId = await addTask(app, good.categoryId as string);
+      for (const [name, status] of [
+        ['worker', 'accepted'],
+        ['rival', 'declined'],
+      ] as const) {
+        const { id: workerId } = await addUser(prisma, name, `Test ${name}`);
+        await prisma.offer.create({
+          data: { taskId, workerId, amount: 1, currency: 'USD', message: 'x', status },
+        });
+      }
+      await setStatus('assigned');
+    });
+
+    it('is shown to the poster and the accepted worker', async () => {
+      for (const user of ['poster', 'worker']) {
+        const res = await place(user);
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({
+          address: '12 Street 278',
+          latitude: 11.5564,
+          longitude: 104.9282,
+        });
+      }
+    });
+
+    it('is hidden from everyone else', async () => {
+      expect((await place('rival')).status).toBe(403);
+      expect((await place('stranger')).status).toBe(403);
+      expect((await api().get(`/tasks/${taskId}/place`)).status).toBe(401);
+    });
+
+    it('is hidden from a worker whose offer is still pending', async () => {
+      await prisma.offer.updateMany({
+        where: { taskId, status: 'accepted' },
+        data: { status: 'pending' },
+      });
+      expect((await place('worker')).status).toBe(403);
+    });
+
+    it.each(['completed', 'cancelled'] as const)(
+      'is hidden from the worker again once the task is %s',
+      async (status) => {
+        await setStatus(status);
+        expect((await place('worker')).status).toBe(403);
+        expect((await place('poster')).status).toBe(200);
+      },
+    );
+
+    it('never appears in public answers', async () => {
+      const task = await api().get(`/tasks/${taskId}`);
+      const list = await api().get('/tasks').query({ lat: 11.5564, lng: 104.9282 });
+      const offers = await api().get(`/tasks/${taskId}/offers`).set('x-test-user', 'poster');
+      expect(JSON.stringify([task.body, list.body, offers.body])).not.toContain('Street 278');
+    });
+  });
+
   it('returns 404 for an unknown task and 400 for a malformed id', async () => {
     expect((await api().get('/tasks/3f0e8c1e-7d7b-4c52-9a55-0d6f3a1c2b4d')).status).toBe(404);
     expect((await api().get('/tasks/1')).status).toBe(400);
@@ -110,9 +174,13 @@ describe('Tasks API', () => {
     expect(await search({ ...fiveKmNorth, radiusKm: 2 })).toEqual([]);
   });
 
-  it('caps the radius at 50 km', async () => {
+  it('can search the whole country, and caps the radius there', async () => {
     await post();
-    expect(await search({ lat: 11.5564 + 60 / 110.6, lng: 104.9282, radiusKm: 500 })).toEqual([]);
+    const farNorth = { lat: 14.6, lng: 107.6 };
+    expect(await search({ ...farNorth, radiusKm: 50 })).toEqual([]);
+    expect(await search({ ...farNorth, radiusKm: 1000 })).toHaveLength(1);
+    const london = { lat: 51.5, lng: -0.12 };
+    expect(await search({ ...london, radiusKm: 99999 })).toEqual([]);
   });
 
   it('lists only open tasks, newest first, filtered by category', async () => {

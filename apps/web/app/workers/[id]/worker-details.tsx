@@ -1,12 +1,14 @@
 'use client';
 
-import type { PublicWorker } from '@jouy/shared';
+import { travelsAnywhere, type PublicWorker } from '@jouy/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../components/auth-provider';
+import { Avatar } from '../../../components/avatar';
 import { CategoryIcon } from '../../../components/category-icon';
 import { useText } from '../../../components/choices-provider';
-import { categoryName, ratingText } from '../../../lib/i18n/translate';
+import { RatingStars } from '../../../components/stars';
+import { categoryName } from '../../../lib/i18n/translate';
 
 export function WorkerDetails({ workerId }: { workerId: string }) {
   const { callApi, profile } = useAuth();
@@ -56,9 +58,12 @@ export function WorkerDetails({ workerId }: { workerId: string }) {
 
   return (
     <>
-      <div>
-        <h1>{worker.name}</h1>
-        <p className="muted">{ratingText(worker, t)}</p>
+      <div className="person-row">
+        <Avatar url={worker.photoUrl} size={96} />
+        <div>
+          <h1>{worker.name}</h1>
+          <RatingStars {...worker} />
+        </div>
       </div>
       <section className="panel">
         <h2>{t('Skills')}</h2>
@@ -73,7 +78,9 @@ export function WorkerDetails({ workerId }: { workerId: string }) {
       <section className="panel">
         {worker.bio && <p className="typed">{worker.bio}</p>}
         <p className="muted">
-          {t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
+          {travelsAnywhere(worker.serviceRadiusKm)
+            ? t('Travels {distance} km or more', { distance: worker.serviceRadiusKm })
+            : t('Travels up to {distance} km', { distance: worker.serviceRadiusKm })}
         </p>
       </section>
       {profile?.id === workerId && <Link href="/profile">{t('Change your profile')}</Link>}

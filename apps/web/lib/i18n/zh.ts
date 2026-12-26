@@ -61,18 +61,41 @@ export const zh: Record<Text, string> = {
   'US dollars ($)': '美元 ($)',
   'Riel (៛)': '瑞尔 (៛)',
   Area: '区域',
-  'Everyone can see this, so leave out the house number.': '所有人都能看到，请不要填写门牌号。',
   Location: '位置',
-  'Other people see it only to about 1 km.': '其他人只能看到约 1 公里范围内的大致位置。',
-  Latitude: '纬度',
-  Longitude: '经度',
+  'Such as BKK1, Phnom Penh. Everyone can see this.': '例如：金边 BKK1。所有人都能看到。',
+  Address: '地址',
+  'House number, street and floor. Only the worker you accept can see it.':
+    '门牌号、街道和楼层。只有您接受的接单人才能看到。',
+  'Only the worker you accept sees the exact place.': '只有您接受的接单人才能看到确切位置。',
+  'Finding you…': '正在定位…',
+  "We couldn't get your location. Put a pin on the map instead.":
+    '无法获取您的位置，请在地图上标记。',
+  'Use two fingers to move the map': '请用两根手指移动地图',
+  'Zoom in': '放大',
+  'Zoom out': '缩小',
+  Map: '地图',
+  'Tap the map to put a pin, or press Locate me. You can drag the pin.':
+    '点击地图放置标记，或点击“定位我”。标记可以拖动。',
+  'Locate me': '定位我',
+  "The map couldn't load. Use the button below instead.": '地图无法加载，请使用下方的按钮。',
+  "Your device isn't sure exactly where you are. Drag the pin to the right place.":
+    '您的设备无法确定准确位置，请将标记拖到正确的地方。',
+  'Check the pin, and drag it if it is not quite right.': '请检查标记，如果不准确，请拖动调整。',
+  '{distance} km +': '{distance} 公里以上',
+  'Travels {distance} km or more': '可前往 {distance} 公里或更远',
+  'No open tasks yet.': '暂无任务。',
+  'Place chosen': '已选择位置',
+  'Put a pin on the map, or use your location': '请在地图上标记位置，或使用您的位置',
+  'Enter the address': '请填写地址',
+  "We couldn't load the address. Please refresh the page.": '无法加载地址，请刷新页面。',
+  'Open in Google Maps': '在 Google 地图中打开',
+  'Only the two of you can see this address.': '只有你们双方能看到此地址。',
   'Due date (optional)': '截止日期（选填）',
   'You can add photos after posting.': '发布后可以添加照片。',
   'Post task': '发布',
   'Posting…': '正在发布…',
   'Please check the form.': '请检查填写的内容。',
   "We couldn't load the categories. Please refresh the page.": '无法加载类别，请刷新页面。',
-  "We couldn't get your location. Type it instead.": '无法获取您的位置，请手动填写。',
   "We couldn't post your task. Please try again.": '无法发布您的任务，请重试。',
 
   // A task
@@ -92,6 +115,28 @@ export const zh: Record<Text, string> = {
   'Cancel task': '取消任务',
   "Cancel this task? You can't undo this.": '确定取消此任务吗？此操作无法撤销。',
   'Something went wrong. Please try again.': '出了点问题，请重试。',
+
+  // Your own tasks
+  'My tasks': '我的任务',
+  'Sign in to see your tasks.': '请先登录，再查看您的任务。',
+  "You haven't posted any tasks yet.": '您还没有发布任务。',
+  'Offers waiting: {count}': '待处理报价：{count}',
+  Edit: '编辑',
+  'Edit task': '编辑任务',
+  Delete: '删除',
+  "Delete “{title}” for good? Its photos and offers go too. You can't undo this.":
+    '确定永久删除“{title}”吗？照片和报价也会一并删除，此操作无法撤销。',
+  'The task is deleted.': '任务已删除。',
+  'Sign in to change your task.': '请先登录，再修改您的任务。',
+  'Only the person who posted this task can change it': '只有发布者才能修改此任务',
+  'Only an open task can be changed': '只有招募中的任务才能修改',
+  'A task with an accepted offer can only be cancelled': '已接受报价的任务无法删除',
+  'Save changes': '保存修改',
+  "We couldn't save your changes. Please try again.": '无法保存修改，请重试。',
+  'This task has changed since your offer. Please read it again.':
+    '您报价后，此任务已被修改，请重新查看。',
+  'Previous photo': '上一张照片',
+  'Next photo': '下一张照片',
 
   // Photos
   'Your photos': '您的照片',
@@ -126,8 +171,6 @@ export const zh: Record<Text, string> = {
   declined: '已拒绝',
   withdrawn: '已撤回',
   'no reviews yet': '暂无评价',
-  '{rating} out of 5, 1 review': '{rating} 分（满分 5 分），1 条评价',
-  '{rating} out of 5, {count} reviews': '{rating} 分（满分 5 分），{count} 条评价',
   "We couldn't load the offers. Please refresh the page.": '无法加载报价，请刷新页面。',
   "We couldn't send your offer.": '无法发送您的报价。',
   "We couldn't send your offer. Please try again.": '无法发送您的报价，请重试。',
@@ -148,15 +191,53 @@ export const zh: Record<Text, string> = {
   '{rating} out of 5': '{rating} 分（满分 5 分）',
   Rating: '评分',
   'Choose a rating': '请选择评分',
-  '5 – Excellent': '5 – 非常好',
-  '4 – Good': '4 – 好',
-  '3 – OK': '3 – 一般',
-  '2 – Poor': '2 – 差',
-  '1 – Very poor': '1 – 非常差',
   Comment: '评语',
   'Leave review': '提交评价',
   "We couldn't load the reviews. Please refresh the page.": '无法加载评价，请刷新页面。',
   "We couldn't save your review. Please try again.": '无法保存您的评价，请重试。',
+
+  // People and stars
+  Excellent: '非常好',
+  Good: '好',
+  OK: '一般',
+  Poor: '差',
+  'Very poor': '非常差',
+  '1 review': '1 条评价',
+  '{count} reviews': '{count} 条评价',
+  'Posted by': '发布者',
+  'Your account': '您的账户',
+  'Sign in to see your account.': '请先登录，再查看您的账户。',
+  'Signed-in people can see your picture and name.': '已登录的用户可以看到您的头像和姓名。',
+  'Add a picture': '添加头像',
+  'Change picture': '更换头像',
+  'Remove picture': '删除头像',
+  "We couldn't read this photo. Try a JPEG or PNG photo.":
+    '无法读取此照片，请使用 JPEG 或 PNG 格式的照片。',
+  'If you only need help, your worker profile is hidden. Nothing is deleted.':
+    '如果您只需要帮忙，您的接单资料会被隐藏，但不会删除。',
+  'This page is for workers. To do tasks too, change how you use Jouy.':
+    '此页面仅供接单人使用。如果您也想接任务，请更改您使用 Jouy 的方式。',
+
+  'Only workers can make an offer. To do tasks too, change how you use Jouy.':
+    '只有接单人才能提交报价。如果您也想接任务，请更改您使用 Jouy 的方式。',
+
+  'This page is for people who need help. To post tasks too, change how you use Jouy.':
+    '此页面仅供需要帮忙的人使用。如果您也想发布任务，请更改您使用 Jouy 的方式。',
+  'Finish or cancel the tasks you posted first': '请先完成或取消您发布的任务',
+
+  // Jobs and news
+  'My jobs': '我接的任务',
+  'Sign in to see your jobs.': '请先登录，再查看您接的任务。',
+  'News on your jobs': '您接的任务有新动态',
+  'News on your tasks': '您发布的任务有新动态',
+  "You haven't made any offers yet.": '您还没有提交报价。',
+  'Find tasks': '查找任务',
+  "We couldn't load your jobs. Please refresh the page.": '无法加载您接的任务，请刷新页面。',
+  'Your offer was accepted! Open it for the address and messages.':
+    '您的报价已被接受！打开即可查看地址和消息。',
+  'your job': '您的任务',
+  'Your offer: {price}': '您的报价：{price}',
+  'Finish the jobs you were accepted for first': '请先完成您接的任务',
 
   // Worker profiles
   'Your worker profile': '您的接单资料',
@@ -177,7 +258,6 @@ export const zh: Record<Text, string> = {
   'Save profile': '保存资料',
   'Your profile is saved.': '您的资料已保存。',
   'See what other people see': '查看其他人看到的内容',
-  'Find tasks in your work area': '查找您工作区域内的任务',
   'Change your profile': '修改您的资料',
   Skills: '技能',
   'Travels up to {distance} km': '最远可前往 {distance} 公里',
@@ -204,8 +284,6 @@ export const zh: Record<Text, string> = {
   'Enter a smaller amount': '请填写较小的金额',
   'Choose US dollars or riel': '请选择美元或瑞尔',
   'Enter the area': '请填写区域',
-  'Enter a latitude, or use your location': '请填写纬度，或使用您的位置',
-  'Enter a longitude, or use your location': '请填写经度，或使用您的位置',
   'Choose a place in Cambodia': '请选择柬埔寨境内的地点',
   'Enter a date': '请填写日期',
   'Choose a date after today': '请选择今天之后的日期',

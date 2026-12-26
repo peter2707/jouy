@@ -5,6 +5,7 @@ import { AuthProvider } from '../components/auth-provider';
 import { ChoicesProvider } from '../components/choices-provider';
 import { FirstVisit } from '../components/first-visit';
 import { SiteHeader } from '../components/site-header';
+import { UpdatesBar, UpdatesProvider } from '../components/updates-provider';
 import { LANGUAGE_TAGS } from '../lib/i18n/choices';
 import { getChoices, getText } from '../lib/i18n/server';
 
@@ -25,8 +26,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {language && country ? (
           <ChoicesProvider value={{ language, country }}>
             <AuthProvider>
-              <SiteHeader />
-              {children}
+              <UpdatesProvider>
+                <SiteHeader />
+                <UpdatesBar />
+                {children}
+              </UpdatesProvider>
             </AuthProvider>
           </ChoicesProvider>
         ) : (

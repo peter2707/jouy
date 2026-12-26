@@ -8,7 +8,7 @@ import type { CreateOfferInput } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
-import { getRatings } from '../reviews/ratings';
+import { PeopleService } from '../people/people.service';
 import { lockTask } from '../tasks/lock-task';
 
 const OFFER = {
@@ -25,10 +25,14 @@ export class OffersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly users: RegisteredUsers,
+    private readonly people: PeopleService,
   ) {}
 
   async create(authSubject: string, taskId: string, input: CreateOfferInput) {
-    const workerId = await this.users.requireId(authSubject);
+    const workerId = await this.users.requireWorkerId(
+      authSubject,
+      'Only workers can make an offer',
+    );
     try {
       return await this.prisma.$transaction(async (tx) => {
         const task = await lockTask(tx, taskId);
@@ -59,21 +63,17 @@ export class OffersService {
       select: {
         ...OFFER,
         workerId: true,
-        worker: { select: { name: true, workerProfile: { select: { userId: true } } } },
+        worker: { select: { role: true, workerProfile: { select: { userId: true } } } },
       },
       orderBy: { createdAt: 'asc' },
     });
-    const ratingOf = await getRatings(
-      this.prisma,
-      offers.map((offer) => offer.workerId),
-    );
+    const people = await this.people.summaries(offers.map((offer) => offer.workerId));
     return offers.map(({ workerId, worker, ...offer }) => ({
       ...offer,
       worker: {
         id: workerId,
-        name: worker.name,
-        hasProfile: worker.workerProfile !== null,
-        ...ratingOf(workerId),
+        hasProfile: worker.workerProfile !== null && worker.role !== 'poster',
+        ...people.get(workerId),
       },
     }));
   }
@@ -82,12 +82,25 @@ export class OffersService {
     const userId = await this.users.requireId(authSubject);
     const task = await this.prisma.task.findUnique({
       where: { id: taskId },
-      select: { posterId: true, offers: { where: { workerId: userId }, select: OFFER } },
+      select: {
+        posterId: true,
+        status: true,
+        updatedAt: true,
+        offers: { where: { workerId: userId }, select: OFFER },
+      },
     });
     if (!task) {
       throw new NotFoundException('Task not found');
     }
-    return { isPoster: task.posterId === userId, myOffer: task.offers[0] ?? null };
+    const myOffer = task.offers[0] ?? null;
+    return {
+      isPoster: task.posterId === userId,
+      poster: (await this.people.summaries([task.posterId])).get(task.posterId),
+      myOffer,
+      // While a task is open, only an edit moves updatedAt.
+      changedSinceOffer:
+        task.status === 'open' && myOffer !== null && task.updatedAt > myOffer.createdAt,
+    };
   }
 
   /** Accepts one offer, declines the other pending ones and assigns the task, all or nothing. */

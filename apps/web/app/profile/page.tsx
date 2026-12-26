@@ -13,7 +13,6 @@ export default async function ProfilePage() {
   return (
     <main>
       <h1>{t('Your worker profile')}</h1>
-      <p className="muted">{t('People see this when you make an offer.')}</p>
       <RequireAccount why="Sign in to set up your worker profile.">
         <ProfileForm />
       </RequireAccount>

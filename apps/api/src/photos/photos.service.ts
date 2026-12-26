@@ -1,20 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { MAX_PHOTO_BYTES, MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
+import { MAX_PHOTOS, type Photo, type PhotoUpload } from '@jouy/shared';
 import { RegisteredUsers } from '../auth/registered-users.service';
 import { PrismaService } from '../database/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { lockTask } from '../tasks/lock-task';
 import { PhotoStorage } from './photo-storage.service';
-
-// Every JPEG file starts with these bytes.
-const JPEG_START = Buffer.from([0xff, 0xd8, 0xff]);
 
 @Injectable()
 export class PhotosService {
@@ -34,6 +30,19 @@ export class PhotosService {
     );
   }
 
+  /** The photos of several tasks, in one query. */
+  async listFor(taskIds: string[]): Promise<Map<string, Photo[]>> {
+    const photos = await this.prisma.taskPhoto.findMany({
+      where: { taskId: { in: taskIds } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const byTask = new Map<string, Photo[]>(taskIds.map((id) => [id, []]));
+    for (const { id, taskId, blobPath } of photos) {
+      byTask.get(taskId)?.push({ id, url: await this.storage.viewUrl(blobPath) });
+    }
+    return byTask;
+  }
+
   /** Step 1: a link for the browser to upload one photo straight to storage. */
   async startUpload(authSubject: string, taskId: string): Promise<PhotoUpload> {
     const userId = await this.users.requireId(authSubject);
@@ -49,14 +58,7 @@ export class PhotosService {
     // Before touching storage, so nobody can probe or delete files on someone else's task.
     await this.prisma.$transaction((tx) => this.requireRoom(tx, userId, taskId));
 
-    const file = await this.storage.inspect(path);
-    if (!file) {
-      throw new BadRequestException('Upload the photo first');
-    }
-    if (file.size > MAX_PHOTO_BYTES || !file.start.equals(JPEG_START)) {
-      await this.storage.delete(path);
-      throw new BadRequestException('Photos must be JPEG files of 5 MB or less');
-    }
+    await this.storage.requireJpeg(path);
 
     try {
       await this.prisma.$transaction(async (tx) => {

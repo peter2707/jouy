@@ -1,11 +1,12 @@
 'use client';
 
 import type { TaskStatus } from '@jouy/shared';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useAuth } from './auth-provider';
 import { useText } from './choices-provider';
 
-/** The poster's buttons for finishing or cancelling a task. */
+/** The poster's buttons for changing, finishing or cancelling a task. */
 export function TaskActions(props: {
   taskId: string;
   taskStatus: TaskStatus;
@@ -43,6 +44,11 @@ export function TaskActions(props: {
   }
   return (
     <div className="row">
+      {taskStatus === 'open' && (
+        <Link href={`/tasks/${taskId}/edit`} className="button">
+          {t('Edit task')}
+        </Link>
+      )}
       {taskStatus === 'assigned' && (
         <button
           type="button"
