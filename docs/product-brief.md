@@ -11,8 +11,19 @@ interviewer.
 - **Workers:** local people who offer those services and want more customers nearby.
 - **Both:** one account can post tasks and make offers.
 
-No local app in Cambodia lets people post a small job and compare offers from nearby workers yet,
-which is the gap this fills.
+## What people use today
+
+- **Facebook, Telegram and friends:** free, and what most people know.
+- **Booking apps in Phnom Penh,** such as [bEasy](https://beasy.info/en) for cleaning and
+  [Orkun](https://apps.apple.com/us/app/orkun-app-home-services/id1630131873) for cleaning, repairs and
+  moving. People book a service and don't compare offers.
+- **[Mojob](https://b2b-asianews.com/news/mojob-cambodia-launches-on-demand-handyman-mobile-app/),** a
+  handyman marketplace that launched in 2019. It may no longer be running.
+- **[CamGig](https://giggygo.com/en/),** where businesses post short jobs and workers apply.
+
+Jouy is different because people post a job at home and compare offers from nearby workers. A quick search
+in December 2026 found no active local app that does this. That may be a gap, or a sign that it is hard to
+make work, so it still has to be tested with real people.
 
 ## The five core actions
 
