@@ -315,6 +315,14 @@ export const km = {
     'មិនបានជោគជ័យទេ។ អ្នកក៏អាចបិទអ៊ីមែលនៅក្នុងគណនីរបស់អ្នកដែរ។',
 
   // Company pages
+  'Who is behind Jouy': 'អ្នកនៅពីក្រោយ Jouy',
+  "I'm {name}. I started Jouy and run it. Write to me if you want to:":
+    'ខ្ញុំឈ្មោះ {name}។ ខ្ញុំជាអ្នកបង្កើត និងដំណើរការ Jouy។ សូមសរសេរមកខ្ញុំ បើអ្នកចង់៖',
+  'sponsor Jouy': 'ឧបត្ថម្ភ Jouy',
+  'buy it or invest in it': 'ទិញ ឬវិនិយោគលើ Jouy',
+  'work on it together': 'ធ្វើការលើ Jouy ជាមួយគ្នា',
+  'offer me a job': 'ផ្ដល់ការងារឱ្យខ្ញុំ',
+  'Made by {name} · Get in touch': 'បង្កើតដោយ {name} · ទាក់ទងមកខ្ញុំ',
   Questions: 'សំណួរ',
   'Write to {email}': 'សរសេរទៅ {email}',
   "Our email address isn't set up yet.": 'អ៊ីមែលរបស់យើងមិនទាន់រៀបចំរួចទេ។',

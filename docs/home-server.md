@@ -131,6 +131,17 @@ after that backup come back, so delete them again.
 - **Email settings** in `.env` reach Keycloak only the first time. Change them later in its admin pages
   too, under the realm's Email settings.
 - **Sign-in rules** in `infra/keycloak/jouy-realm.json` are also read only the first time.
+- **Your own name and contact:** add any of these lines to `.env`, then run
+  `docker compose up -d --wait` in `infra/server`. Without `MAKER_NAME`, nothing is shown. Everyone can
+  see what you enter. Without `MAKER_EMAIL`, the contact page's address is used.
+
+  ```
+  MAKER_NAME='Your Name'
+  MAKER_EMAIL='you@example.com'
+  MAKER_LINKEDIN='https://www.linkedin.com/in/your-name'
+  MAKER_GITHUB='https://github.com/your-name'
+  ```
+
 - **The "being tested" notice** on every page stays until `TEST_NOTICE='off'` is in `.env`.
 
 ## Security choices

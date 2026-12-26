@@ -53,7 +53,7 @@ if ($new -eq (Get-Setting 'FAILED_VERSION')) {
 $env:JOUY_VERSION = $new
 docker compose pull -q api web migrate
 if ($LASTEXITCODE -ne 0) {
-  Write-Host "$time Version $new isn't ready: its tests are running or have failed. Nothing changed."; exit 0
+  Write-Host "$time Version $new isn't on GitHub yet: its tests or publishing are still running, or failed. Nothing changed."; exit 0
 }
 if ($old) { Invoke-Checked { docker compose run --rm backup now } }
 

@@ -276,6 +276,13 @@ main > *,
   padding-bottom: 12px;
 }
 
+/* Lets the email address break instead of widening a small phone. */
+.contact-links {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
 /* Bottom of every page */
 
 .site-footer {

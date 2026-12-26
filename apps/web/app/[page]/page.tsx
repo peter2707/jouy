@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { MakerCard } from '../../components/maker-card';
 import { INFO_PAGES, type InfoPageName } from '../../content';
 import { getText } from '../../lib/i18n/server';
+
+/** Where people look for someone to talk to. */
+const PAGES_WITH_MAKER = ['about', 'contact', 'work-with-us', 'sponsors'];
 
 type Props = { params: Promise<{ page: string }> };
 
@@ -19,6 +23,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 /** Help, privacy and the other pages of plain text. Their words are in the content folder. */
 export default async function InfoPage(props: Props) {
   const page = await getPage(props);
+  const { page: address } = await props.params;
   const { t } = await getText();
   // A setting, so nobody's address is in the public code.
   const email = process.env.CONTACT_EMAIL;
@@ -64,6 +69,7 @@ export default async function InfoPage(props: Props) {
         ) : (
           <p className="panel">{t("Our email address isn't set up yet.")}</p>
         ))}
+      {PAGES_WITH_MAKER.includes(address) && <MakerCard />}
     </main>
   );
 }

@@ -29,8 +29,9 @@ function New-Secret([int]$Bytes) {
 function New-Password { return -join (New-Secret 24 | ForEach-Object { $_.ToString('x2') }) }
 
 $PublicUrl = (Read-Answer $PublicUrl 'Website address, such as https://jouy.example.ts.net').TrimEnd('/')
+if ($PublicUrl -notmatch '://') { $PublicUrl = "https://$PublicUrl" }
 if ($PublicUrl -notmatch '^(https://[a-z0-9.-]+|http://localhost:\d+)$') {
-  throw 'The address must start with https:// and have nothing after the name.'
+  throw 'The address must look like https://jouy.example.ts.net, with nothing after the name.'
 }
 $ContactEmail = Read-Answer $ContactEmail 'Email address shown on the contact page (everyone can see it)'
 $AdminEmail = Read-Answer $AdminEmail 'Email you sign in to Jouy with, to read reports' $ContactEmail

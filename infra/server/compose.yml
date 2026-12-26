@@ -38,6 +38,10 @@ services:
       API_URL: http://api:3000
       SITE_URL: ${PUBLIC_URL:?}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      MAKER_NAME: ${MAKER_NAME:-}
+      MAKER_EMAIL: ${MAKER_EMAIL:-}
+      MAKER_LINKEDIN: ${MAKER_LINKEDIN:-}
+      MAKER_GITHUB: ${MAKER_GITHUB:-}
       TEST_NOTICE: ${TEST_NOTICE:-on}
 
   api:

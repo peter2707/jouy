@@ -301,6 +301,14 @@ export const zh: Record<Text, string> = {
     '操作失败。您也可以在账户中关闭邮件。',
 
   // Company pages
+  'Who is behind Jouy': 'Jouy 的创建者',
+  "I'm {name}. I started Jouy and run it. Write to me if you want to:":
+    '我是 {name}，Jouy 由我创办和运营。如果您想要以下合作，欢迎写信给我：',
+  'sponsor Jouy': '赞助 Jouy',
+  'buy it or invest in it': '收购或投资 Jouy',
+  'work on it together': '一起开发 Jouy',
+  'offer me a job': '为我提供工作机会',
+  'Made by {name} · Get in touch': '由 {name} 创建 · 联系我',
   Questions: '常见问题',
   'Write to {email}': '发邮件至 {email}',
   "Our email address isn't set up yet.": '我们的邮箱尚未设置。',
