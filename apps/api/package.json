@@ -34,7 +34,7 @@
     "@nestjs/testing": "^11.2.15",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^7.2.1",
     "jest": "^30.5.2",
